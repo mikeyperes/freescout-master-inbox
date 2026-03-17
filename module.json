@@ -1,0 +1,11 @@
+{
+    "name": "MasterInbox",
+    "alias": "masterinbox",
+    "description": "Unified cross-mailbox conversation view for admins.",
+    "version": "1.0.0",
+    "active": 1,
+    "detached": true,
+    "providers": [
+        "Modules\\MasterInbox\\Providers\\MasterInboxServiceProvider"
+    ]
+}
