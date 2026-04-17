@@ -2,7 +2,7 @@
     "name": "MasterInbox",
     "alias": "masterinbox",
     "description": "Unified cross-mailbox conversation view for admins.",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "active": 1,
     "detached": true,
     "providers": [

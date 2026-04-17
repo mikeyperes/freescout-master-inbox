@@ -4,90 +4,124 @@
 
 @section('content')
 <style>
-.mi-row { display: flex; align-items: center; border-bottom: 1px solid #f0f0f0; text-decoration: none; color: inherit; transition: background 0.1s; }
-.mi-row:hover { background: #f8f9fb !important; text-decoration: none; color: inherit; }
-.mi-row:last-child { border-bottom: none; }
+/* ── Top bar ── */
+.mi-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px 10px 20px;
+    border-bottom: 1px solid #e8eaed;
+    background: #fff;
+    flex-wrap: wrap; gap: 8px;
+}
+
+/* ── Layout ── */
+.mi-layout { display: flex; min-height: calc(100vh - 100px); }
+
+/* ── Sidebar ── */
+.mi-sidebar {
+    width: 200px; flex-shrink: 0;
+    padding: 8px 0 20px;
+    border-right: 1px solid #e8eaed;
+    background: #f8f9fa;
+}
+.mi-sidebar-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 14px 7px 16px;
+    border-radius: 0 20px 20px 0;
+    margin-right: 12px;
+    text-decoration: none; color: #444;
+    font-size: 13.5px;
+    transition: background 0.1s;
+    white-space: nowrap;
+}
+.mi-sidebar-item:hover  { background: #e8eaed; color: #222; text-decoration: none; }
+.mi-sidebar-item.active { background: #d3e3fd; color: #0b57d0; font-weight: 700; text-decoration: none; }
+.mi-sidebar-item .mi-icon  { font-size: 14px; width: 17px; text-align: center; flex-shrink: 0; }
+.mi-sidebar-item .mi-label { flex: 1; }
+.mi-sidebar-item .mi-count { font-size: 12px; font-weight: 700; color: #999; margin-left: auto; }
+.mi-sidebar-item.active .mi-count { color: #0b57d0; }
+.mi-sidebar-divider { margin: 6px 12px 6px 16px; border: none; border-top: 1px solid #e0e0e0; }
+
+/* ── Main ── */
+.mi-main { flex: 1; min-width: 0; padding: 14px 20px 24px; }
+
+/* ── Table ── */
+.mi-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mi-table thead th {
+    padding: 9px 10px;
+    background: #f5f7f9;
+    border-bottom: 2px solid #e0e0e0;
+    font-size: 11px; font-weight: 700; color: #8b98a6;
+    text-transform: uppercase; letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+.mi-table tbody tr { cursor: pointer; }
+.mi-table tbody td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.mi-table tbody tr:last-child td { border-bottom: none; }
+.mi-table tbody tr:hover td { background: #eef3fb; }
 </style>
-<div style="max-width: 1400px; margin: 0 auto; padding: 15px 20px;">
 
-    {{-- Page Header --}}
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-        <h1 style="margin: 0; font-size: 22px; color: #333; font-weight: 600;">
-            <i class="glyphicon glyphicon-th-list" style="color: #2196F3; margin-right: 6px;"></i>
-            Master Inbox
-            @if($mailboxFilter && $allMailboxes->where('id', (int)$mailboxFilter)->first())
-                <span style="font-size: 14px; color: #888; margin-left: 8px;">
-                    &mdash; {{ $allMailboxes->where('id', (int)$mailboxFilter)->first()->name }}
-                </span>
-            @endif
-        </h1>
+{{-- Top bar: title + search + mailbox filter (full width, above sidebar) --}}
+<div class="mi-topbar">
+    <div>
+        @php
+            $allLabels = ['inbox' => 'Inbox', 'sent' => 'Sent', 'closed' => 'Closed', 'drafts' => 'Drafts', 'spam' => 'Spam', 'all' => 'All Mail'];
+            $pageTitle = $allLabels[$statusFilter] ?? ucfirst($statusFilter);
+        @endphp
+        <span style="font-size:17px;font-weight:700;color:#202124;">{{ $pageTitle }}</span>
+        @if($mailboxFilter && $allMailboxes->where('id', (int)$mailboxFilter)->first())
+            @php $selMbTop = $allMailboxes->where('id', (int)$mailboxFilter)->first(); @endphp
+            <span style="font-size:12px;color:#888;margin-left:8px;">
+                <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $mailboxColors[$selMbTop->id] }};margin-right:3px;vertical-align:middle;"></span>
+                {{ $selMbTop->name }}
+            </span>
+        @endif
+    </div>
 
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         {{-- Search --}}
-        <form method="GET" action="{{ route('master_inbox.index') }}" style="display: flex; gap: 6px;">
+        <form method="GET" action="{{ route('master_inbox.index') }}" style="display:flex;gap:6px;align-items:center;">
             <input type="hidden" name="status" value="{{ $statusFilter }}">
             @if($mailboxFilter)<input type="hidden" name="mailbox" value="{{ $mailboxFilter }}">@endif
-            <input type="text" name="q" value="{{ $search }}" placeholder="Search subject, email, #number..."
-                   style="padding: 6px 12px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; width: 280px;">
-            <button type="submit" class="btn btn-default btn-sm">
-                <i class="glyphicon glyphicon-search"></i>
-            </button>
+            <div style="position:relative;">
+                <i class="glyphicon glyphicon-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#bbb;font-size:12px;pointer-events:none;"></i>
+                <input type="text" name="q" value="{{ $search }}" placeholder="Search..."
+                       style="padding:6px 12px 6px 30px;border:1px solid #ddd;border-radius:20px;font-size:13px;width:200px;outline:none;background:#fff;">
+            </div>
             @if($search)
                 <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'mailbox' => $mailboxFilter])) }}"
-                   class="btn btn-default btn-sm" title="Clear search">
+                   class="btn btn-default btn-sm" style="border-radius:20px;" title="Clear search">
                     <i class="glyphicon glyphicon-remove"></i>
                 </a>
             @endif
         </form>
-    </div>
-
-    {{-- Filter Bar: Status tabs + Mailbox dropdown --}}
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-
-        {{-- Status tabs --}}
-        <ul class="nav nav-pills" style="margin: 0;">
-            @php
-                $tabs = [
-                    'open'    => ['label' => 'Open',    'icon' => 'inbox'],
-                    'active'  => ['label' => 'Active',  'icon' => 'flag'],
-                    'pending' => ['label' => 'Pending', 'icon' => 'ok'],
-                    'closed'  => ['label' => 'Closed',  'icon' => 'lock'],
-                    'spam'    => ['label' => 'Spam',    'icon' => 'ban-circle'],
-                    'all'     => ['label' => 'All',     'icon' => 'list'],
-                ];
-            @endphp
-            @foreach($tabs as $key => $tab)
-                <li @if($statusFilter === $key) class="active" @endif>
-                    <a href="{{ route('master_inbox.index', array_filter(['status' => $key, 'mailbox' => $mailboxFilter, 'q' => $search])) }}">
-                        <i class="glyphicon glyphicon-{{ $tab['icon'] }}" style="font-size: 11px; margin-right: 2px;"></i>
-                        {{ $tab['label'] }}
-                        <span class="badge" style="margin-left: 3px;">{{ $statusCounts[$key] ?? 0 }}</span>
-                    </a>
-                </li>
-            @endforeach
-        </ul>
 
         {{-- Mailbox filter --}}
         <div class="btn-group">
-            <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">
-                <i class="glyphicon glyphicon-inbox"></i>
+            <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown"
+                    style="border-radius:20px;padding:5px 14px;">
                 @if($mailboxFilter && $allMailboxes->where('id', (int)$mailboxFilter)->first())
-                    {{ $allMailboxes->where('id', (int)$mailboxFilter)->first()->name }}
+                    @php $selMb = $allMailboxes->where('id', (int)$mailboxFilter)->first(); @endphp
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $mailboxColors[$selMb->id] }};margin-right:5px;vertical-align:middle;"></span>
+                    {{ $selMb->name }}
                 @else
-                    All Mailboxes
+                    <i class="glyphicon glyphicon-th-list" style="margin-right:4px;color:#aaa;"></i>All Mailboxes
                 @endif
-                <span class="caret"></span>
+                <span class="caret" style="margin-left:4px;"></span>
             </button>
             <ul class="dropdown-menu dropdown-menu-right">
                 <li @if(!$mailboxFilter) class="active" @endif>
-                    <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'q' => $search])) }}">
-                        <i class="glyphicon glyphicon-globe" style="margin-right: 4px; color: #999;"></i> All Mailboxes
-                    </a>
+                    <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'q' => $search])) }}">All Mailboxes</a>
                 </li>
                 <li class="divider"></li>
                 @foreach($allMailboxes as $mb)
                     <li @if($mailboxFilter == $mb->id) class="active" @endif>
                         <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'mailbox' => $mb->id, 'q' => $search])) }}">
-                            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:{{ $mailboxColors[$mb->id] }}; margin-right:6px; vertical-align:middle;"></span>
+                            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:{{ $mailboxColors[$mb->id] }};margin-right:7px;vertical-align:middle;"></span>
                             {{ $mb->name }}
                         </a>
                     </li>
@@ -95,166 +129,173 @@
             </ul>
         </div>
     </div>
-
-    {{-- Conversation Table --}}
-    @if(count($conversations) > 0)
-        <div style="border: 1px solid #ddd; border-radius: 4px; background: #fff; overflow: hidden;">
-
-            {{-- Table Header --}}
-            <div style="display: flex; background: #f5f7f9; border-bottom: 2px solid #e0e0e0; font-size: 11px; font-weight: 700; color: #8b98a6; text-transform: uppercase; letter-spacing: 0.3px;">
-                <div style="width: 120px; padding: 10px 10px; flex-shrink: 0;">Mailbox</div>
-                <div style="width: 170px; padding: 10px 8px; flex-shrink: 0;">Customer</div>
-                <div style="flex: 1; padding: 10px 8px; min-width: 0;">Subject</div>
-                <div style="width: 110px; padding: 10px 8px; flex-shrink: 0;">Assigned</div>
-                <div style="width: 72px; padding: 10px 8px; flex-shrink: 0; text-align: center;">Status</div>
-                <div style="width: 60px; padding: 10px 8px; flex-shrink: 0; text-align: center;">#</div>
-                <div style="width: 100px; padding: 10px 8px; flex-shrink: 0; text-align: right;">Last Reply</div>
-            </div>
-
-            {{-- Rows --}}
-            @foreach($conversations as $conversation)
-                @php
-                    $statusColors = \App\Conversation::$status_colors;
-                    $statusColor = $statusColors[$conversation->status] ?? '#999';
-                    $statusName = $conversation->getStatusName();
-                    $mbColor = $mailboxColors[$conversation->mailbox_id] ?? '#999';
-                    $mbName = $conversation->mailbox ? $conversation->mailbox->name : '—';
-                    $isUnread = false; // could enhance later
-                    $lastReply = $conversation->last_reply_at ?: $conversation->created_at;
-                @endphp
-                <a href="{{ $conversation->url() }}" class="mi-row">
-
-                    {{-- Mailbox --}}
-                    <div style="width: 120px; padding: 10px 10px; flex-shrink: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
-                        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:{{ $mbColor }}; margin-right:5px; vertical-align:middle;"></span>
-                        <span style="font-size: 12px; color: #555;" title="{{ $mbName }}">{{ $mbName }}</span>
-                    </div>
-
-                    {{-- Customer --}}
-                    <div style="width: 170px; padding: 10px 8px; flex-shrink: 0; overflow: hidden;">
-                        <div style="font-size: 13px; font-weight: 600; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            @if($conversation->customer)
-                                {{ $conversation->customer->getFullName(true) }}
-                            @endif
-                            @if($conversation->threads_count > 1)
-                                <span style="display:inline-block; background:#e0e0e0; color:#666; font-size:10px; font-weight:700; padding:0 5px; border-radius:8px; margin-left:3px; vertical-align:middle;">{{ $conversation->threads_count }}</span>
-                            @endif
-                        </div>
-                        <div style="font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            {{ $conversation->customer_email }}
-                        </div>
-                    </div>
-
-                    {{-- Subject + Preview --}}
-                    <div style="flex: 1; padding: 10px 8px; min-width: 0; overflow: hidden;">
-                        <div style="font-size: 13px; font-weight: 600; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            @if($conversation->has_attachments)
-                                <i class="glyphicon glyphicon-paperclip" style="color:#93a1af; font-size:11px; margin-right:3px;"></i>
-                            @endif
-                            {{ $conversation->getSubject() }}
-                        </div>
-                        <div style="font-size: 12px; color: #93a1af; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;">
-                            {{ $conversation->preview ?: ' ' }}
-                        </div>
-                    </div>
-
-                    {{-- Assigned --}}
-                    <div style="width: 110px; padding: 10px 8px; flex-shrink: 0; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
-                        @if($conversation->user_id && $conversation->user)
-                            <span style="color: #555;">{{ $conversation->user->getFullName() }}</span>
-                        @else
-                            <span style="color: #ccc;">Unassigned</span>
-                        @endif
-                    </div>
-
-                    {{-- Status --}}
-                    <div style="width: 72px; padding: 10px 8px; flex-shrink: 0; text-align: center;">
-                        <span style="display:inline-block; padding:2px 8px; border-radius:3px; font-size:10px; font-weight:700; color:#fff; background:{{ $statusColor }}; white-space:nowrap;">
-                            {{ ucfirst($statusName) }}
-                        </span>
-                    </div>
-
-                    {{-- Number --}}
-                    <div style="width: 60px; padding: 10px 8px; flex-shrink: 0; text-align: center; font-size: 12px; color: #93a1af;">
-                        #{{ $conversation->number }}
-                    </div>
-
-                    {{-- Last Reply --}}
-                    <div style="width: 100px; padding: 10px 8px; flex-shrink: 0; text-align: right; font-size: 12px; color: #777; white-space: nowrap;">
-                        @if($lastReply)
-                            @if($lastReply->isToday())
-                                {{ $lastReply->format('g:i A') }}
-                            @elseif($lastReply->isYesterday())
-                                Yesterday
-                            @elseif($lastReply->year === now()->year)
-                                {{ $lastReply->format('M j') }}
-                            @else
-                                {{ $lastReply->format('M j, Y') }}
-                            @endif
-                        @endif
-                    </div>
-                </a>
-            @endforeach
-        </div>
-
-        {{-- Footer: counts + pagination --}}
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 4px;">
-            <div style="font-size: 13px; color: #7a8da0;">
-                <strong>{{ $conversations->total() }}</strong> conversations
-                &nbsp;&middot;&nbsp;
-                showing <strong>{{ $conversations->firstItem() }}</strong>&ndash;<strong>{{ $conversations->lastItem() }}</strong>
-            </div>
-
-            @if($conversations->hasPages())
-                @php
-                    $paginationParams = array_filter([
-                        'status'  => $statusFilter,
-                        'mailbox' => $mailboxFilter,
-                        'q'       => $search,
-                    ]);
-                @endphp
-                <div style="display: flex; gap: 4px; align-items: center;">
-                    @if(!$conversations->onFirstPage())
-                        <a href="{{ $conversations->appends($paginationParams)->url(1) }}"
-                           class="btn btn-default btn-sm" title="First page">
-                            <i class="glyphicon glyphicon-backward"></i>
-                        </a>
-                        <a href="{{ $conversations->appends($paginationParams)->previousPageUrl() }}"
-                           class="btn btn-default btn-sm" title="Previous page">
-                            <i class="glyphicon glyphicon-triangle-left"></i>
-                        </a>
-                    @endif
-
-                    <span style="padding: 4px 10px; font-size: 12px; color: #555;">
-                        Page {{ $conversations->currentPage() }} of {{ $conversations->lastPage() }}
-                    </span>
-
-                    @if($conversations->hasMorePages())
-                        <a href="{{ $conversations->appends($paginationParams)->nextPageUrl() }}"
-                           class="btn btn-default btn-sm" title="Next page">
-                            <i class="glyphicon glyphicon-triangle-right"></i>
-                        </a>
-                        <a href="{{ $conversations->appends($paginationParams)->url($conversations->lastPage()) }}"
-                           class="btn btn-default btn-sm" title="Last page">
-                            <i class="glyphicon glyphicon-forward"></i>
-                        </a>
-                    @endif
-                </div>
-            @endif
-        </div>
-
-    @else
-        {{-- Empty state --}}
-        <div style="text-align: center; padding: 60px 20px; color: #999;">
-            <i class="glyphicon glyphicon-inbox" style="font-size: 48px; color: #ddd; display: block; margin-bottom: 15px;"></i>
-            @if($search)
-                <p style="font-size: 16px; margin-bottom: 8px;">No conversations found for "<strong>{{ $search }}</strong>"</p>
-                <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'mailbox' => $mailboxFilter])) }}"
-                   class="btn btn-default">Clear Search</a>
-            @else
-                <p style="font-size: 16px;">No {{ $statusFilter !== 'all' ? $statusFilter : '' }} conversations found.</p>
-            @endif
-        </div>
-    @endif
 </div>
+
+<div class="mi-layout">
+
+    {{-- Sidebar --}}
+    <div class="mi-sidebar">
+        @php
+            $sidebarItems = [
+                'inbox'  => ['label' => 'Inbox',  'icon' => 'glyphicon-inbox'],
+                'sent'   => ['label' => 'Sent',   'icon' => 'glyphicon-send'],
+                'closed' => ['label' => 'Closed', 'icon' => 'glyphicon-ok-circle'],
+                'drafts' => ['label' => 'Drafts', 'icon' => 'glyphicon-edit'],
+                'spam'   => ['label' => 'Spam',   'icon' => 'glyphicon-ban-circle'],
+            ];
+            $secondaryItems = [
+                'all'    => ['label' => 'All Mail', 'icon' => 'glyphicon-list'],
+            ];
+        @endphp
+
+        @foreach($sidebarItems as $key => $item)
+            @php $count = $statusCounts[$key] ?? 0; @endphp
+            <a class="mi-sidebar-item {{ $statusFilter === $key ? 'active' : '' }}"
+               href="{{ route('master_inbox.index', array_filter(['status' => $key, 'mailbox' => $mailboxFilter, 'q' => $search])) }}">
+                <i class="glyphicon {{ $item['icon'] }} mi-icon"></i>
+                <span class="mi-label">{{ $item['label'] }}</span>
+                @if($count) <span class="mi-count">{{ number_format($count) }}</span> @endif
+            </a>
+        @endforeach
+
+        <hr class="mi-sidebar-divider">
+
+        @foreach($secondaryItems as $key => $item)
+            @php $count = $statusCounts[$key] ?? 0; @endphp
+            <a class="mi-sidebar-item {{ $statusFilter === $key ? 'active' : '' }}"
+               href="{{ route('master_inbox.index', array_filter(['status' => $key, 'mailbox' => $mailboxFilter, 'q' => $search])) }}">
+                <i class="glyphicon {{ $item['icon'] }} mi-icon"></i>
+                <span class="mi-label">{{ $item['label'] }}</span>
+                @if($count) <span class="mi-count">{{ number_format($count) }}</span> @endif
+            </a>
+        @endforeach
+    </div>
+
+    {{-- Main Content --}}
+    <div class="mi-main">
+
+        @if(count($conversations) > 0)
+            <div style="border:1px solid #e0e0e0;border-radius:4px;background:#fff;overflow:hidden;">
+                <table class="mi-table">
+                    <colgroup>
+                        <col style="width:110px;">
+                        <col style="width:160px;">
+                        <col>
+                        <col style="width:110px;">
+                        <col style="width:72px;">
+                        <col style="width:52px;">
+                        <col style="width:94px;">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Mailbox</th>
+                            <th>Customer</th>
+                            <th>Subject</th>
+                            <th>Assigned</th>
+                            <th style="text-align:center;">Status</th>
+                            <th style="text-align:center;">#</th>
+                            <th style="text-align:right;">Last Reply</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($conversations as $conv)
+                            @php
+                                $statusColors = \App\Conversation::$status_colors;
+                                $statusColor  = $statusColors[$conv->status] ?? '#999';
+                                $statusName   = $conv->getStatusName();
+                                $mbColor      = $mailboxColors[$conv->mailbox_id] ?? '#999';
+                                $mbName       = $conv->mailbox ? $conv->mailbox->name : '—';
+                                $lastReply    = $conv->last_reply_at ?: $conv->created_at;
+                            @endphp
+                            <tr data-href="{{ $conv->url() }}">
+                                <td>
+                                    <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $mbColor }};margin-right:5px;vertical-align:middle;"></span>
+                                    <span style="font-size:12px;color:#555;" title="{{ $mbName }}">{{ $mbName }}</span>
+                                </td>
+                                <td>
+                                    <div style="font-size:13px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        @if($conv->customer){{ $conv->customer->getFullName(true) }}@endif
+                                        @if($conv->threads_count > 1)
+                                            <span style="background:#e8eaed;color:#666;font-size:10px;font-weight:700;padding:0 4px;border-radius:8px;margin-left:2px;vertical-align:middle;">{{ $conv->threads_count }}</span>
+                                        @endif
+                                    </div>
+                                    <div style="font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $conv->customer_email }}</div>
+                                </td>
+                                <td>
+                                    <div style="font-size:13px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        @if($conv->has_attachments)<i class="glyphicon glyphicon-paperclip" style="color:#bbb;font-size:11px;margin-right:3px;"></i>@endif
+                                        {{ $conv->getSubject() }}
+                                    </div>
+                                    <div style="font-size:12px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">{{ $conv->preview ?: '' }}</div>
+                                </td>
+                                <td style="font-size:12px;color:#666;">
+                                    @if($conv->user_id && $conv->user)
+                                        {{ $conv->user->getFullName() }}
+                                    @else
+                                        <span style="color:#ccc;">—</span>
+                                    @endif
+                                </td>
+                                <td style="text-align:center;">
+                                    <span style="display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:700;color:#fff;background:{{ $statusColor }};white-space:nowrap;">
+                                        {{ ucfirst($statusName) }}
+                                    </span>
+                                </td>
+                                <td style="text-align:center;font-size:12px;color:#bbb;">#{{ $conv->number }}</td>
+                                <td style="text-align:right;font-size:12px;color:#888;white-space:nowrap;">
+                                    @if($lastReply)
+                                        @if($lastReply->isToday()) {{ $lastReply->format('g:i A') }}
+                                        @elseif($lastReply->isYesterday()) Yesterday
+                                        @elseif($lastReply->year === now()->year) {{ $lastReply->format('M j') }}
+                                        @else {{ $lastReply->format('M j, Y') }}
+                                        @endif
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- Pagination --}}
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:0 2px;">
+                <div style="font-size:12px;color:#7a8da0;">
+                    <strong>{{ number_format($conversations->total()) }}</strong> conversations
+                    &nbsp;&middot;&nbsp; {{ $conversations->firstItem() }}–{{ $conversations->lastItem() }}
+                </div>
+                @if($conversations->hasPages())
+                    @php $pp = array_filter(['status' => $statusFilter, 'mailbox' => $mailboxFilter, 'q' => $search]); @endphp
+                    <div style="display:flex;gap:3px;align-items:center;">
+                        @if(!$conversations->onFirstPage())
+                            <a href="{{ $conversations->appends($pp)->previousPageUrl() }}" class="btn btn-default btn-xs"><i class="glyphicon glyphicon-chevron-left"></i></a>
+                        @endif
+                        <span style="padding:2px 10px;font-size:12px;color:#555;">{{ $conversations->currentPage() }} / {{ $conversations->lastPage() }}</span>
+                        @if($conversations->hasMorePages())
+                            <a href="{{ $conversations->appends($pp)->nextPageUrl() }}" class="btn btn-default btn-xs"><i class="glyphicon glyphicon-chevron-right"></i></a>
+                        @endif
+                    </div>
+                @endif
+            </div>
+
+        @else
+            <div style="text-align:center;padding:70px 20px;">
+                <i class="glyphicon glyphicon-inbox" style="font-size:44px;color:#ddd;display:block;margin-bottom:14px;"></i>
+                @if($search)
+                    <p style="font-size:15px;margin-bottom:10px;color:#999;">No conversations for "<strong>{{ $search }}</strong>"</p>
+                    <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'mailbox' => $mailboxFilter])) }}" class="btn btn-default btn-sm">Clear Search</a>
+                @else
+                    <p style="font-size:15px;color:#999;">Nothing here.</p>
+                @endif
+            </div>
+        @endif
+
+    </div>{{-- /mi-main --}}
+</div>{{-- /mi-layout --}}
+
+@endsection
+
+@section('javascript')
+jQuery(document).on('click', '.mi-table tbody tr[data-href]', function(e) {
+    if (jQuery(e.target).closest('a, button, input, select').length) return;
+    window.location.href = jQuery(this).data('href');
+});
 @endsection
