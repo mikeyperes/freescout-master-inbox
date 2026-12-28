@@ -8,6 +8,7 @@ class MasterInboxServiceProvider extends ServiceProvider
 {
     public function boot()
     {
+        $this->loadMigrationsFrom(__DIR__ . '/../Database/Migrations');
         $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'masterinbox');
         $this->loadRoutesFrom(__DIR__ . '/../Http/routes.php');
         $this->registerNavigation();
@@ -25,7 +26,7 @@ class MasterInboxServiceProvider extends ServiceProvider
     {
         \Eventy::addAction('menu.append', function () {
             $user = auth()->user();
-            if (!$user || !$user->isAdmin()) {
+            if (!$user) {
                 return;
             }
 

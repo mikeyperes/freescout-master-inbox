@@ -3,126 +3,392 @@
 @section('title', 'Master Inbox')
 
 @section('content')
+@include('partials/flash_messages')
+
+@php
+    $statusLabels = [
+        'inbox' => 'Inbox',
+        'responded' => 'Responded',
+        'closed' => 'Closed',
+        'drafts' => 'Drafts',
+        'spam' => 'Spam',
+        'all' => 'All Mail',
+        'active' => 'Active',
+        'pending' => 'Pending',
+    ];
+    $pageTitle = $statusLabels[$statusFilter] ?? 'Master Inbox';
+    $baseParams = [
+        'mailbox' => $mailboxFilter ?: null,
+        'q' => $search !== '' ? $search : null,
+        'view_as' => $viewAsId ?: null,
+    ];
+    $buildParams = function (array $overrides = []) use ($baseParams) {
+        return array_filter(array_merge($baseParams, $overrides), function ($value) {
+            return $value !== null && $value !== '';
+        });
+    };
+@endphp
+
 <style>
-/* ── Top bar ── */
 .mi-topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 16px 10px 20px;
-    border-bottom: 1px solid #e8eaed;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid #e7ebf0;
     background: #fff;
-    flex-wrap: wrap; gap: 8px;
+    flex-wrap: wrap;
 }
-
-/* ── Layout ── */
-.mi-layout { display: flex; min-height: calc(100vh - 100px); }
-
-/* ── Sidebar ── */
+.mi-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #202124;
+}
+.mi-subtitle {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #667085;
+}
+.mi-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.mi-view-as-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+.mi-view-as-label {
+    margin: 0;
+    font-size: 12px;
+    color: #667085;
+    white-space: nowrap;
+}
+.mi-view-as-select {
+    min-width: 220px;
+}
+.mi-scope-banner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px 12px;
+    border-bottom: 1px solid #e7ebf0;
+    background: #eef4ff;
+    flex-wrap: wrap;
+}
+.mi-scope-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.mi-scope-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 700;
+}
+.mi-scope-pill-muted {
+    background: #fff;
+    color: #475467;
+    border: 1px solid #d6e4ff;
+}
+.mi-scope-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #223047;
+}
+.mi-scope-note {
+    font-size: 12px;
+    color: #526581;
+}
+.mi-layout {
+    display: flex;
+    min-height: calc(100vh - 120px);
+}
 .mi-sidebar {
-    width: 200px; flex-shrink: 0;
-    padding: 8px 0 20px;
-    border-right: 1px solid #e8eaed;
-    background: #f8f9fa;
+    width: 216px;
+    flex-shrink: 0;
+    padding: 10px 0 20px;
+    border-right: 1px solid #e7ebf0;
+    background: #f8fafc;
 }
 .mi-sidebar-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 7px 14px 7px 16px;
-    border-radius: 0 20px 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin-right: 12px;
-    text-decoration: none; color: #444;
-    font-size: 13.5px;
-    transition: background 0.1s;
-    white-space: nowrap;
+    padding: 8px 14px 8px 16px;
+    border-radius: 0 22px 22px 0;
+    color: #475467;
+    text-decoration: none;
+    font-size: 13px;
 }
-.mi-sidebar-item:hover  { background: #e8eaed; color: #222; text-decoration: none; }
-.mi-sidebar-item.active { background: #d3e3fd; color: #0b57d0; font-weight: 700; text-decoration: none; }
-.mi-sidebar-item .mi-icon  { font-size: 14px; width: 17px; text-align: center; flex-shrink: 0; }
-.mi-sidebar-item .mi-label { flex: 1; }
-.mi-sidebar-item .mi-count { font-size: 12px; font-weight: 700; color: #999; margin-left: auto; }
-.mi-sidebar-item.active .mi-count { color: #0b57d0; }
-.mi-sidebar-divider { margin: 6px 12px 6px 16px; border: none; border-top: 1px solid #e0e0e0; }
-
-/* ── Main ── */
-.mi-main { flex: 1; min-width: 0; padding: 14px 20px 24px; }
-
-/* ── Table ── */
-.mi-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mi-sidebar-item:hover,
+.mi-sidebar-item:focus {
+    background: #eaf2ff;
+    color: #1d4ed8;
+    text-decoration: none;
+}
+.mi-sidebar-item.active {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+}
+.mi-sidebar-item .mi-count {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+}
+.mi-sidebar-item.active .mi-count {
+    color: #1d4ed8;
+}
+.mi-sidebar-divider {
+    margin: 8px 14px 8px 16px;
+    border: none;
+    border-top: 1px solid #dde4ee;
+}
+.mi-main {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 20px 24px;
+}
+.mi-shell {
+    border: 1px solid #e7ebf0;
+    border-radius: 8px;
+    background: #fff;
+    overflow: hidden;
+}
+.mi-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
 .mi-table thead th {
-    padding: 9px 10px;
-    background: #f5f7f9;
-    border-bottom: 2px solid #e0e0e0;
-    font-size: 11px; font-weight: 700; color: #8b98a6;
-    text-transform: uppercase; letter-spacing: 0.3px;
-    white-space: nowrap;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e7ebf0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #667085;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
-.mi-table tbody tr { cursor: pointer; }
+.mi-table tbody tr {
+    cursor: pointer;
+}
 .mi-table tbody td {
-    padding: 9px 10px;
-    border-bottom: 1px solid #f0f0f0;
+    padding: 12px;
+    border-bottom: 1px solid #eef2f6;
     vertical-align: middle;
-    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-.mi-table tbody tr:last-child td { border-bottom: none; }
-.mi-table tbody tr:hover td { background: #eef3fb; }
+.mi-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.mi-table tbody tr:hover td {
+    background: #f8fbff;
+}
+.mi-subject {
+    font-size: 13px;
+    font-weight: 700;
+    color: #223047;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mi-preview {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #98a2b3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mi-badges {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.mi-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.mi-pill-responded {
+    background: #dcfce7;
+    color: #166534;
+}
+.mi-pill-awaiting {
+    background: #fef3c7;
+    color: #92400e;
+}
+.mi-pill-alert {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+.mi-pill-muted {
+    background: #eef2f6;
+    color: #667085;
+}
+.mi-status-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+}
+.mi-hide-flag-btn {
+    border: 0;
+    background: #fff4f4;
+    color: #b42318;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+}
+.mi-hide-flag-btn:hover,
+.mi-hide-flag-btn:focus {
+    background: #ffe0e0;
+    color: #912018;
+    outline: none;
+}
+.mi-empty {
+    text-align: center;
+    padding: 72px 20px;
+    color: #98a2b3;
+}
+.mi-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #667085;
+}
+@media (max-width: 980px) {
+    .mi-layout {
+        display: block;
+    }
+    .mi-sidebar {
+        width: auto;
+        border-right: 0;
+        border-bottom: 1px solid #e7ebf0;
+    }
+    .mi-table {
+        table-layout: auto;
+    }
+}
+@media (max-width: 640px) {
+    .mi-view-as-form {
+        width: 100%;
+    }
+    .mi-view-as-select {
+        min-width: 0;
+        width: 100%;
+    }
+}
 </style>
 
-{{-- Top bar: title + search + mailbox filter (full width, above sidebar) --}}
 <div class="mi-topbar">
     <div>
-        @php
-            $allLabels = ['inbox' => 'Inbox', 'sent' => 'Sent', 'closed' => 'Closed', 'drafts' => 'Drafts', 'spam' => 'Spam', 'all' => 'All Mail'];
-            $pageTitle = $allLabels[$statusFilter] ?? ucfirst($statusFilter);
-        @endphp
-        <span style="font-size:17px;font-weight:700;color:#202124;">{{ $pageTitle }}</span>
-        @if($mailboxFilter && $allMailboxes->where('id', (int)$mailboxFilter)->first())
-            @php $selMbTop = $allMailboxes->where('id', (int)$mailboxFilter)->first(); @endphp
-            <span style="font-size:12px;color:#888;margin-left:8px;">
-                <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $mailboxColors[$selMbTop->id] }};margin-right:3px;vertical-align:middle;"></span>
-                {{ $selMbTop->name }}
-            </span>
-        @endif
+        <div class="mi-title">{{ $pageTitle }}</div>
+        <div class="mi-subtitle">
+            @if ($viewAsUser)
+                {{ __('Viewing exact inbox scope for :name', ['name' => $viewAsUser->getFullName()]) }}
+            @elseif ($allMode)
+                {{ __('Admin-wide view across all mailboxes') }}
+            @else
+                {{ __('Only conversations inside your current permissions scope are shown') }}
+            @endif
+            @if (!$allMode && $effectiveUser->canSeeOnlyAssignedConversations())
+                &middot; {{ __('Assigned-only scope is active') }}
+            @endif
+        </div>
     </div>
 
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        {{-- Search --}}
-        <form method="GET" action="{{ route('master_inbox.index') }}" style="display:flex;gap:6px;align-items:center;">
+    <div class="mi-controls">
+        @if ($authUser->isAdmin())
+            <form method="GET" action="{{ route('master_inbox.index') }}" class="mi-view-as-form">
+                <input type="hidden" name="status" value="{{ $statusFilter }}">
+                @if ($mailboxFilter)
+                    <input type="hidden" name="mailbox" value="{{ $mailboxFilter }}">
+                @endif
+                @if ($search !== '')
+                    <input type="hidden" name="q" value="{{ $search }}">
+                @endif
+                <label for="mi-view-as" class="mi-view-as-label">{{ __('View As') }}</label>
+                <select id="mi-view-as" name="view_as" class="form-control input-sm mi-view-as-select" onchange="if (this.form.requestSubmit) { this.form.requestSubmit(); } else { this.form.submit(); }">
+                    <option value="">{{ __('Admin: All Mail') }}</option>
+                    @foreach ($viewAsUsers as $userOption)
+                        <option value="{{ $userOption->id }}" @if ($viewAsId == $userOption->id) selected @endif>
+                            {{ $userOption->getFullName() }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+        @endif
+
+        <form method="GET" action="{{ route('master_inbox.index') }}" style="display:flex;align-items:center;gap:6px;">
             <input type="hidden" name="status" value="{{ $statusFilter }}">
-            @if($mailboxFilter)<input type="hidden" name="mailbox" value="{{ $mailboxFilter }}">@endif
+            @if ($mailboxFilter)
+                <input type="hidden" name="mailbox" value="{{ $mailboxFilter }}">
+            @endif
+            @if ($viewAsId)
+                <input type="hidden" name="view_as" value="{{ $viewAsId }}">
+            @endif
             <div style="position:relative;">
-                <i class="glyphicon glyphicon-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#bbb;font-size:12px;pointer-events:none;"></i>
-                <input type="text" name="q" value="{{ $search }}" placeholder="Search..."
-                       style="padding:6px 12px 6px 30px;border:1px solid #ddd;border-radius:20px;font-size:13px;width:200px;outline:none;background:#fff;">
+                <i class="glyphicon glyphicon-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#98a2b3;font-size:12px;pointer-events:none;"></i>
+                <input type="text" name="q" value="{{ $search }}" placeholder="{{ __('Search...') }}"
+                    style="padding:6px 12px 6px 30px;border:1px solid #d0d5dd;border-radius:999px;font-size:13px;width:220px;background:#fff;">
             </div>
-            @if($search)
-                <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'mailbox' => $mailboxFilter])) }}"
-                   class="btn btn-default btn-sm" style="border-radius:20px;" title="Clear search">
+            @if ($search !== '')
+                <a href="{{ route('master_inbox.index', $buildParams(['status' => $statusFilter])) }}" class="btn btn-default btn-sm" title="{{ __('Clear search') }}">
                     <i class="glyphicon glyphicon-remove"></i>
                 </a>
             @endif
         </form>
 
-        {{-- Mailbox filter --}}
         <div class="btn-group">
-            <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown"
-                    style="border-radius:20px;padding:5px 14px;">
-                @if($mailboxFilter && $allMailboxes->where('id', (int)$mailboxFilter)->first())
-                    @php $selMb = $allMailboxes->where('id', (int)$mailboxFilter)->first(); @endphp
-                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $mailboxColors[$selMb->id] }};margin-right:5px;vertical-align:middle;"></span>
-                    {{ $selMb->name }}
+            <button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown">
+                @if ($mailboxFilter && $allMailboxes->where('id', (int) $mailboxFilter)->first())
+                    @php $selectedMailbox = $allMailboxes->where('id', (int) $mailboxFilter)->first(); @endphp
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $mailboxColors[$selectedMailbox->id] ?? '#999' }};margin-right:6px;vertical-align:middle;"></span>
+                    {{ $selectedMailbox->name }}
                 @else
-                    <i class="glyphicon glyphicon-th-list" style="margin-right:4px;color:#aaa;"></i>All Mailboxes
+                    <i class="glyphicon glyphicon-th-list" style="margin-right:4px;color:#98a2b3;"></i>{{ __('All Mailboxes') }}
                 @endif
-                <span class="caret" style="margin-left:4px;"></span>
+                <span class="caret" style="margin-left:6px;"></span>
             </button>
             <ul class="dropdown-menu dropdown-menu-right">
-                <li @if(!$mailboxFilter) class="active" @endif>
-                    <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'q' => $search])) }}">All Mailboxes</a>
+                <li @if (!$mailboxFilter) class="active" @endif>
+                    <a href="{{ route('master_inbox.index', $buildParams(['status' => $statusFilter, 'mailbox' => null])) }}">{{ __('All Mailboxes') }}</a>
                 </li>
                 <li class="divider"></li>
-                @foreach($allMailboxes as $mb)
-                    <li @if($mailboxFilter == $mb->id) class="active" @endif>
-                        <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'mailbox' => $mb->id, 'q' => $search])) }}">
-                            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:{{ $mailboxColors[$mb->id] }};margin-right:7px;vertical-align:middle;"></span>
-                            {{ $mb->name }}
+                @foreach ($allMailboxes as $mailbox)
+                    <li @if ($mailboxFilter == $mailbox->id) class="active" @endif>
+                        <a href="{{ route('master_inbox.index', $buildParams(['status' => $statusFilter, 'mailbox' => $mailbox->id])) }}">
+                            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $mailboxColors[$mailbox->id] ?? '#999' }};margin-right:7px;vertical-align:middle;"></span>
+                            {{ $mailbox->name }}
                         </a>
                     </li>
                 @endforeach
@@ -131,123 +397,153 @@
     </div>
 </div>
 
-<div class="mi-layout">
+@if ($viewAsUser)
+    <div class="mi-scope-banner">
+        <div class="mi-scope-main">
+            <span class="mi-scope-pill">{{ __('Viewing As') }}</span>
+            <span class="mi-scope-name">{{ $viewAsUser->getFullName() }}</span>
+            <span class="mi-scope-pill mi-scope-pill-muted">{{ __('Mailboxes in scope') }}: {{ number_format($scopeMailboxCount) }}</span>
+            <span class="mi-scope-pill mi-scope-pill-muted">
+                @if ($effectiveUser->canSeeOnlyAssignedConversations())
+                    {{ __('Assigned-only scope') }}
+                @else
+                    {{ __('Mailbox-permission scope') }}
+                @endif
+            </span>
+            <span class="mi-scope-pill mi-scope-pill-muted">{{ __('Visible now') }}: {{ number_format($conversations->total()) }}</span>
+        </div>
+        <div class="mi-scope-main">
+            @if ($scopeMatchesAdminView)
+                <span class="mi-scope-note">{{ __('This user currently has the same mailbox coverage as admin, so the list may look identical.') }}</span>
+            @endif
+            <a href="{{ route('master_inbox.index', $buildParams(['view_as' => null])) }}" class="btn btn-default btn-xs">{{ __('Stop Viewing As') }}</a>
+        </div>
+    </div>
+@endif
 
-    {{-- Sidebar --}}
+<div class="mi-layout">
     <div class="mi-sidebar">
         @php
-            $sidebarItems = [
-                'inbox'  => ['label' => 'Inbox',  'icon' => 'glyphicon-inbox'],
-                'sent'   => ['label' => 'Sent',   'icon' => 'glyphicon-send'],
-                'closed' => ['label' => 'Closed', 'icon' => 'glyphicon-ok-circle'],
-                'drafts' => ['label' => 'Drafts', 'icon' => 'glyphicon-edit'],
-                'spam'   => ['label' => 'Spam',   'icon' => 'glyphicon-ban-circle'],
-            ];
-            $secondaryItems = [
-                'all'    => ['label' => 'All Mail', 'icon' => 'glyphicon-list'],
+            $primaryItems = [
+                'inbox' => ['label' => __('Inbox'), 'icon' => 'glyphicon-inbox'],
+                'responded' => ['label' => __('Responded'), 'icon' => 'glyphicon-send'],
+                'closed' => ['label' => __('Closed'), 'icon' => 'glyphicon-ok-circle'],
+                'drafts' => ['label' => __('Drafts'), 'icon' => 'glyphicon-edit'],
+                'spam' => ['label' => __('Spam'), 'icon' => 'glyphicon-ban-circle'],
             ];
         @endphp
 
-        @foreach($sidebarItems as $key => $item)
-            @php $count = $statusCounts[$key] ?? 0; @endphp
+        @foreach ($primaryItems as $key => $item)
             <a class="mi-sidebar-item {{ $statusFilter === $key ? 'active' : '' }}"
-               href="{{ route('master_inbox.index', array_filter(['status' => $key, 'mailbox' => $mailboxFilter, 'q' => $search])) }}">
-                <i class="glyphicon {{ $item['icon'] }} mi-icon"></i>
-                <span class="mi-label">{{ $item['label'] }}</span>
-                @if($count) <span class="mi-count">{{ number_format($count) }}</span> @endif
+                href="{{ route('master_inbox.index', $buildParams(['status' => $key])) }}">
+                <i class="glyphicon {{ $item['icon'] }}"></i>
+                <span>{{ $item['label'] }}</span>
+                @if (!empty($statusCounts[$key]))
+                    <span class="mi-count">{{ number_format($statusCounts[$key]) }}</span>
+                @endif
             </a>
         @endforeach
 
         <hr class="mi-sidebar-divider">
 
-        @foreach($secondaryItems as $key => $item)
-            @php $count = $statusCounts[$key] ?? 0; @endphp
-            <a class="mi-sidebar-item {{ $statusFilter === $key ? 'active' : '' }}"
-               href="{{ route('master_inbox.index', array_filter(['status' => $key, 'mailbox' => $mailboxFilter, 'q' => $search])) }}">
-                <i class="glyphicon {{ $item['icon'] }} mi-icon"></i>
-                <span class="mi-label">{{ $item['label'] }}</span>
-                @if($count) <span class="mi-count">{{ number_format($count) }}</span> @endif
-            </a>
-        @endforeach
+        <a class="mi-sidebar-item {{ $statusFilter === 'all' ? 'active' : '' }}"
+            href="{{ route('master_inbox.index', $buildParams(['status' => 'all'])) }}">
+            <i class="glyphicon glyphicon-list"></i>
+            <span>{{ __('All Mail') }}</span>
+            @if (!empty($statusCounts['all']))
+                <span class="mi-count">{{ number_format($statusCounts['all']) }}</span>
+            @endif
+        </a>
     </div>
 
-    {{-- Main Content --}}
     <div class="mi-main">
-
-        @if(count($conversations) > 0)
-            <div style="border:1px solid #e0e0e0;border-radius:4px;background:#fff;overflow:hidden;">
+        @if (count($conversations))
+            <div class="mi-shell">
                 <table class="mi-table">
                     <colgroup>
-                        <col style="width:110px;">
-                        <col style="width:160px;">
+                        <col style="width:130px;">
+                        <col style="width:180px;">
                         <col>
+                        <col style="width:150px;">
+                        <col style="width:98px;">
                         <col style="width:110px;">
-                        <col style="width:72px;">
-                        <col style="width:52px;">
-                        <col style="width:94px;">
                     </colgroup>
                     <thead>
                         <tr>
-                            <th>Mailbox</th>
-                            <th>Customer</th>
-                            <th>Subject</th>
-                            <th>Assigned</th>
-                            <th style="text-align:center;">Status</th>
-                            <th style="text-align:center;">#</th>
-                            <th style="text-align:right;">Last Reply</th>
+                            <th>{{ __('Mailbox') }}</th>
+                            <th>{{ __('Customer') }}</th>
+                            <th>{{ __('Conversation') }}</th>
+                            <th>{{ __('Assigned') }}</th>
+                            <th>{{ __('Status') }}</th>
+                            <th style="text-align:right;">{{ __('Last Activity') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($conversations as $conv)
+                        @foreach ($conversations as $conversation)
                             @php
-                                $statusColors = \App\Conversation::$status_colors;
-                                $statusColor  = $statusColors[$conv->status] ?? '#999';
-                                $statusName   = $conv->getStatusName();
-                                $mbColor      = $mailboxColors[$conv->mailbox_id] ?? '#999';
-                                $mbName       = $conv->mailbox ? $conv->mailbox->name : '—';
-                                $lastReply    = $conv->last_reply_at ?: $conv->created_at;
+                                $statusColor = \App\Conversation::$status_colors[$conversation->status] ?? '#667085';
+                                $mailboxColor = $mailboxColors[$conversation->mailbox_id] ?? '#999';
+                                $mailboxName = $conversation->mailbox ? $conversation->mailbox->name : '—';
+                                $lastActivity = $conversation->mi_last_activity_at;
                             @endphp
-                            <tr data-href="{{ $conv->url() }}">
+                            <tr data-href="{{ $conversation->url() }}">
                                 <td>
-                                    <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:{{ $mbColor }};margin-right:5px;vertical-align:middle;"></span>
-                                    <span style="font-size:12px;color:#555;" title="{{ $mbName }}">{{ $mbName }}</span>
+                                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:{{ $mailboxColor }};margin-right:6px;vertical-align:middle;"></span>
+                                    <span style="font-size:12px;color:#475467;" title="{{ $mailboxName }}">{{ $mailboxName }}</span>
                                 </td>
                                 <td>
-                                    <div style="font-size:13px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                        @if($conv->customer){{ $conv->customer->getFullName(true) }}@endif
-                                        @if($conv->threads_count > 1)
-                                            <span style="background:#e8eaed;color:#666;font-size:10px;font-weight:700;padding:0 4px;border-radius:8px;margin-left:2px;vertical-align:middle;">{{ $conv->threads_count }}</span>
+                                    <div style="font-size:13px;font-weight:700;color:#223047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        @if ($conversation->customer)
+                                            {{ $conversation->customer->getFullName(true) }}
+                                        @endif
+                                        @if ($conversation->threads_count > 1)
+                                            <span class="mi-pill mi-pill-muted" style="margin-left:4px;">{{ $conversation->threads_count }}</span>
                                         @endif
                                     </div>
-                                    <div style="font-size:11px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $conv->customer_email }}</div>
+                                    <div class="mi-preview">{{ $conversation->customer_email }}</div>
                                 </td>
                                 <td>
-                                    <div style="font-size:13px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                        @if($conv->has_attachments)<i class="glyphicon glyphicon-paperclip" style="color:#bbb;font-size:11px;margin-right:3px;"></i>@endif
-                                        {{ $conv->getSubject() }}
+                                    <div class="mi-subject">
+                                        @if ($conversation->has_attachments)
+                                            <i class="glyphicon glyphicon-paperclip" style="color:#98a2b3;font-size:11px;margin-right:4px;"></i>
+                                        @endif
+                                        #{{ $conversation->number }} {{ $conversation->getSubject() }}
                                     </div>
-                                    <div style="font-size:12px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">{{ $conv->preview ?: '' }}</div>
+                                    <div class="mi-preview">{{ $conversation->preview ?: '' }}</div>
+                                    <div class="mi-badges">
+                                        @if ($conversation->mi_last_replied_by_team)
+                                            <span class="mi-pill mi-pill-responded">{{ __('Responded') }}</span>
+                                        @elseif ($conversation->mi_waiting_on_team)
+                                            <span class="mi-pill mi-pill-awaiting">{{ __('Awaiting Reply') }}</span>
+                                        @endif
+
+                                        @if ($conversation->mi_needs_attention)
+                                            <span class="mi-pill mi-pill-alert mi-attention-badge">{{ __('Needs Attention') }}</span>
+                                            <button
+                                                type="button"
+                                                class="mi-hide-flag-btn"
+                                                data-url="{{ route('master_inbox.hide_needs_attention', ['conversation_id' => $conversation->id]) }}"
+                                                data-view-as="{{ $viewAsId }}">
+                                                {{ __('Hide Flag') }}
+                                            </button>
+                                        @endif
+                                    </div>
                                 </td>
-                                <td style="font-size:12px;color:#666;">
-                                    @if($conv->user_id && $conv->user)
-                                        {{ $conv->user->getFullName() }}
+                                <td style="font-size:12px;color:#475467;">
+                                    @if ($conversation->user_id && $conversation->user)
+                                        {{ $conversation->user->getFullName() }}
                                     @else
-                                        <span style="color:#ccc;">—</span>
+                                        <span style="color:#98a2b3;">{{ __('Unassigned') }}</span>
                                     @endif
                                 </td>
-                                <td style="text-align:center;">
-                                    <span style="display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:700;color:#fff;background:{{ $statusColor }};white-space:nowrap;">
-                                        {{ ucfirst($statusName) }}
+                                <td>
+                                    <span class="mi-status-pill" style="background:{{ $statusColor }};">
+                                        {{ ucfirst($conversation->getStatusName()) }}
                                     </span>
                                 </td>
-                                <td style="text-align:center;font-size:12px;color:#bbb;">#{{ $conv->number }}</td>
-                                <td style="text-align:right;font-size:12px;color:#888;white-space:nowrap;">
-                                    @if($lastReply)
-                                        @if($lastReply->isToday()) {{ $lastReply->format('g:i A') }}
-                                        @elseif($lastReply->isYesterday()) Yesterday
-                                        @elseif($lastReply->year === now()->year) {{ $lastReply->format('M j') }}
-                                        @else {{ $lastReply->format('M j, Y') }}
-                                        @endif
+                                <td style="text-align:right;font-size:12px;color:#667085;white-space:nowrap;">
+                                    @if ($lastActivity)
+                                        {{ \App\User::dateDiffForHumans($lastActivity) }}
                                     @endif
                                 </td>
                             </tr>
@@ -256,46 +552,84 @@
                 </table>
             </div>
 
-            {{-- Pagination --}}
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:0 2px;">
-                <div style="font-size:12px;color:#7a8da0;">
-                    <strong>{{ number_format($conversations->total()) }}</strong> conversations
-                    &nbsp;&middot;&nbsp; {{ $conversations->firstItem() }}–{{ $conversations->lastItem() }}
+            <div class="mi-footer">
+                <div>
+                    <strong>{{ number_format($conversations->total()) }}</strong> {{ __('conversations') }}
+                    &middot;
+                    {{ $conversations->firstItem() }}-{{ $conversations->lastItem() }}
                 </div>
-                @if($conversations->hasPages())
-                    @php $pp = array_filter(['status' => $statusFilter, 'mailbox' => $mailboxFilter, 'q' => $search]); @endphp
-                    <div style="display:flex;gap:3px;align-items:center;">
-                        @if(!$conversations->onFirstPage())
-                            <a href="{{ $conversations->appends($pp)->previousPageUrl() }}" class="btn btn-default btn-xs"><i class="glyphicon glyphicon-chevron-left"></i></a>
+
+                @if ($conversations->hasPages())
+                    <div style="display:flex;align-items:center;gap:4px;">
+                        @if (!$conversations->onFirstPage())
+                            <a href="{{ $conversations->previousPageUrl() }}" class="btn btn-default btn-xs">
+                                <i class="glyphicon glyphicon-chevron-left"></i>
+                            </a>
                         @endif
-                        <span style="padding:2px 10px;font-size:12px;color:#555;">{{ $conversations->currentPage() }} / {{ $conversations->lastPage() }}</span>
-                        @if($conversations->hasMorePages())
-                            <a href="{{ $conversations->appends($pp)->nextPageUrl() }}" class="btn btn-default btn-xs"><i class="glyphicon glyphicon-chevron-right"></i></a>
+                        <span>{{ $conversations->currentPage() }} / {{ $conversations->lastPage() }}</span>
+                        @if ($conversations->hasMorePages())
+                            <a href="{{ $conversations->nextPageUrl() }}" class="btn btn-default btn-xs">
+                                <i class="glyphicon glyphicon-chevron-right"></i>
+                            </a>
                         @endif
                     </div>
                 @endif
             </div>
-
         @else
-            <div style="text-align:center;padding:70px 20px;">
-                <i class="glyphicon glyphicon-inbox" style="font-size:44px;color:#ddd;display:block;margin-bottom:14px;"></i>
-                @if($search)
-                    <p style="font-size:15px;margin-bottom:10px;color:#999;">No conversations for "<strong>{{ $search }}</strong>"</p>
-                    <a href="{{ route('master_inbox.index', array_filter(['status' => $statusFilter, 'mailbox' => $mailboxFilter])) }}" class="btn btn-default btn-sm">Clear Search</a>
+            <div class="mi-empty">
+                <i class="glyphicon glyphicon-inbox" style="font-size:42px;display:block;margin-bottom:14px;color:#d0d5dd;"></i>
+                @if ($search !== '')
+                    <p>{{ __('No conversations matched ":term"', ['term' => $search]) }}</p>
+                    <a href="{{ route('master_inbox.index', $buildParams(['status' => $statusFilter, 'q' => null])) }}" class="btn btn-default btn-sm">{{ __('Clear Search') }}</a>
                 @else
-                    <p style="font-size:15px;color:#999;">Nothing here.</p>
+                    <p>{{ __('Nothing is showing in this scope right now.') }}</p>
                 @endif
             </div>
         @endif
-
-    </div>{{-- /mi-main --}}
-</div>{{-- /mi-layout --}}
-
+    </div>
+</div>
 @endsection
 
 @section('javascript')
 jQuery(document).on('click', '.mi-table tbody tr[data-href]', function(e) {
-    if (jQuery(e.target).closest('a, button, input, select').length) return;
+    if (jQuery(e.target).closest('a, button, input, select').length) {
+        return;
+    }
+
     window.location.href = jQuery(this).data('href');
+});
+
+jQuery(document).on('click', '.mi-hide-flag-btn', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    var button = jQuery(this);
+    var row = button.closest('tr');
+    var payload = {};
+    var viewAs = button.data('view-as');
+
+    if (viewAs) {
+        payload.view_as = viewAs;
+    }
+
+    button.prop('disabled', true).text('{{ __('Hiding...') }}');
+
+    jQuery.ajax({
+        url: button.data('url'),
+        method: 'POST',
+        data: payload,
+        headers: {
+            'X-CSRF-TOKEN': jQuery('meta[name="csrf-token"]').attr('content')
+        },
+        success: function(response) {
+            row.find('.mi-attention-badge').remove();
+            button.replaceWith('<span class="mi-pill mi-pill-muted">{{ __('Hidden for 5 days') }}</span>');
+        },
+        error: function(xhr) {
+            button.prop('disabled', false).text('{{ __('Hide Flag') }}');
+            var message = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : '{{ __('Unable to hide the flag right now.') }}';
+            alert(message);
+        }
+    });
 });
 @endsection
