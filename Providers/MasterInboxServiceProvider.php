@@ -15,6 +15,9 @@ class MasterInboxServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'masterinbox');
         $this->loadRoutesFrom(__DIR__ . '/../Http/routes.php');
         $this->registerNavigation();
+        $entry = new \Modules\MasterInbox\Entry\Controller();
+        \Eventy::addFilter('mailbox.folders', [$entry, 'sidebar'], 50, 2);
+        \Eventy::addFilter('mailbox.main_folders', [$entry, 'dashboard'], 50, 2);
         \Eventy::addAction('javascript', [new \Modules\MasterInbox\Shortcuts\Preference(), 'compose']);
         \Eventy::addAction('masterinbox.panel', function () {
             if (Features::enabled('preview')) {

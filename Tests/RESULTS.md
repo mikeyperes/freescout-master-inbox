@@ -1,6 +1,6 @@
-# Master Inbox 1.8.0 checks
+# Master Inbox 1.9.0 checks
 
-The original six suites passed 243 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
+All 11 suites passed 323 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
 
 The bulk suite passed 26 checks. Checks 17–19, 22 and 24–26 executed or verified real Core changes and history on SQLite, including a full selected page among over 10,000 tickets. Checks 1–16, 20–21 and 23 cover the simulation, route, input, switch and policy boundaries. No delivery listeners were registered.
 
@@ -240,18 +240,97 @@ All data was synthetic. **FreeScout controller** means the installed Core contro
 - PASS 8 · badge access remains scoped
 - PASS 9 · large list renders only one page of badges
 
-### Snooze (16 passed)
+### Snooze (16 passed, simulated clock, tickets and users)
 
-Add personal snooze with automatic expiry and customer reply wakeup. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · disabled route
+- PASS 3 · no disabled controls
+- PASS 4 · read only
+- PASS 5 · outside scope
+- PASS 6 · bad date
+- PASS 7 · bad date
+- PASS 8 · bad date
+- PASS 9 · rows and counts agree
+- PASS 10 · wake control
+- PASS 11 · other user unaffected
+- PASS 12 · manual wake retains dismissal
+- PASS 13 · deadline restores list
+- PASS 14 · only customer reply wakes
+- PASS 15 · only customer reply wakes
+- PASS 16 · large list excludes existing replies from wake
 
-### Refresh (12 passed)
+### Refresh (12 passed, simulated cache and browser requests)
 
-Refresh changed page fragments and show other viewers without opening tickets. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · off
+- PASS 3 · too fast
+- PASS 4 · bad manifest
+- PASS 5 · timer and hidden tab guard
+- PASS 6 · empty delta
+- PASS 7 · only changed viewer row
+- PASS 8 · no viewing or read writes
+- PASS 9 · only changed ticket
+- PASS 10 · View As scoped
+- PASS 11 · cannot switch identity by polling
+- PASS 12 · large list bounded with updated order and counts
 
-### Preview (20 passed)
+### Preview (20 passed, real Core note, status and assignment on synthetic tickets, reply payload only)
 
-Add guarded ticket preview with Core note, reply, assignment and status actions. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · off read
+- PASS 3 · off write
+- PASS 4 · preview targets designed slot
+- PASS 5 · read only preview
+- PASS 6 · no writes
+- PASS 7 · outside visibility
+- PASS 8 · bad cursor
+- PASS 9 · bounded escaped history
+- PASS 10 · older messages
+- PASS 11 · explicit send required
+- PASS 12 · unknown action
+- PASS 13 · stale composer
+- PASS 14 · blank note
+- PASS 15 · reply payload only, no delivery
+- PASS 16 · Core note only
+- PASS 17 · Core status
+- PASS 18 · Core assignment
+- PASS 19 · assignment revoked preview access
+- PASS 20 · large list only offers current page previews
 
-### Shortcuts (17 passed)
+### Shortcuts (17 passed, simulated keys, real Core assignment and close on synthetic tickets)
 
-Add keyboard navigation and guarded quick actions with personal opt-out. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · disabled preference
+- PASS 3 · disabled action
+- PASS 4 · disabled UI
+- PASS 5 · invalid preference
+- PASS 6 · invalid operation
+- PASS 7 · help list complete
+- PASS 8 · personal opt out blocks shortcuts
+- PASS 9 · opt in remains available
+- PASS 10 · different account still enabled
+- PASS 11 · outside scope
+- PASS 12 · read only buttons absent
+- PASS 13 · read only preference
+- PASS 14 · read only action
+- PASS 15 · Core assign to acting user
+- PASS 16 · Core close
+- PASS 17 · one set of keys per visible row
+
+### Entry (15 passed, real FreeScout folder collections on synthetic mailboxes)
+
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · off leaves sidebar alone
+- PASS 3 · off leaves dashboard alone
+- PASS 4 · native Inbox entry first
+- PASS 5 · other folders preserved
+- PASS 6 · count and destination agree
+- PASS 7 · native Inbox entry first
+- PASS 8 · other folders preserved
+- PASS 9 · count and destination agree
+- PASS 10 · malformed target rejected
+- PASS 11 · hidden mailbox not linked
+- PASS 12 · inaccessible target rejected
+- PASS 13 · snoozed and restricted count
+- PASS 14 · one aggregate across both surfaces and mailboxes
+- PASS 15 · one Inbox during transition

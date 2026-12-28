@@ -4,19 +4,20 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.8.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.9.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.8.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.9.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
 3. On installation or upgrade, run only this module's migrations with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. Enable saved views only after the migration completes. Confirm the inbox and settings before enabling the landing switch.
 
 ## Features
 
+- The Inbox link at the top of each visible mailbox sidebar and dashboard card opens the same mailbox-filtered Master Inbox. Counts include active and pending tickets subject to all current exclusions.
 - Keyboard shortcuts navigate with J and K, open with O, assign to me with M, close with C, compose with R, search with / and show help with ?. Each person can opt out.
 - Preview opens a side panel for reading messages, adding a note, replying, assigning or changing status. The full ticket retains its editor and integrations.
 - Automatic refresh updates changed rows, order, totals, pagination and other viewers without opening tickets.
@@ -59,6 +60,8 @@ List parameters are scalar strings except for the keyed filters.
 - `filters[waiting]` accepts `us` or `customer` while views are enabled. Preset folder keys are `waiting_us` and `waiting_customer`. Personal keys use `saved_` followed by the owner-scoped view ID.
 
 ## Settings
+
+`masterinbox_entry` defaults off. `Entry/Controller.php` uses `mailbox.folders` and `mailbox.main_folders` with Core's existing templates, navigation and GET `/master-inbox?status=inbox&mailbox={id}`. The switch controls both entries without creating another route, script, template or stored folder. `Entry/Counts.php` groups all counts in one query per request. During migration, verify both links before disabling Inbox Folder through Manage → Modules. To roll back, reactivate Inbox Folder in Manage → Modules, then turn this switch off in Manage → Master Inbox.
 
 `masterinbox_shortcuts` defaults off. When on, POST `/master-inbox/shortcuts` sets the actor's `masterinbox_keys_<user>` option to `enabled=0` or `1`. POST `/master-inbox/shortcuts/{id}` accepts only `mine` and `close` through the selected row's guarded controls. Reply focuses the preview or opens Core's composer. It never sends.
 
@@ -176,6 +179,10 @@ The provider registers `menu.append`, `menu.manage.append` and `middleware.web.c
 
 ## Tests
 
+The snooze and refresh suites simulate users, time and viewer data. Preview runs real FreeScout note, status and assignment actions on synthetic tickets and checks only the reply payload. Shortcuts simulate requests and exercise real Core assignment and close. Entry checks the native FreeScout folder collections on synthetic mailboxes. Browser interaction is a separate manual check.
+
+**Entry manual check on a disposable test desk.** Open a mailbox sidebar, follow Inbox and compare its count with the filtered list. Open `/?legacy=1`, use the same mailbox's Inbox link, and check the same count and destination.
+
 **Shortcuts manual check on a disposable test desk.** Choose Shortcuts, check J/K, O, M, C, R and / on disposable tickets, then type the keys in a field and confirm nothing fires. Use ? and turn shortcuts off for yourself.
 
 **Preview manual check on a disposable test desk.** Choose Preview, read Older messages, assign, change status, and add a private note. Type a reply and verify that typing never sends. Leave it unsent. Check View As has no write controls.
@@ -194,6 +201,7 @@ Run each feature suite in a fresh process from the same root.
 
 ```sh
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Bulk\ActionsTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Entry\EntryTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Shortcuts\KeysTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Preview\PreviewTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Refresh\RefreshTest());'

@@ -1,3 +1,7 @@
+## 1.9.0 - 2026-12-28
+
+- Added: The Inbox link at the top of each visible mailbox sidebar and dashboard card opens the same mailbox-filtered Master Inbox. Counts include active and pending tickets subject to all current exclusions.
+
 ## 1.8.0 - 2026-12-28
 
 - Added: Keyboard shortcuts navigate with J and K, open with O, assign to me with M, close with C, compose with R, search with / and show help with ?. Each person can opt out.

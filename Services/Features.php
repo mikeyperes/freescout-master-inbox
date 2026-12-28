@@ -9,6 +9,7 @@ class Features
 {
     const LANDING = 'masterinbox_landing';
     const PARTS = [
+        'entry' => 'Inbox in mailbox sidebars and dashboard cards',
         'shortcuts' => 'Keyboard shortcuts',
         'preview' => 'Ticket preview',
         'refresh' => 'Automatic refresh and viewers',
