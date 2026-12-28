@@ -1,6 +1,6 @@
-# Master Inbox 1.4.0 checks
+# Master Inbox 1.5.0 checks
 
-The six suites passed 243 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
+The original six suites passed 243 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
 
 The bulk suite passed 26 checks. Checks 17–19, 22 and 24–26 executed or verified real Core changes and history on SQLite, including a full selected page among over 10,000 tickets. Checks 1–16, 20–21 and 23 cover the simulation, route, input, switch and policy boundaries. No delivery listeners were registered.
 
@@ -239,3 +239,7 @@ All data was synthetic. **FreeScout controller** means the installed Core contro
 - PASS 7 · long label clipped with full title
 - PASS 8 · badge access remains scoped
 - PASS 9 · large list renders only one page of badges
+
+### Snooze (16 passed)
+
+Add personal snooze with automatic expiry and customer reply wakeup. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.

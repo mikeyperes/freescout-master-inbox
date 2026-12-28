@@ -7,6 +7,7 @@
     $state = $states[$ticket->status] ?? 'pending';
     // Bold and tinted means: open, and the customer wrote last.
     $waiting = $ticket->mi_waiting_on_team && in_array($state, ['active', 'pending'], true);
+    $snooze = !$readonly && \Modules\MasterInbox\Services\Features::enabled('snooze');
     $actions = $readonly ? [] : \Eventy::filter('masterinbox.row_actions', [], $ticket, $context);
     $name = '#'.$ticket->number.' '.$ticket->getSubject();
 @endphp
@@ -39,13 +40,16 @@
             @endif
         </div>
         <div class="mi-line mi-soft">{{ $ticket->preview }}</div>
-        @if ($ticket->mi_needs_attention || $actions)
+        @if ($ticket->mi_needs_attention || $actions || $snooze)
             <div class="mi-extra">
                 @if ($ticket->mi_needs_attention)
                     <span class="mi-pill mi-state-attention mi-attention-badge">{{ __('Needs Attention') }}</span>
                     @unless ($readonly)
                         <button type="button" class="btn btn-default btn-xs mi-hide-flag-btn" data-url="{{ route('master_inbox.hide_needs_attention', ['conversation_id' => $ticket->id]) }}">{{ __('Hide Flag') }}</button>
                     @endunless
+                @endif
+                @if ($snooze)
+                    @include('masterinbox::snooze.control')
                 @endif
                 @foreach ($actions as $action)
                     <form method="post" action="{{ $action['url'] }}">

@@ -167,6 +167,9 @@
 
 @section('javascript')
 @include('masterinbox::partials.script')
+@if (\Modules\MasterInbox\Services\Features::enabled('snooze'))
+    @include('masterinbox::snooze.script')
+@endif
 @if (\Modules\MasterInbox\Services\Features::enabled('filters'))
     @include('masterinbox::filters.script')
 @endif

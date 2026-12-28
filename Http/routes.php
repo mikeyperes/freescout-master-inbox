@@ -8,6 +8,7 @@ Route::group(['middleware' => ['web', 'auth', \Modules\MasterInbox\Http\Middlewa
     Route::post('/views', 'Modules\MasterInbox\Views\Controller@create')->name('master_inbox.views.create');
     Route::post('/views/{id}/remove', 'Modules\MasterInbox\Views\Controller@remove')
         ->where('id', '[1-9][0-9]{0,9}')->name('master_inbox.views.remove');
+    Route::post('/snooze/{id}', 'Modules\MasterInbox\Snooze\Controller@change')->where('id', '[0-9]+')->name('master_inbox.snooze');
     Route::get('/', 'Modules\MasterInbox\Http\Controllers\InboxController@index')
         ->name('master_inbox.index');
     Route::post('/hide-needs-attention/{conversation_id}', 'Modules\MasterInbox\Http\Controllers\InboxController@hideNeedsAttention')

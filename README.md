@@ -4,19 +4,20 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.4.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.5.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.4.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.5.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
 3. On installation or upgrade, run only this module's migrations with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. Enable saved views only after the migration completes. Confirm the inbox and settings before enabling the landing switch.
 
 ## Features
 
+- Personal snooze moves a ticket to Snoozed until the deadline, manual wake or the next published customer message. Hide Flag stays independent.
 - **Filters.** Choose an assignee or Unassigned, enter a minimum age in whole days, or set either or both creation dates. Both dates are inclusive in the effective person's timezone. Filters narrow every count. See `Filters/Fields.php`.
 - **Personal views.** From a built-in folder choose Save view, enter a unique name and save. Select the new folder to reopen the query, or choose Remove view to delete just that folder. The folder intersects its saved conditions with any current toolbar filters. Stale mailbox permissions or unavailable filters make the saved view return no results. View As omits all personal folders and write controls. See `Views/Catalog.php`.
 - **Waiting.** Waiting on us and Waiting on customer are presets of the same filter mechanism. Active or pending tickets where the customer wrote last await staff, and those where staff wrote last await the customer. The Waiting for column measures elapsed time from Core's last reply clock, falling back to creation. See `Views/Waiting.php`.
@@ -55,6 +56,8 @@ List parameters are scalar strings except for the keyed filters.
 - `filters[waiting]` accepts `us` or `customer` while views are enabled. Preset folder keys are `waiting_us` and `waiting_customer`. Personal keys use `saved_` followed by the owner-scoped view ID.
 
 ## Settings
+
+`masterinbox_snooze` defaults off. Run the module migrations before enabling it. POST `/master-inbox/snooze/{id}` accepts `until` as a future local `YYYY-MM-DDTHH:mm` or `wake`. The existing personal state table gains `snoozed_until` and `snoozed_after_thread`. `Snooze/Rules.php` applies the same exclusion to rows, counts and bulk selection.
 
 Manage → Master Inbox has independent switches `filters` (`masterinbox_filters`) and `views` (`masterinbox_views`). Both default to off and accept `1` or `0`. The waiting filter belongs to views. Disabled features omit their controls and reject direct requests.
 
@@ -164,6 +167,8 @@ The provider registers `menu.append`, `menu.manage.append` and `middleware.web.c
 
 ## Tests
 
+**Snooze manual check on a disposable test desk.** Choose Snooze on a test row, set a future time and Apply. Open Snoozed, check another account still sees the ticket, then choose Unsnooze.
+
 Run from the FreeScout application root with the local PHP 8.2 binary. Omit the extension flag if PDO SQLite is loaded already.
 
 ```sh
@@ -174,6 +179,7 @@ Run each feature suite in a fresh process from the same root.
 
 ```sh
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Bulk\ActionsTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Snooze\SnoozeTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Filters\FieldsTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Views\CatalogTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Extensions\ExclusionsTest());'

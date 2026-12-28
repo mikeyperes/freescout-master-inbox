@@ -81,6 +81,9 @@ class Access
             })
             ->where('conversations.state', Conversation::STATE_PUBLISHED);
 
+        if (Features::enabled('snooze')) {
+            $query->addSelect('mi_state.snoozed_until as mi_until');
+        }
         if (!$context['all_mode']) {
             $visibleMailboxIds = $context['mailboxes']->pluck('id')->map(function ($id) {
                 return (int) $id;

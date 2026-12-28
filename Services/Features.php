@@ -9,6 +9,7 @@ class Features
 {
     const LANDING = 'masterinbox_landing';
     const PARTS = [
+        'snooze' => 'Personal snooze',
         'bulk' => 'Bulk actions',
         'filters' => 'Assignee, age and date filters',
         'views' => 'Saved views and waiting folders',

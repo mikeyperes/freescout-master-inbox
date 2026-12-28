@@ -1,3 +1,7 @@
+## 1.5.0 - 2026-12-28
+
+- Added: Personal snooze moves a ticket to Snoozed until the deadline, manual wake or the next published customer message. Hide Flag stays independent.
+
 ## 1.4.0 - 2026-12-28
 
 - Added: independent assignee, age and date filters, personal saved folders, and two waiting views with elapsed time.

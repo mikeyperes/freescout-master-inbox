@@ -15,6 +15,9 @@ class MasterInboxServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'masterinbox');
         $this->loadRoutesFrom(__DIR__ . '/../Http/routes.php');
         $this->registerNavigation();
+        $snooze = new \Modules\MasterInbox\Snooze\Rules();
+        \Eventy::addFilter('masterinbox.folders', [$snooze, 'folders']);
+        \Eventy::addFilter('masterinbox.exclusions', [$snooze, 'exclusions']);
         \Eventy::addFilter('masterinbox.bulk_actions', [new \Modules\MasterInbox\Bulk\Controls(), 'append'], 10, 3);
         \Eventy::addAction('menu.manage.append', function () {
             if (auth()->check() && auth()->user()->isAdmin() && !session('masterinbox_view_as') && !request()->input('view_as')) {
