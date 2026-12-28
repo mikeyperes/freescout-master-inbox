@@ -10,7 +10,7 @@
     $actions = $readonly ? [] : \Eventy::filter('masterinbox.row_actions', [], $ticket, $context);
     $name = '#'.$ticket->number.' '.$ticket->getSubject();
 @endphp
-<tr data-ticket="{{ $ticket->id }}" class="{{ $waiting ? 'mi-row-waiting' : '' }} {{ $ticket->mi_needs_attention ? 'mi-row-attention' : '' }}">
+<tr data-ticket="{{ $ticket->id }}" data-number="{{ $ticket->number }}" class="{{ $waiting ? 'mi-row-waiting' : '' }} {{ $ticket->mi_needs_attention ? 'mi-row-attention' : '' }}">
     @if ($bulk)
         <td class="mi-cell-select"><input type="checkbox" form="mi-bulk" name="ids[]" value="{{ $ticket->id }}" aria-label="{{ __('Select ticket :number', ['number' => $ticket->number]) }}"></td>
     @endif

@@ -109,12 +109,50 @@ class Access
         return $query;
     }
 
+    /** Offer active staff from visible mailboxes without one query per row. */
+    public function staff($mailboxIds)
+    {
+        if (!$mailboxIds->count()) {
+            return collect();
+        }
+        return User::where('status', User::STATUS_ACTIVE)->where('type', User::TYPE_USER)
+            ->where(function ($query) use ($mailboxIds) {
+                $query->where('role', User::ROLE_ADMIN)->orWhereIn('id', function ($members) use ($mailboxIds) {
+                    $members->select('user_id')->from('mailbox_user')->whereIn('mailbox_id', $mailboxIds);
+                });
+            })->orderBy('first_name')->orderBy('last_name')->get(['id', 'first_name', 'last_name']);
+    }
+
+    /** Enforce Core's assignment rules for this particular source mailbox. */
+    public function assignee(Conversation $ticket, $id)
+    {
+        $person = $ticket->mailbox->usersAssignable(false)->firstWhere('id', $id);
+        abort_unless($person && $person->isActive() && $ticket->mailbox->userHasAccess($id, $person), 403);
+        return $person;
+    }
+
+    /** Require access to both sides of a move, including visibility in this inbox. */
+    public function destination(array $context, Conversation $ticket, $id)
+    {
+        $actor = auth()->user();
+        $target = $context['mailboxes']->firstWhere('id', $id);
+        abort_unless($target && $target->id != $ticket->mailbox_id && $target->isActive()
+            && $actor->can('move', $ticket) && $actor->can('view', $target)
+            && $ticket->mailbox->userHasAccess($actor->id, $actor)
+            && $target->userHasAccess($actor->id, $actor), 403);
+        return $target;
+    }
+
     /** Recheck Core permissions after resolving a scoped ticket. */
-    public function ticket(array $context, $id, $write = false)
+    public function ticket(array $context, $id, $write = false, $lock = false)
     {
         abort_unless(is_scalar($id) && preg_match('/^[1-9][0-9]{0,9}$/D', (string)$id), 422);
         abort_if($write && ($context['view_as_id'] || request()->session()->get('masterinbox_view_as')), 403);
-        $ticket = $this->newScopedConversationQuery($context)->where('conversations.id', $id)->firstOrFail();
+        $query = $this->newScopedConversationQuery($context)->where('conversations.id', $id);
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+        $ticket = $query->firstOrFail();
         $users = $context['view_as_id'] ? [$context['effective_user'], auth()->user()] : [auth()->user()];
         foreach ($users as $user) {
             abort_unless($user->can($write ? 'update' : 'view', $ticket), 404);

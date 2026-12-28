@@ -1,6 +1,8 @@
-# Master Inbox 1.2.0 checks
+# Master Inbox 1.3.0 checks
 
-All 134 checks passed on 2026-12-28 with FreeScout 1.8.241 and PHP 8.2.
+The bulk suite passed 26 checks. Checks 17–19, 22 and 24–26 executed or verified real Core changes and history on SQLite, including a full selected page among over 10,000 tickets. Checks 1–16, 20–21 and 23 cover the simulation, route, input, switch and policy boundaries. No delivery listeners were registered.
+
+All 134 base checks passed on 2026-12-28 with FreeScout 1.8.241 and PHP 8.2.
 
 All data was synthetic. **FreeScout controller** means the installed Core controller executed against the isolated database. **Isolated module** means module or framework behavior ran in the same simulation, including the actual Master Inbox handlers, policies and Blade views. **Simulated alternate UI** uses a test route because Secondary Frontend is disabled. The test dashboard and ticket templates contain only markers. A local handler absorbs viewer events. No live tickets, outgoing messages or persistent staff sessions are involved.
 

@@ -82,7 +82,11 @@
             {{ csrf_field() }}
             <strong aria-live="polite"><span data-mi-ticked>0</span> {{ __('selected') }}</strong>
             @foreach ($bulk as $action)
-                <button class="btn btn-default btn-sm" formaction="{{ $action['url'] }}">{{ $action['label'] }}</button>
+                @if (!empty($action['picker']))
+                    @include('masterinbox::bulk.controls')
+                @else
+                    <button class="btn btn-default btn-sm" formaction="{{ $action['url'] }}">{{ $action['label'] }}</button>
+                @endif
             @endforeach
             <button type="button" class="btn btn-link btn-sm" data-mi-clear>{{ __('Clear') }}</button>
         </form>
@@ -159,4 +163,7 @@
 
 @section('javascript')
 @include('masterinbox::partials.script')
+@if (!$readonly && \Modules\MasterInbox\Services\Features::enabled('bulk'))
+    @include('masterinbox::bulk.script')
+@endif
 @endsection

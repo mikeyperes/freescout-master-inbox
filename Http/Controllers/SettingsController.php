@@ -13,9 +13,11 @@ class SettingsController
     {
         abort_unless(auth()->user()->isAdmin() && !$request->input('view_as'), 403);
         if ($request->isMethod('post')) {
-            Features::setLanding($request->input('landing'));
+            Features::save($request->all());
             return redirect()->route('master_inbox.settings')->with('flash_success_floating', __('Saved'));
         }
-        return view('masterinbox::settings', ['landing' => Features::landing()]);
+        return view('masterinbox::settings', [
+            'landing' => Features::landing(), 'parts' => Features::PARTS,
+        ]);
     }
 }

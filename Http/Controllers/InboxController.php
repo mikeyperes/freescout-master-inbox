@@ -69,7 +69,7 @@ class InboxController extends Controller
             ? User::where('type', User::TYPE_USER)->where('status', User::STATUS_ACTIVE)
                 ->orderBy('first_name')->orderBy('last_name')->get()
             : collect();
-        $bulk = $context['view_as_id'] ? [] : \Eventy::filter('masterinbox.bulk_actions', [], $context);
+        $bulk = $context['view_as_id'] ? [] : \Eventy::filter('masterinbox.bulk_actions', [], $context, $rows);
         return view('masterinbox::inbox', [
             'context' => $context, 'params' => $params, 'staff' => $staff,
             'folders' => $folders, 'counts' => $counts, 'extensions' => $extensions,

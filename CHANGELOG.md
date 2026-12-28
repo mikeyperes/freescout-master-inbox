@@ -1,3 +1,8 @@
+## 1.3.0 - 2026-12-28
+
+- Added: optional bulk assignment, closing, reopening, moving and marking as spam. The result identifies completed, refused and failed selections individually.
+- Changed: the settings page saves feature switches independently of the landing preference.
+
 ## 1.2.0 - 2026-12-28
 
 - Added: a finished screen for the inbox and its settings, on desktop and phone: folder menu with counts, mailbox color dots, marked waiting and flagged tickets, a Sort menu on phones and clear empty states.

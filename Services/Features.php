@@ -4,22 +4,42 @@ namespace Modules\MasterInbox\Services;
 
 use App\Option;
 
-/** Store only the base module's landing preference. */
+/** Own Master Inbox switches, with each new feature initially off. */
 class Features
 {
     const LANDING = 'masterinbox_landing';
+    const PARTS = ['bulk' => 'Bulk actions'];
 
     /** Keep existing installations on their dashboard until activated. */
     public static function landing()
     {
-        return (string) Option::get(self::LANDING, '0') === '1';
+        return self::enabled('landing');
     }
 
-    /** Apply a switch immediately, including to subsequent reads in this process. */
+    /** Resolve a switch through FreeScout's request cache. */
+    public static function enabled($key)
+    {
+        return (string) Option::get('masterinbox_'.$key, '0') === '1';
+    }
+
+    /** Accept older settings forms without resetting newer switches. */
+    public static function save(array $values)
+    {
+        $values = array_intersect_key($values, ['landing' => true] + self::PARTS);
+        abort_unless(isset($values['landing']), 422);
+        foreach ($values as $value) {
+            abort_unless(in_array($value, ['0', '1'], true), 422);
+        }
+        foreach ($values as $key => $value) {
+            $name = 'masterinbox_'.$key;
+            Option::set($name, $value);
+            unset(Option::$cache[$name]);
+        }
+    }
+
+    /** Keep the public landing setter available to existing integrations. */
     public static function setLanding($value)
     {
-        abort_unless(in_array($value, ['0', '1'], true), 422);
-        Option::set(self::LANDING, $value);
-        unset(Option::$cache[self::LANDING]);
+        self::save(['landing' => $value]);
     }
 }

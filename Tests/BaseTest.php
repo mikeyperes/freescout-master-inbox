@@ -82,7 +82,8 @@ final class BaseTest
             && !$app->bound('mailer') && !$app->bound('queue') && !$app->bound('notifications'));
         $this->seed();
         $app->make(\Illuminate\Contracts\Auth\Access\Gate::class)
-            ->policy(Conversation::class, \App\Policies\ConversationPolicy::class);
+            ->policy(Conversation::class, \App\Policies\ConversationPolicy::class)
+            ->policy(Mailbox::class, \App\Policies\MailboxPolicy::class);
         $app['router']->middlewareGroup('web', [
             \App\Http\Middleware\TrimStrings::class,
             \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
@@ -193,20 +194,20 @@ final class BaseTest
     }
 
     /** Dispatch a module route through authentication and middleware. */
-    private function visit($path, $method = 'GET', $data = [])
+    public function visit($path, $method = 'GET', $data = [])
     {
         return $this->app['router']->dispatch($this->request($path, $method, $data));
     }
 
     /** Retrieve the controller's scoped data for exact row assertions. */
-    private function listing($data = [])
+    public function listing($data = [])
     {
         $request = $this->request('/master-inbox', 'GET', $data);
         return (new InboxController())->index($request, new Access(), new Listing())->getData();
     }
 
     /** Print each check and stop on its first failing assertion. */
-    private function check($name, $ok)
+    public function check($name, $ok)
     {
         if (!$ok) {
             throw new \RuntimeException('FAIL '.$name);
@@ -215,7 +216,7 @@ final class BaseTest
     }
 
     /** Match a denial from middleware, the policy or scoped model resolution. */
-    private function denied($name, $expected, callable $run)
+    public function denied($name, $expected, callable $run)
     {
         $status = 200;
         try {
@@ -486,10 +487,15 @@ final class BaseTest
     }
 
     /** Remove only compiled test templates, then let the in-memory database disappear. */
-    public function run()
+    public function run($part = null)
     {
         try {
             $this->boot();
+            if ($part) {
+                $part->run($this);
+                echo 'TOTAL '.$this->checks.' passed'.PHP_EOL;
+                return;
+            }
             $this->landing();
             $this->lists();
             $this->access();

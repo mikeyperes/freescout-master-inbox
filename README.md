@@ -4,18 +4,20 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.2.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.3.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.2.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.3.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
 3. Run the module migration on a new installation with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. An existing 1.0.2 or 1.1.0 installation needs no schema change. Confirm the inbox and settings before enabling the landing switch.
 
 ## Features
+
+- **Bulk actions.** Select tickets on one page, choose Assign, Close, Reopen, Move to mailbox or Mark as spam, select a target when needed and press Apply. The result lists the ticket numbers for each outcome. See `Bulk/Actions.php`. FreeScout maintains history, counters and staff events through `changeUser`, `changeStatus` and `moveToMailbox`. These actions never compose a customer reply.
 
 - **All Mail and folders.** The navigation link opens All Mail. Inbox is active and pending, Responded is last reply by staff, Closed and Spam use Core statuses, Drafts requires a draft thread, and All Mail includes every published ticket in scope. Folders can overlap. The six counters share one query. See `Http/Controllers/InboxController.php`.
 - **Mailbox and search.** Choose a visible mailbox or search a subject, preview, ticket number, customer address, sender or recipient header, alternate address, customer name or company. Search and mailbox limits apply to every folder count.
@@ -34,6 +36,7 @@ All routes use FreeScout's `web`, `auth` and the module's `InboxGuard` middlewar
 | GET `/master-inbox` · `master_inbox.index` | Optional query parameters below | HTML list with counts and up to 50 rows. No JSON feed |
 | GET `/master-inbox/settings` · `master_inbox.settings` | Administrator in their own view | HTML settings form and extension sections |
 | POST `/master-inbox/settings` · `master_inbox.settings` | Administrator, `landing=1` or `landing=0` | 302 back to settings after saving |
+| POST `/master-inbox/bulk` · `master_inbox.bulk` | `ids[]` (1–50 distinct positive IDs), `operation` (assign, close, reopen, move, spam), `assignee` for assign or `destination` for move | JSON lists submitted IDs in `done`, `refused` and `failed`. An already satisfied status or assignment is done without a duplicate event. Invalid input returns 422, disabled returns 404. |
 | POST `/master-inbox/hide-needs-attention/{conversation_id}` · `master_inbox.hide_needs_attention` | Positive decimal ticket ID. Current actor must have update access and an active flag | 200 JSON with boolean `success` and local display string `hidden_until`. A stale or ineligible flag returns 422 with `error` |
 
 List parameters are scalar strings except for the keyed filters.
@@ -45,6 +48,8 @@ List parameters are scalar strings except for the keyed filters.
 - `filters[key]` accepts text up to 200 characters or an allowed option key from a registered extension. Empty values are ignored. Unregistered keys are rejected.
 
 ## Settings
+
+Manage → Master Inbox also accepts `bulk=1` or `bulk=0` for `masterinbox_bulk`, off by default. Omitted feature switches keep their values. The page, controls and guarded route use the same option.
 
 `masterinbox_landing` is a FreeScout option, off by default. When enabled the successful signed-in dashboard response redirects to `/master-inbox?status=all`. Explicit legacy and alternate UI requests, AJAX, JSON, guest requests and direct ticket links are left alone. Disabling Master Inbox removes its hooks. Extensions save their own settings on their own routes.
 
@@ -64,13 +69,13 @@ The context array holds `all_mode`, `effective_user`, `state_user`, `view_as_use
 | `masterinbox.filters` | Filter 2, definitions and context | Add `label`, optional `options` mapping allowed values to labels, and `apply(group, value, context)`. Without options the control accepts text. Apply validated conditions to the supplied Eloquent group. Return value ignored |
 | `masterinbox.folders` | Filter 2, definitions and context | Add a view with `label` and `apply(group, key, context)`. The grouped conditions apply to its rows and count. Each additional folder adds one count query |
 | `masterinbox.row_actions` | Filter 3, actions, ticket and context | Append `label` and `url` for a named same-site POST route containing the ticket ID. Receives CSRF token. Suppressed in View As |
-| `masterinbox.bulk_actions` | Filter 2, actions and context | Append `label` and `url` for a same-site POST handler. Checkboxes appear only when an action exists. Form sends CSRF token and `ids[]` from this page. Suppressed in View As |
+| `masterinbox.bulk_actions` | Filter 3, actions, context and current page rows | Append `label` and `url` for a same-site POST handler. Checkboxes appear only when an action exists. Form sends CSRF token and `ids[]` from this page. Suppressed in View As |
 | `masterinbox.panel` | Action 3, LengthAwarePaginator, context and validated parameters | Echo a rendered Blade fragment beside the list. Escape ticket content and honor read-only mode. Empty output leaves the full width for the list |
 | `masterinbox.settings` | Action 1, signed-in administrator | Echo an independent settings section after the landing form. Use a separate authenticated admin POST route, CSRF protection and the shared guard |
 
 An extension route must use the middleware list `['web', 'auth', \Modules\MasterInbox\Http\Middleware\InboxGuard::class]`. Resolve the context on every request with `app(\Modules\MasterInbox\Services\Access::class)->resolveViewContext($request)`. Use `newScopedConversationQuery($context)` before filtering, grouping, counting or paginating. Group OR clauses. Query callbacks receive a nested condition builder, never a replacement for the scoped query.
 
-Use `ticket($context, $id)` for a single read or `ticket($context, $id, true)` before a write. This enforces publication, mailbox, assignment and Core policy checks. Validate every ID in a batch before changing anything. Check action-specific permissions and destination mailboxes separately. Keep every mutating endpoint off GET. Never trust hidden controls or accept the context from the browser. Keep extensions inactive when the base module is unavailable.
+Use `ticket($context, $id)` for a single read or `ticket($context, $id, true)` before a write. This enforces publication, mailbox, assignment and Core policy checks. Validate batch shape before changing anything. Recheck access to each ticket inside its own transaction. A refusal only skips that ticket. Check action-specific permissions and destination mailboxes separately. Keep every mutating endpoint off GET. Never trust hidden controls or accept the context from the browser. Keep extensions inactive when the base module is unavailable.
 
 ### Where each one shows
 
@@ -127,5 +132,13 @@ Run from the FreeScout application root with the local PHP 8.2 binary. Omit the 
 ```sh
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run();'
 ```
+
+Run the isolated bulk suite separately from the same root.
+
+```sh
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Bulk\ActionsTest());'
+```
+
+The bulk suite exercises all five real Core actions and the counter listener on synthetic tickets. Authentication, route denials, selection limits and settings are simulated in that container. Delivery listeners are absent.
 
 The suite creates a fresh application container with a single SQLite in-memory connection, synthetic identities and tickets, array sessions and cache, no mailer or queue, and a local sink for viewer events. It uses FreeScout's login, dashboard and conversation controllers, the real inbox routes and views, and minimal test layouts. It does not load the live application's environment or open a live conversation. See [the per-check report](Tests/RESULTS.md).

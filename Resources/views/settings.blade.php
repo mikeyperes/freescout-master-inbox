@@ -28,6 +28,18 @@
                 <p class="form-help">{{ __('Turn this off to restore the dashboard. Direct ticket links always open the ticket.') }}</p>
             </div>
         </div>
+        @foreach ($parts as $key => $title)
+            <input type="hidden" name="{{ $key }}" value="0">
+            <div class="form-group">
+                <label for="mi-{{ $key }}" class="col-sm-3 control-label">{{ __($title) }}</label>
+                <div class="col-sm-7">
+                    <div class="controls"><div class="onoffswitch-wrap"><div class="onoffswitch">
+                        <input type="checkbox" name="{{ $key }}" value="1" id="mi-{{ $key }}" class="onoffswitch-checkbox" {{ \Modules\MasterInbox\Services\Features::enabled($key) ? 'checked' : '' }}>
+                        <label class="onoffswitch-label" for="mi-{{ $key }}"></label>
+                    </div></div></div>
+                </div>
+            </div>
+        @endforeach
         <div class="form-group">
             <div class="col-sm-7 col-sm-offset-3">
                 <button class="btn btn-primary">{{ __('Save') }}</button>
