@@ -1,0 +1,128 @@
+<?php
+
+namespace Modules\MasterInbox\Services;
+
+use Illuminate\Http\Request;
+
+/** Describe list controls and apply trusted extensions inside the access scope. */
+class Listing
+{
+    const COLUMNS = [
+        'mailbox' => 'Mailbox', 'customer' => 'Customer', 'conversation' => 'Conversation',
+        'assigned' => 'Assigned', 'status' => 'Status', 'activity' => 'Last Activity',
+    ];
+    const FOLDERS = [
+        'inbox' => 'Inbox', 'responded' => 'Responded', 'closed' => 'Closed',
+        'drafts' => 'Drafts', 'spam' => 'Spam', 'all' => 'All Mail',
+    ];
+
+    /** Read only registered keys and keep query strings bounded. */
+    public function parameters(Request $request, array $context, array $extensions)
+    {
+        $params = [
+            'status' => 'all', 'sort' => 'activity', 'direction' => 'desc',
+            'mailbox' => '', 'q' => '', 'page' => 1,
+        ];
+        foreach ($params as $key => $default) {
+            // Summary: preserve the unfiltered inbox when the search form is empty.
+            // Issue: FreeScout turns blank form values into null, which failed scalar validation.
+            // Solution: normalize only optional blanks, retaining strict checks for arrays and sort keys.
+            $value = $request->input($key, $default);
+            if ($value === null && $default === '') {
+                $value = '';
+            }
+            abort_unless(is_scalar($value) && mb_strlen((string)$value) <= 200, 422);
+            $params[$key] = trim((string)$value);
+        }
+        if ($params['status'] === 'sent') {
+            $params['status'] = 'responded';
+        }
+        abort_unless(isset(self::FOLDERS[$params['status']]) || isset($extensions['folders'][$params['status']])
+            || in_array($params['status'], ['open', 'pending', 'active'], true), 422);
+        abort_unless(isset(self::COLUMNS[$params['sort']]) || isset($extensions['columns'][$params['sort']]['sort']), 422);
+        abort_unless(in_array($params['direction'], ['asc', 'desc'], true), 422);
+        abort_unless(preg_match('/^[1-9][0-9]{0,6}$/D', $params['page']), 422);
+        if ($params['mailbox'] !== '') {
+            abort_unless(ctype_digit($params['mailbox']), 422);
+            abort_unless($context['mailboxes']->contains('id', (int)$params['mailbox']), 404);
+        }
+        $filters = $request->input('filters', []);
+        abort_unless(is_array($filters) && !array_diff_key($filters, $extensions['filters']), 422);
+        foreach ($filters as $key => $value) {
+            if ($value === null) {
+                continue;
+            }
+            abort_unless(is_string($value) && mb_strlen($value) <= 200, 422);
+            if ($value !== '') {
+                $options = $extensions['filters'][$key]['options'] ?? null;
+                abort_if($options !== null && !array_key_exists($value, $options), 422);
+                $params['filters'][$key] = $value;
+            }
+        }
+        if ($context['view_as_id']) {
+            $params['view_as'] = $context['view_as_id'];
+        }
+        unset($params['page']);
+        return array_filter($params, function ($value) {
+            return $value !== '';
+        });
+    }
+
+    /** Let enabled modules register column, filter and folder definitions. */
+    public function extensions(array $context)
+    {
+        $result = [];
+        foreach (['columns', 'filters', 'folders'] as $kind) {
+            $result[$kind] = \Eventy::filter('masterinbox.'.$kind, [], $context);
+            foreach ($result[$kind] as $key => $definition) {
+                abort_unless(preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $key)
+                    && !isset(self::COLUMNS[$key]) && !isset(self::FOLDERS[$key])
+                    && !in_array($key, ['open', 'active', 'pending', 'sent'], true)
+                    && isset($definition['label']), 500);
+            }
+        }
+        return $result;
+    }
+
+    /** Group each predicate so an extension's OR cannot widen the outer scope. */
+    public function constrain($query, array $definition, $value, array $context)
+    {
+        $query->where(function ($group) use ($definition, $value, $context) {
+            $definition['apply']($group, $value, $context);
+        });
+    }
+
+    /** Join only the single relation needed for the requested order. */
+    public function sort($query, array $params, array $columns)
+    {
+        $direction = $params['direction'];
+        $key = $params['sort'];
+        switch ($key) {
+            case 'mailbox':
+                $query->leftJoin('mailboxes', 'mailboxes.id', '=', 'conversations.mailbox_id')
+                    ->orderBy('mailboxes.name', $direction);
+                break;
+            case 'customer':
+                $query->leftJoin('customers', 'customers.id', '=', 'conversations.customer_id')
+                    ->orderBy(\DB::raw("COALESCE(NULLIF(customers.first_name, ''), NULLIF(customers.last_name, ''), conversations.customer_email)"), $direction)
+                    ->orderBy('customers.last_name', $direction);
+                break;
+            case 'conversation':
+                $query->orderBy('conversations.subject', $direction);
+                break;
+            case 'assigned':
+                $query->leftJoin('users', 'users.id', '=', 'conversations.user_id')
+                    ->orderBy('users.first_name', $direction)->orderBy('users.last_name', $direction);
+                break;
+            case 'status':
+                $query->orderBy('conversations.status', $direction);
+                break;
+            case 'activity':
+                $query->orderBy(\DB::raw('COALESCE(conversations.last_reply_at, conversations.created_at)'), $direction);
+                break;
+            default:
+                $query->orderBy($columns[$key]['sort'], $direction);
+        }
+        $query->orderBy('conversations.id', $direction);
+    }
+}
