@@ -5,6 +5,9 @@ Route::group(['middleware' => ['web', 'auth', \Modules\MasterInbox\Http\Middlewa
     Route::match(['GET', 'POST'], '/settings', 'Modules\MasterInbox\Http\Controllers\SettingsController@settings')
         ->name('master_inbox.settings');
     Route::post('/bulk', 'Modules\MasterInbox\Bulk\Controller@apply')->name('master_inbox.bulk');
+    Route::post('/views', 'Modules\MasterInbox\Views\Controller@create')->name('master_inbox.views.create');
+    Route::post('/views/{id}/remove', 'Modules\MasterInbox\Views\Controller@remove')
+        ->where('id', '[1-9][0-9]{0,9}')->name('master_inbox.views.remove');
     Route::get('/', 'Modules\MasterInbox\Http\Controllers\InboxController@index')
         ->name('master_inbox.index');
     Route::post('/hide-needs-attention/{conversation_id}', 'Modules\MasterInbox\Http\Controllers\InboxController@hideNeedsAttention')

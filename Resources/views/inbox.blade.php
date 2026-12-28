@@ -5,6 +5,7 @@
 @php
     $readonly = (bool)$context['view_as_id'];
     $status = $params['status'];
+    $manageViews = !$readonly && \Modules\MasterInbox\Services\Features::enabled('views');
     $folder = $folders[$status] ?? ucfirst($status);
     // An address of this list with some of its parameters changed. Null leaves one out.
     $link = function ($changes) use ($params) {
@@ -46,7 +47,7 @@
         @if (auth()->user()->isAdmin())
             <form class="mi-field" action="{{ route('master_inbox.index') }}" method="get">
                 @foreach (['status', 'q'] as $key)
-                    @if (isset($params[$key]))
+                    @if (isset($params[$key]) && !($key === 'status' && isset($extensions['folders'][$status]['personal_id'])))
                         <input type="hidden" name="{{ $key }}" value="{{ $params[$key] }}">
                     @endif
                 @endforeach
@@ -77,6 +78,9 @@
         <p class="mi-scope">{{ __('Showing assigned, created and watched tickets only.') }}</p>
     @endif
     @include('masterinbox::partials.toolbar')
+    @if ($manageViews)
+        @include('masterinbox::views.dialog')
+    @endif
     @if ($bulk)
         <form id="mi-bulk" class="mi-bulk" method="post" aria-label="{{ __('Actions for the ticked tickets') }}">
             {{ csrf_field() }}
@@ -163,6 +167,12 @@
 
 @section('javascript')
 @include('masterinbox::partials.script')
+@if (\Modules\MasterInbox\Services\Features::enabled('filters'))
+    @include('masterinbox::filters.script')
+@endif
+@if ($manageViews)
+    @include('masterinbox::views.script')
+@endif
 @if (!$readonly && \Modules\MasterInbox\Services\Features::enabled('bulk'))
     @include('masterinbox::bulk.script')
 @endif

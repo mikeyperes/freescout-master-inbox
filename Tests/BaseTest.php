@@ -129,6 +129,8 @@ final class BaseTest
         ');
         require_once dirname(__DIR__).'/Database/Migrations/2026_04_26_190000_create_master_inbox_user_states_table.php';
         (new \CreateMasterInboxUserStatesTable())->up();
+        require_once dirname(__DIR__).'/Database/Migrations/2026_12_28_000000_create_master_inbox_views_table.php';
+        (new \CreateMasterInboxViewsTable())->up();
         $this->password = bin2hex(random_bytes(12));
         $hash = password_hash($this->password, PASSWORD_BCRYPT, ['cost' => 4]);
         foreach ([1 => 'Admin', 2 => 'Zoe', 3 => 'Ada', 4 => 'Empty', 5 => 'Disabled', 6 => 'Sam'] as $id => $name) {

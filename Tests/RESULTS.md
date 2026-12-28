@@ -1,4 +1,6 @@
-# Master Inbox 1.3.0 checks
+# Master Inbox 1.4.0 checks
+
+The six suites passed 243 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
 
 The bulk suite passed 26 checks. Checks 17–19, 22 and 24–26 executed or verified real Core changes and history on SQLite, including a full selected page among over 10,000 tickets. Checks 1–16, 20–21 and 23 cover the simulation, route, input, switch and policy boundaries. No delivery listeners were registered.
 
@@ -142,3 +144,98 @@ All data was synthetic. **FreeScout controller** means the installed Core contro
 | 132 | three more settings sections | Isolated module | PASS |
 | 133 | no fixed color with everything filled | Isolated module | PASS |
 | 134 | View As shows no checkbox or action | Isolated module | PASS |
+
+### Filters (19 passed, simulated)
+
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · filters hidden by default
+- PASS 3 · disabled query rejected
+- PASS 4 · number and calendar controls visible
+- PASS 5 · views independently off
+- PASS 6 · first midnight included, next excluded
+- PASS 7 · unassigned filter
+- PASS 8 · assignee with dates
+- PASS 9 · age relative to creation
+- PASS 10 · invalid age
+- PASS 11 · invalid age
+- PASS 12 · invalid age
+- PASS 13 · invalid from
+- PASS 14 · invalid through
+- PASS 15 · invalid from
+- PASS 16 · invalid assignee
+- PASS 17 · filter respects assigned-only and mailbox
+- PASS 18 · hidden mailbox still denied
+- PASS 19 · large filtered list with bounded reads
+
+### Saved views (32 passed, simulated)
+
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · disabled create
+- PASS 3 · disabled waiting folder
+- PASS 4 · waiting folders and elapsed time column
+- PASS 5 · open only for us
+- PASS 6 · same as live waiting filter us
+- PASS 7 · open only for customer
+- PASS 8 · same as live waiting filter customer
+- PASS 9 · only validated criteria stored
+- PASS 10 · personal waiting folder uses same query and column
+- PASS 11 · elapsed from Core reply
+- PASS 12 · duplicate rejected
+- PASS 13 · no recursive folders
+- PASS 14 · unknown filter denied
+- PASS 15 · inactive filter denied
+- PASS 16 · empty label denied
+- PASS 17 · no personal views or dialog in View As
+- PASS 18 · View As blocks create
+- PASS 19 · View As blocks remove
+- PASS 20 · private folder not listed
+- PASS 21 · private folder not readable
+- PASS 22 · private folder not removable
+- PASS 23 · inaccessible mailbox cannot be saved
+- PASS 24 · owner fixed, escaped label and scoped search
+- PASS 25 · revoked mailbox yields no results
+- PASS 26 · only owner removes saved folder
+- PASS 27 · same invalid date as live filter
+- PASS 28 · large view count, page and bounded queries
+- PASS 29 · large view keeps its count when paginated
+- PASS 30 · invalidated filters never broaden results
+- PASS 31 · disabled remove
+- PASS 32 · disabled leaves no folder or dialog
+
+### Exclusions (23 passed, simulated)
+
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · off unchanged
+- PASS 3 · narrowed all mail
+- PASS 4 · narrowed saved view and waiting preset
+- PASS 5 · count agrees with scoped rows for inbox
+- PASS 6 · count agrees with scoped rows for responded
+- PASS 7 · count agrees with scoped rows for closed
+- PASS 8 · count agrees with scoped rows for drafts
+- PASS 9 · count agrees with scoped rows for spam
+- PASS 10 · count agrees with scoped rows for all
+- PASS 11 · count agrees with scoped rows for waiting_us
+- PASS 12 · count agrees with scoped rows for waiting_customer
+- PASS 13 · count agrees with scoped rows for personal view
+- PASS 14 · count agrees with scoped rows for private_queue
+- PASS 15 · built-in bulk refuses excluded and inaccessible IDs
+- PASS 16 · saved bulk refuses excluded IDs
+- PASS 17 · excepted bulk still enforces access
+- PASS 18 · direct ticket still accessible
+- PASS 19 · unknown exception folder rejected
+- PASS 20 · ordinary scope does not reveal exception
+- PASS 21 · exception still respects second exclusion
+- PASS 22 · disabled restores ordinary visibility
+- PASS 23 · large exclusions and counts with bounded reads
+
+### Badges (9 passed, simulated)
+
+- PASS 1 · in-memory database only, no mail, queue or notification bindings
+- PASS 2 · disabled column absent
+- PASS 3 · plain text still escaped
+- PASS 4 · several named badges
+- PASS 5 · badge labels escaped
+- PASS 6 · unknown tone is neutral
+- PASS 7 · long label clipped with full title
+- PASS 8 · badge access remains scoped
+- PASS 9 · large list renders only one page of badges

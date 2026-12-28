@@ -112,6 +112,7 @@
 .mi-cell-conversation { width: 100%; }
 .mi-cell-activity { white-space: nowrap; }
 .mi-cell-more { min-width: 96px; }
+.mi-cell-more .mi-pill { --_mark: var(--_tone, var(--mi-muted)); }
 .mi-conversation { min-width: 260px; }
 /* One line that takes the room it is given and never widens the column. */
 .mi-line { width: 0; min-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

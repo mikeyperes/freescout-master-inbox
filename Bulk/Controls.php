@@ -9,9 +9,9 @@ use Modules\MasterInbox\Services\Features;
 class Controls
 {
     /** Only fetch choices when the current page can display this feature. */
-    public function append(array $items, array $context, $rows)
+    public function append(array $items, array $context, $rows = null)
     {
-        if (Features::enabled('bulk') && !$context['view_as_id'] && $rows->count()) {
+        if (Features::enabled('bulk') && !$context['view_as_id'] && $rows && $rows->count()) {
             $items[] = [
                 'picker' => true,
                 'staff' => app(Access::class)->staff($rows->pluck('mailbox_id')->unique()),

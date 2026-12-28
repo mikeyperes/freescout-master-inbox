@@ -5,6 +5,8 @@ namespace Modules\MasterInbox\Bulk;
 use Illuminate\Http\Request;
 use Modules\MasterInbox\Services\Access;
 use Modules\MasterInbox\Services\Features;
+use Modules\MasterInbox\Services\FolderQuery;
+use Modules\MasterInbox\Services\Listing;
 
 /** Handle only guarded Master Inbox bulk requests. */
 class Controller
@@ -15,6 +17,11 @@ class Controller
         abort_unless(Features::enabled('bulk'), 404);
         $action = $request->input('operation');
         $target = $request->input($action === 'move' ? 'destination' : 'assignee');
-        return response()->json($actions->run($access->resolveViewContext($request), $request->input('ids'), $action, $target));
+        $context = $access->resolveViewContext($request);
+        $listing = app(Listing::class);
+        $extensions = $listing->extensions($context);
+        $params = $listing->parameters($request, $context, $extensions);
+        $selection = app(FolderQuery::class)->selection($context, $params, $extensions);
+        return response()->json($actions->run($context, $request->input('ids'), $action, $target, $selection));
     }
 }

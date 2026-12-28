@@ -26,7 +26,7 @@ class Actions
     }
 
     /** Reject malformed batches before any ticket can change. */
-    public function run(array $context, $ids, $action, $target)
+    public function run(array $context, $ids, $action, $target, callable $selection)
     {
         abort_unless(is_array($ids) && count($ids) && count($ids) <= InboxController::PAGE_SIZE, 422);
         abort_unless(is_string($action) && (isset(self::STATUSES[$action]) || in_array($action, ['assign', 'move'], true)), 422);
@@ -42,8 +42,8 @@ class Actions
         foreach (array_keys($unique) as $id) {
             try {
                 // Lock and authorize inside each transaction so a stale selection cannot grant access.
-                DB::transaction(function () use ($context, $id, $action, $target) {
-                    $ticket = $this->access->ticket($context, $id, true, true);
+                DB::transaction(function () use ($context, $id, $action, $target, $selection) {
+                    $ticket = $this->access->ticket($context, $id, true, true, $selection);
                     $this->apply($context, $ticket, $action, $target);
                 });
                 $result['done'][] = $id;
@@ -52,11 +52,7 @@ class Actions
             } catch (\Throwable $e) {
                 // A failed Core hook must not roll back other tickets or leak details to the requester.
                 $result['failed'][] = $id;
-                if (app()->bound(\Illuminate\Contracts\Debug\ExceptionHandler::class)) {
-                    report($e);
-                } else {
-                    throw $e;
-                }
+                report($e);
             }
         }
         return $result;

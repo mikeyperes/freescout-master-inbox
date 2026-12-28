@@ -144,11 +144,14 @@ class Access
     }
 
     /** Recheck Core permissions after resolving a scoped ticket. */
-    public function ticket(array $context, $id, $write = false, $lock = false)
+    public function ticket(array $context, $id, $write = false, $lock = false, callable $selection = null)
     {
         abort_unless(is_scalar($id) && preg_match('/^[1-9][0-9]{0,9}$/D', (string)$id), 422);
         abort_if($write && ($context['view_as_id'] || request()->session()->get('masterinbox_view_as')), 403);
         $query = $this->newScopedConversationQuery($context)->where('conversations.id', $id);
+        if ($selection) {
+            $selection($query);
+        }
         if ($lock) {
             $query->lockForUpdate();
         }

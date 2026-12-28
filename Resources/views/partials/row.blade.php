@@ -67,6 +67,7 @@
     </td>
     <td class="mi-cell-activity">{{ $ticket->mi_last_activity_at ? \App\User::dateDiffForHumans($ticket->mi_last_activity_at) : '' }}</td>
     @foreach ($extensions['columns'] as $key => $column)
-        <td class="mi-cell-more mi-cell-{{ $key }}" data-label="{{ $column['label'] }}">{{ $column['value']($ticket, $context) }}</td>
+        @php $value = \Modules\MasterInbox\Extensions\ColumnValue::normalize($column['value']($ticket, $context)); @endphp
+        <td class="mi-cell-more mi-cell-{{ $key }}" data-label="{{ $column['label'] }}">@if (is_array($value) && $value)@include('masterinbox::partials.column', ['badges' => $value])@else{{ is_array($value) ? '' : $value }}@endif</td>
     @endforeach
 </tr>

@@ -27,22 +27,11 @@
             @endforeach
         </ul>
     </div>
-    @foreach ($extensions['filters'] as $key => $filter)
-        <div class="mi-field">
-            <label for="mi-filter-{{ $key }}">{{ $filter['label'] }}</label>
-            @if (isset($filter['options']))
-                <select class="form-control" id="mi-filter-{{ $key }}" name="filters[{{ $key }}]">
-                    <option value="">{{ __('Any') }}</option>
-                    @foreach ($filter['options'] as $value => $label)
-                        <option value="{{ $value }}" {{ ($params['filters'][$key] ?? '') === (string)$value ? 'selected' : '' }}>{{ $label }}</option>
-                    @endforeach
-                </select>
-            @else
-                <input class="form-control" id="mi-filter-{{ $key }}" name="filters[{{ $key }}]" maxlength="200" value="{{ $params['filters'][$key] ?? '' }}">
-            @endif
-        </div>
-    @endforeach
+    @include('masterinbox::filters.fields')
     <button class="btn btn-primary">{{ __('Search') }}</button>
+    @if ($manageViews)
+        @include('masterinbox::views.controls')
+    @endif
     @if ($narrowed)
         <a class="btn btn-link" href="{{ $clear }}">{{ __('Clear filters') }}</a>
     @endif

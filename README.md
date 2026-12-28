@@ -4,22 +4,24 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.3.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.4.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.3.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.4.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
-3. Run the module migration on a new installation with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. An existing 1.0.2 or 1.1.0 installation needs no schema change. Confirm the inbox and settings before enabling the landing switch.
+3. On installation or upgrade, run only this module's migrations with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. Enable saved views only after the migration completes. Confirm the inbox and settings before enabling the landing switch.
 
 ## Features
 
+- **Filters.** Choose an assignee or Unassigned, enter a minimum age in whole days, or set either or both creation dates. Both dates are inclusive in the effective person's timezone. Filters narrow every count. See `Filters/Fields.php`.
+- **Personal views.** From a built-in folder choose Save view, enter a unique name and save. Select the new folder to reopen the query, or choose Remove view to delete just that folder. The folder intersects its saved conditions with any current toolbar filters. Stale mailbox permissions or unavailable filters make the saved view return no results. View As omits all personal folders and write controls. See `Views/Catalog.php`.
+- **Waiting.** Waiting on us and Waiting on customer are presets of the same filter mechanism. Active or pending tickets where the customer wrote last await staff, and those where staff wrote last await the customer. The Waiting for column measures elapsed time from Core's last reply clock, falling back to creation. See `Views/Waiting.php`.
 - **Bulk actions.** Select tickets on one page, choose Assign, Close, Reopen, Move to mailbox or Mark as spam, select a target when needed and press Apply. The result lists the ticket numbers for each outcome. See `Bulk/Actions.php`. FreeScout maintains history, counters and staff events through `changeUser`, `changeStatus` and `moveToMailbox`. These actions never compose a customer reply.
-
-- **All Mail and folders.** The navigation link opens All Mail. Inbox is active and pending, Responded is last reply by staff, Closed and Spam use Core statuses, Drafts requires a draft thread, and All Mail includes every published ticket in scope. Folders can overlap. The six counters share one query. See `Http/Controllers/InboxController.php`.
+- **All Mail and folders.** The navigation link opens All Mail. Inbox is active and pending, Responded is last reply by staff, Closed and Spam use Core statuses, Drafts requires a draft thread, and All Mail includes every published ticket in scope. Folders can overlap. The six counters share one query. See `Services/FolderQuery.php`.
 - **Mailbox and search.** Choose a visible mailbox or search a subject, preview, ticket number, customer address, sender or recipient header, alternate address, customer name or company. Search and mailbox limits apply to every folder count.
 - **Ordering.** Click any built-in heading to switch direction. Mailbox uses name, Customer uses name with email fallback, Conversation uses subject, Assigned uses staff name, Status uses FreeScout's numeric status order and Last Activity uses last reply or creation. The ticket ID breaks ties in the same direction. See `Services/Listing.php`.
 - **Access and View As.** Staff see their visible, nonarchived mailboxes. Restricted staff see tickets assigned to them, created by them or included by Core's assignment filter, such as watched tickets with AssignedOnly. Administrators can inspect an active staff member's scope in read-only mode. The notice and Stop viewing as link return them to their own view. See `Services/Access.php` and `Http/Middleware/InboxGuard.php`.
@@ -36,7 +38,9 @@ All routes use FreeScout's `web`, `auth` and the module's `InboxGuard` middlewar
 | GET `/master-inbox` · `master_inbox.index` | Optional query parameters below | HTML list with counts and up to 50 rows. No JSON feed |
 | GET `/master-inbox/settings` · `master_inbox.settings` | Administrator in their own view | HTML settings form and extension sections |
 | POST `/master-inbox/settings` · `master_inbox.settings` | Administrator, `landing=1` or `landing=0` | 302 back to settings after saving |
-| POST `/master-inbox/bulk` · `master_inbox.bulk` | `ids[]` (1–50 distinct positive IDs), `operation` (assign, close, reopen, move, spam), `assignee` for assign or `destination` for move | JSON lists submitted IDs in `done`, `refused` and `failed`. An already satisfied status or assignment is done without a duplicate event. Invalid input returns 422, disabled returns 404. |
+| POST `/master-inbox/views` · `master_inbox.views.create` | Own account, `name` (1–80 characters), built-in status, mailbox, query and registered filters | JSON `url` for the personal folder. Invalid, duplicate or excess views return 422. |
+| POST `/master-inbox/views/{id}/remove` · `master_inbox.views.remove` | Own account, positive personal view ID | JSON `url` for All Mail. Missing or foreign views return 404. Both view handlers return 404 while switched off. |
+| POST `/master-inbox/bulk` · `master_inbox.bulk` | `ids[]` (1–50 distinct positive IDs), `operation` (assign, close, reopen, move, spam), `assignee` for assign or `destination` for move | The query string carries the current list filters and folder. Each locked ticket must still match that selection. JSON lists submitted IDs in `done`, `refused` and `failed`. An already satisfied status or assignment is done without a duplicate event. Invalid input returns 422, disabled returns 404. |
 | POST `/master-inbox/hide-needs-attention/{conversation_id}` · `master_inbox.hide_needs_attention` | Positive decimal ticket ID. Current actor must have update access and an active flag | 200 JSON with boolean `success` and local display string `hidden_until`. A stale or ineligible flag returns 422 with `error` |
 
 List parameters are scalar strings except for the keyed filters.
@@ -47,7 +51,12 @@ List parameters are scalar strings except for the keyed filters.
 - `view_as` accepts an active user ID for administrators. Successful selection persists across Master Inbox tabs in the current session. Omission keeps the selection. Explicit GET `/master-inbox?view_as=0` ends it. Opening a different tab does not authorize writes.
 - `filters[key]` accepts text up to 200 characters or an allowed option key from a registered extension. Empty values are ignored. Unregistered keys are rejected.
 
+- `filters[assignee]` accepts a visible staff ID or `unassigned`. `filters[age]` accepts 1–99999 days. `filters[from]` and `filters[through]` take ISO calendar dates. The upper boundary is the following local midnight.
+- `filters[waiting]` accepts `us` or `customer` while views are enabled. Preset folder keys are `waiting_us` and `waiting_customer`. Personal keys use `saved_` followed by the owner-scoped view ID.
+
 ## Settings
+
+Manage → Master Inbox has independent switches `filters` (`masterinbox_filters`) and `views` (`masterinbox_views`). Both default to off and accept `1` or `0`. The waiting filter belongs to views. Disabled features omit their controls and reject direct requests.
 
 Manage → Master Inbox also accepts `bulk=1` or `bulk=0` for `masterinbox_bulk`, off by default. Omitted feature switches keep their values. The page, controls and guarded route use the same option.
 
@@ -55,7 +64,7 @@ Manage → Master Inbox also accepts `bulk=1` or `bulk=0` for `masterinbox_bulk`
 
 ## Stored data
 
-The existing `master_inbox_user_states` table has one row per user and conversation. Its `needs_attention_hidden_until` timestamp controls personal flag dismissal. The session field `masterinbox_view_as` records the administrator's selected scope. No extra ticket copies, mailbox columns or new tables are needed.
+The existing `master_inbox_user_states` table has one row per user and conversation. Its `needs_attention_hidden_until` timestamp controls personal flag dismissal. The session field `masterinbox_view_as` records the administrator's selected scope. The `master_inbox_views` table holds owner ID, unique per-owner name and JSON criteria. The stored keys are limited to `status`, `mailbox`, `q` and validated `filters`. Every read revalidates the criteria and starts from current permissions. No ticket copies, browser-supplied owner, sorting, pagination or View As identity are stored. Each person can keep up to 20 folders to bound count queries.
 
 ## Extension points
 
@@ -65,9 +74,10 @@ The context array holds `all_mode`, `effective_user`, `state_user`, `view_as_use
 
 | Eventy name | Kind and arguments | Output and behavior |
 | --- | --- | --- |
-| `masterinbox.columns` | Filter 2, definitions and context | Add a keyed array with `label`, `value(ticket, context)` returning escaped-on-render text, and optional `sort` set to a trusted qualified conversation column such as `conversations.number`. Omitting `sort` gives a display-only column |
+| `masterinbox.columns` | Filter 2, definitions and context | Add a keyed array with `label`, `value(ticket, context)` returning plain text or a badge list as described below, and optional `sort` set to a trusted qualified conversation column such as `conversations.number`. Omitting `sort` gives a display-only column |
 | `masterinbox.filters` | Filter 2, definitions and context | Add `label`, optional `options` mapping allowed values to labels, and `apply(group, value, context)`. Without options the control accepts text. Apply validated conditions to the supplied Eloquent group. Return value ignored |
 | `masterinbox.folders` | Filter 2, definitions and context | Add a view with `label` and `apply(group, key, context)`. The grouped conditions apply to its rows and count. Each additional folder adds one count query |
+| `masterinbox.exclusions` | Filter 2, definitions and context | Add a unique key with `apply(group, context)` and optionally `except_folder`. Return the definitions array. Each callback adds conditions to keep rows, and its return value is ignored. |
 | `masterinbox.row_actions` | Filter 3, actions, ticket and context | Append `label` and `url` for a named same-site POST route containing the ticket ID. Receives CSRF token. Suppressed in View As |
 | `masterinbox.bulk_actions` | Filter 3, actions, context and current page rows | Append `label` and `url` for a same-site POST handler. Checkboxes appear only when an action exists. Form sends CSRF token and `ids[]` from this page. Suppressed in View As |
 | `masterinbox.panel` | Action 3, LengthAwarePaginator, context and validated parameters | Echo a rendered Blade fragment beside the list. Escape ticket content and honor read-only mode. Empty output leaves the full width for the list |
@@ -76,6 +86,31 @@ The context array holds `all_mode`, `effective_user`, `state_user`, `view_as_use
 An extension route must use the middleware list `['web', 'auth', \Modules\MasterInbox\Http\Middleware\InboxGuard::class]`. Resolve the context on every request with `app(\Modules\MasterInbox\Services\Access::class)->resolveViewContext($request)`. Use `newScopedConversationQuery($context)` before filtering, grouping, counting or paginating. Group OR clauses. Query callbacks receive a nested condition builder, never a replacement for the scoped query.
 
 Use `ticket($context, $id)` for a single read or `ticket($context, $id, true)` before a write. This enforces publication, mailbox, assignment and Core policy checks. Validate batch shape before changing anything. Recheck access to each ticket inside its own transaction. A refusal only skips that ticket. Check action-specific permissions and destination mailboxes separately. Keep every mutating endpoint off GET. Never trust hidden controls or accept the context from the browser. Keep extensions inactive when the base module is unavailable.
+
+### Narrowing lists and counts
+
+Register `masterinbox.exclusions` only when the providing module is enabled. Append a named definition to the incoming array and return it. Supply a predicate for the rows to **keep**. Use qualified columns. Each predicate runs in a nested AND group below mailbox and assignment checks. An OR inside a callback cannot widen the access scope. All active exclusions intersect.
+
+```php
+// Keep the extension's separate queue out of ordinary lists.
+\Eventy::addFilter('masterinbox.exclusions', function ($definitions, $context) {
+    $definitions['separate_queue'] = [
+        'apply' => [app(QueueRules::class), 'keepOrdinaryTickets'],
+        'except_folder' => 'separate_queue',
+    ];
+    return $definitions;
+}, 20, 2);
+```
+
+Here `QueueRules` belongs to the registering extension. Its `keepOrdinaryTickets($group, $context)` adds the appropriate conditions. Register the optional exception with `masterinbox.folders` in the same extension. Only that folder skips this rule, and its own predicate, every other exclusion and access checks still apply. Built-ins, waiting presets and personal views cannot be exceptions. Omit `except_folder` to affect every folder. Disabled providers return the incoming definitions unchanged.
+
+The list, counters, saved views and native bulk operations share these rules. Extension bulk handlers can reuse `FolderQuery::selection($context, $params, $extensions)` with validated listing parameters as the fifth argument of `Access::ticket($context, $id, true, true, $selection)` inside their transaction. Direct ticket access and Core links retain their normal policy checks.
+
+### Badges and tag filters
+
+A column's `value($ticket, $context)` can return plain text or an array such as `[['label' => __('Priority'), 'tone' => 'mi-tone-1'], ['label' => __('Review'), 'tone' => 'mi-tone-2']]`. Tones are the existing `mi-tone-1` through `mi-tone-12` classes or their corresponding `--mi-tone-*` property names. Missing or unknown tones use the neutral muted property. The inbox supplies all markup, escapes labels, clips long text with an ellipsis and preserves the full label in the title. Never pass HTML, CSS or a color value.
+
+The optional tags module owns its tag filter. Register a unique key such as `ticket_tag` on `masterinbox.filters` with `label`, `options` scoped to the effective user, and `apply($group, $value, $context)` narrowing conversations by the selected tag. The same options validate live and saved filters. Master Inbox owns no tags or sender rules.
 
 ### Where each one shows
 
@@ -122,8 +157,10 @@ The provider registers `menu.append`, `menu.manage.append` and `middleware.web.c
 ## Code layout
 
 - `Providers/` registers routes, views, migrations and hooks.
-- `Http/` handles authenticated requests and guards View As. `Services/` owns queries, access rules and the landing option.
-- `Resources/views/` renders the inbox and settings; `partials/` holds the folder menu, toolbar, ticket row, script and style link. `Public/css/inbox.css` is the one style sheet. `Database/Migrations/` contains the personal flag table. `Tests/` holds a standalone isolated suite.
+- `Http/` handles authenticated requests and guards View As. `Services/` owns queries, access rules and feature switches.
+- `Resources/views/` renders the inbox and settings; `partials/` holds the folder menu, toolbar, ticket row, script and style link. `Public/css/inbox.css` is the one style sheet. `Database/Migrations/` contains the flag and saved-view migrations. `Tests/` holds a standalone isolated suite.
+
+- `Bulk/`, `Filters/`, `Views/` and `Extensions/` hold the action, query input, view and extension behavior. Their Blade partials and scripts live under `Resources/views/`.
 
 ## Tests
 
@@ -133,12 +170,16 @@ Run from the FreeScout application root with the local PHP 8.2 binary. Omit the 
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run();'
 ```
 
-Run the isolated bulk suite separately from the same root.
+Run each feature suite in a fresh process from the same root.
 
 ```sh
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Bulk\ActionsTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Filters\FieldsTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Views\CatalogTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Extensions\ExclusionsTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Extensions\BadgesTest());'
 ```
 
-The bulk suite exercises all five real Core actions and the counter listener on synthetic tickets. Authentication, route denials, selection limits and settings are simulated in that container. Delivery listeners are absent.
+The bulk suite exercises all five real Core actions and the counter listener on synthetic tickets. Authentication, route denials, selection limits and settings are simulated in that container. Delivery listeners are absent. Filters, views, exclusions and badges use simulated data with real module handlers, SQL and Blade markup. The extension suites register synthetic hooks.
 
 The suite creates a fresh application container with a single SQLite in-memory connection, synthetic identities and tickets, array sessions and cache, no mailer or queue, and a local sink for viewer events. It uses FreeScout's login, dashboard and conversation controllers, the real inbox routes and views, and minimal test layouts. It does not load the live application's environment or open a live conversation. See [the per-check report](Tests/RESULTS.md).

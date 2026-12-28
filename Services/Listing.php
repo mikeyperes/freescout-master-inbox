@@ -3,6 +3,11 @@
 namespace Modules\MasterInbox\Services;
 
 use Illuminate\Http\Request;
+use Modules\MasterInbox\Extensions\Exclusions;
+use Modules\MasterInbox\Filters\Controller as FilterController;
+use Modules\MasterInbox\Filters\Fields;
+use Modules\MasterInbox\Views\Catalog;
+use Modules\MasterInbox\Views\Waiting;
 
 /** Describe list controls and apply trusted extensions inside the access scope. */
 class Listing
@@ -46,18 +51,9 @@ class Listing
             abort_unless(ctype_digit($params['mailbox']), 422);
             abort_unless($context['mailboxes']->contains('id', (int)$params['mailbox']), 404);
         }
-        $filters = $request->input('filters', []);
-        abort_unless(is_array($filters) && !array_diff_key($filters, $extensions['filters']), 422);
-        foreach ($filters as $key => $value) {
-            if ($value === null) {
-                continue;
-            }
-            abort_unless(is_string($value) && mb_strlen($value) <= 200, 422);
-            if ($value !== '') {
-                $options = $extensions['filters'][$key]['options'] ?? null;
-                abort_if($options !== null && !array_key_exists($value, $options), 422);
-                $params['filters'][$key] = $value;
-            }
+        $params['filters'] = app(FilterController::class)->values($request, $extensions['filters']);
+        if (!$params['filters']) {
+            unset($params['filters']);
         }
         if ($context['view_as_id']) {
             $params['view_as'] = $context['view_as_id'];
@@ -69,7 +65,7 @@ class Listing
     }
 
     /** Let enabled modules register column, filter and folder definitions. */
-    public function extensions(array $context)
+    public function extensions(array $context, $includeViews = true)
     {
         $result = [];
         foreach (['columns', 'filters', 'folders'] as $kind) {
@@ -81,7 +77,25 @@ class Listing
                     && isset($definition['label']), 500);
             }
         }
+        $result['filters'] = app(Fields::class)->append($result['filters'], $context);
+        $result['filters'] = app(Waiting::class)->append($result['filters']);
+        // Only external folders may claim an exception. Never include personal folders here.
+        $result['exclusions'] = app(Exclusions::class)->definitions($context, $result['folders']);
+        if ($includeViews && Features::enabled('views')) {
+            $result['folders'] = app(Catalog::class)->folders($context, $result) + $result['folders'];
+        }
         return $result;
+    }
+
+    /** Use the same elapsed column for a waiting filter, a preset or a personal folder. */
+    public function columns(array $extensions, array $params)
+    {
+        $columns = $extensions['columns'];
+        if (Features::enabled('views') && (isset($params['filters']['waiting'])
+            || !empty($extensions['folders'][$params['status']]['waiting']))) {
+            $columns['wait_time'] = ['label' => __('Waiting for'), 'value' => [app(Waiting::class), 'elapsed']];
+        }
+        return $columns;
     }
 
     /** Group each predicate so an extension's OR cannot widen the outer scope. */

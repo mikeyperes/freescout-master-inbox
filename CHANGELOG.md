@@ -1,3 +1,9 @@
+## 1.4.0 - 2026-12-28
+
+- Added: independent assignee, age and date filters, personal saved folders, and two waiting views with elapsed time.
+- Added: grouped list exclusions with a single optional folder exception and escaped badges in extension columns.
+- Changed: lists, counts and bulk selections reuse the same folder conditions. Reopening a saved view checks its criteria against current access.
+
 ## 1.3.0 - 2026-12-28
 
 - Added: optional bulk assignment, closing, reopening, moving and marking as spam. The result identifies completed, refused and failed selections individually.

@@ -8,7 +8,11 @@ use App\Option;
 class Features
 {
     const LANDING = 'masterinbox_landing';
-    const PARTS = ['bulk' => 'Bulk actions'];
+    const PARTS = [
+        'bulk' => 'Bulk actions',
+        'filters' => 'Assignee, age and date filters',
+        'views' => 'Saved views and waiting folders',
+    ];
 
     /** Keep existing installations on their dashboard until activated. */
     public static function landing()
