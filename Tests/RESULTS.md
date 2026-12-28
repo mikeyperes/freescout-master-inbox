@@ -1,3 +1,27 @@
+# Master Inbox 1.11.0 checks
+
+All 12 suites passed 350 checks on 2026-12-28. The 337 checks from 1.10.0 passed before and after the change. The additional suite dispatches real inbox and refresh routes using simulated identities and tickets.
+
+### Page loaded (13 passed)
+
+```text
+Extensions/PageLoaded
+PASS 1 in-memory database only, no mail, queue or notification bindings
+PASS 2 /master-inbox?page=2 once with decorated rows and scope before bulk
+PASS 3 only one complete second page
+PASS 4 /master-inbox?page=999 once with decorated rows and scope before bulk
+PASS 5 empty page still announced
+PASS 6 /master-inbox once with decorated rows and scope before bulk
+PASS 7 separate pages do not overlap
+PASS 8 /master-inbox/refresh once with decorated rows and scope before bulk
+PASS 9 poll matches initial snapshot
+PASS 10 /master-inbox?view_as=2 once with decorated rows and scope before bulk
+PASS 11 restricted page contains only visible tickets
+PASS 12 /master-inbox/refresh once with decorated rows and scope before bulk
+PASS 13 poll preserves read-only scope
+TOTAL 13 passed
+```
+
 # Master Inbox 1.10.0 checks
 
 All 11 suites passed 337 checks in total on 2026-12-28: the 323 of 1.9.0, listed below as they were numbered then, and the 14 that came with the design of 1.10.0.

@@ -40,6 +40,11 @@ class InboxController extends Controller
         Conversation::loadCustomers($rows);
         Conversation::loadMailboxes($rows);
         $this->decorateConversations($rows);
+        // Summary: let extensions read one authorized page before rendering any rows.
+        // Issue: View As skips bulk actions and refresh can render rows before the panel.
+        // Solution: announce the decorated collection here, once for both index and refresh.
+        // Test: PageLoadedTest checks event count, ordering and scope on both routes.
+        \Eventy::action('masterinbox.page_loaded', $rows, $context);
         $conversations = new LengthAwarePaginator($rows, $total, self::PAGE_SIZE, $page, [
             'path' => route('master_inbox.index'),
         ]);

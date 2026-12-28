@@ -4,14 +4,14 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.10.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.11.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.10.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.11.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
 3. On installation or upgrade, run only this module's migrations with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. Enable saved views only after the migration completes. Confirm the inbox and settings before enabling the landing switch.
 
@@ -89,6 +89,7 @@ The context array holds `all_mode`, `effective_user`, `state_user`, `view_as_use
 
 | Eventy name | Kind and arguments | Output and behavior |
 | --- | --- | --- |
+| `masterinbox.page_loaded` | Action 2, current page of tickets (Eloquent collection) and context | Runs once after decoration and before bulk actions or row rendering on every list or refresh request, including View As and empty pages. Batch read-only data for these IDs only. Leave the rows unchanged and emit no output. |
 | `masterinbox.columns` | Filter 2, definitions and context | Add a keyed array with `label`, `value(ticket, context)` returning plain text or a badge list as described below, and optional `sort` set to a trusted qualified conversation column such as `conversations.number`. Omitting `sort` gives a display-only column |
 | `masterinbox.filters` | Filter 2, definitions and context | Add `label`, optional `options` mapping allowed values to labels, and `apply(group, value, context)`. Without options the control accepts text. Apply validated conditions to the supplied Eloquent group. Return value ignored |
 | `masterinbox.folders` | Filter 2, definitions and context | Add a view with `label` and `apply(group, key, context)`. The grouped conditions apply to its rows and count. Each additional folder adds one count query |
@@ -213,6 +214,7 @@ Run each feature suite in a fresh process from the same root.
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Views\CatalogTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Extensions\ExclusionsTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Extensions\BadgesTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Extensions\PageLoadedTest());'
 ```
 
 The bulk suite exercises all five real Core actions and the counter listener on synthetic tickets. Authentication, route denials, selection limits and settings are simulated in that container. Delivery listeners are absent. Filters, views, exclusions and badges use simulated data with real module handlers, SQL and Blade markup. The extension suites register synthetic hooks.

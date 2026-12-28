@@ -1,3 +1,7 @@
+## 1.11.0 - 2026-12-28
+
+- Added: `masterinbox.page_loaded` supplies the current authorized page and viewer context before any row renders, including refresh and View As.
+
 ## 1.10.0 - 2026-12-28
 
 - Fixed: Save view and Shortcuts can be used. Both dialogs opened under their own dimming layer, so no button in them could be clicked.
