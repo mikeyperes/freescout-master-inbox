@@ -40,6 +40,9 @@
             @endif
         </div>
         <div class="mi-line mi-soft">{{ $ticket->preview }}</div>
+        @if (!empty($viewers[$ticket->id]))
+            <div class="mi-line mi-soft">{{ implode(', ', $viewers[$ticket->id]) }}</div>
+        @endif
         @if ($ticket->mi_needs_attention || $actions || $snooze)
             <div class="mi-extra">
                 @if ($ticket->mi_needs_attention)

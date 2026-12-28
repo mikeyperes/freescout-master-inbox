@@ -1,5 +1,11 @@
 {{-- Keep the submitted selection stable and use only visible ticket numbers in the result. --}}
 (function ($) {
+    // A refresh can replace the available targets or insert the bar on an empty list.
+    $(document).on('mi:bulk', bindBulk);
+    bindBulk();
+
+    // Bind controls once per rendered bar.
+    function bindBulk() {
     var busy = false, bar = $('#mi-bulk'), apply = bar.find('[data-mi-apply]'), operation = bar.find('[data-mi-operation]');
     if (!apply.length) return;
 
@@ -42,4 +48,5 @@
             sync();
         });
     });
+    }
 })(jQuery);

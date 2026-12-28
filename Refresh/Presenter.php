@@ -1,0 +1,37 @@
+<?php
+
+namespace Modules\MasterInbox\Refresh;
+
+/** Share the same list presentation between the original page and background reads. */
+class Presenter
+{
+    /** Compute link and sorting helpers once per page. */
+    public function prepare(array $data)
+    {
+        ['context' => $context, 'params' => $params, 'columns' => $columns, 'folders' => $folders, 'extensions' => $extensions] = $data;
+        $readonly = (bool)$context['view_as_id'];
+        $status = $params['status'];
+        $manageViews = !$readonly && \Modules\MasterInbox\Services\Features::enabled('views');
+        $folder = $folders[$status] ?? ucfirst($status);
+        // An address of this list with some of its parameters changed. Null leaves one out.
+        $link = function ($changes) use ($params) {
+            return route('master_inbox.index', array_merge($params, $changes));
+        };
+        // A mailbox keeps its dot from its ID, for every person and on every page. The style sheet holds twelve.
+        $tone = function ($id) {
+            return 'mi-tone-'.($id % 12 + 1);
+        };
+        $narrowed = isset($params['q']) || isset($params['mailbox']) || isset($params['filters']);
+        $clear = $link(['q' => null, 'mailbox' => null, 'filters' => null]);
+        // A heading sorts, except one that another module added for display only.
+        $sortable = array_filter($columns, function ($key) use ($extensions) {
+            return !isset($extensions['columns'][$key]) || isset($extensions['columns'][$key]['sort']);
+        }, ARRAY_FILTER_USE_KEY);
+        // The other direction for the column in use, and ascending for any other.
+        $turn = function ($key) use ($params) {
+            return $params['sort'] === $key && $params['direction'] === 'asc' ? 'desc' : 'asc';
+        };
+        $arrow = $params['direction'] === 'asc' ? '↑' : '↓';
+        return $data + compact('readonly', 'status', 'manageViews', 'folder', 'link', 'tone', 'narrowed', 'clear', 'sortable', 'turn', 'arrow');
+    }
+}

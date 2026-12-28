@@ -50,7 +50,7 @@ class InboxController extends Controller
                 ->orderBy('first_name')->orderBy('last_name')->get()
             : collect();
         $bulk = $context['view_as_id'] ? [] : \Eventy::filter('masterinbox.bulk_actions', [], $context, $rows);
-        return view('masterinbox::inbox', [
+        $data = app(\Modules\MasterInbox\Refresh\Presenter::class)->prepare([
             'context' => $context, 'params' => $params, 'staff' => $staff,
             'folders' => $folders, 'counts' => $counts, 'extensions' => $extensions,
             'columns' => Listing::COLUMNS + array_map(function ($column) {
@@ -58,6 +58,10 @@ class InboxController extends Controller
             }, $extensions['columns']),
             'bulk' => $bulk, 'conversations' => $conversations,
         ]);
+        if (\Modules\MasterInbox\Services\Features::enabled('refresh')) {
+            $data['snapshot'] = app(\Modules\MasterInbox\Refresh\Snapshot::class)->capture($data);
+        }
+        return view('masterinbox::inbox', $data);
     }
 
     /** Dismiss an old attention flag only for the current user. */

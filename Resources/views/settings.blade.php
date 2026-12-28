@@ -41,6 +41,10 @@
             </div>
         @endforeach
         <div class="form-group">
+            <label class="col-sm-3 control-label" for="mi-interval">{{ __('Refresh interval (seconds)') }}</label>
+            <div class="col-sm-7"><input class="form-control" id="mi-interval" type="number" name="interval" min="15" max="3600" value="{{ \Modules\MasterInbox\Services\Features::interval() }}" required></div>
+        </div>
+        <div class="form-group">
             <div class="col-sm-7 col-sm-offset-3">
                 <button class="btn btn-primary">{{ __('Save') }}</button>
                 <a class="btn btn-link" href="{{ route('master_inbox.index') }}">{{ __('Go to the Master Inbox') }}</a>

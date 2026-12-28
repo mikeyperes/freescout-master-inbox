@@ -1,3 +1,7 @@
+## 1.6.0 - 2026-12-28
+
+- Added: Automatic refresh updates changed rows, order, totals, pagination and other viewers without opening tickets.
+
 ## 1.5.0 - 2026-12-28
 
 - Added: Personal snooze moves a ticket to Snoozed until the deadline, manual wake or the next published customer message. Hide Flag stays independent.

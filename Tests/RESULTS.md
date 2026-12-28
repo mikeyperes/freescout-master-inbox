@@ -1,4 +1,4 @@
-# Master Inbox 1.5.0 checks
+# Master Inbox 1.6.0 checks
 
 The original six suites passed 243 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
 
@@ -243,3 +243,7 @@ All data was synthetic. **FreeScout controller** means the installed Core contro
 ### Snooze (16 passed)
 
 Add personal snooze with automatic expiry and customer reply wakeup. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.
+
+### Refresh (12 passed)
+
+Refresh changed page fragments and show other viewers without opening tickets. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.

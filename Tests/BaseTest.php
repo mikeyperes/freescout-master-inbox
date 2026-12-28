@@ -198,9 +198,11 @@ final class BaseTest
     }
 
     /** Dispatch a module route through authentication and middleware. */
-    public function visit($path, $method = 'GET', $data = [])
+    public function visit($path, $method = 'GET', $data = [], $headers = [])
     {
-        return $this->app['router']->dispatch($this->request($path, $method, $data));
+        $request = $this->request($path, $method, $data);
+        $request->headers->add($headers);
+        return $this->app['router']->dispatch($request);
     }
 
     /** Retrieve the controller's scoped data for exact row assertions. */

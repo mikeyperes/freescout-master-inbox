@@ -9,6 +9,7 @@ class Features
 {
     const LANDING = 'masterinbox_landing';
     const PARTS = [
+        'refresh' => 'Automatic refresh and viewers',
         'snooze' => 'Personal snooze',
         'bulk' => 'Bulk actions',
         'filters' => 'Assignee, age and date filters',
@@ -27,13 +28,26 @@ class Features
         return (string) Option::get('masterinbox_'.$key, '0') === '1';
     }
 
+    /** Bound polling to a minimum of 15 seconds, with a 30-second default. */
+    public static function interval()
+    {
+        return max(15, min(3600, (int)Option::get('masterinbox_interval', '30')));
+    }
+
     /** Accept older settings forms without resetting newer switches. */
     public static function save(array $values)
     {
+        $interval = $values['interval'] ?? null;
+        if ($interval !== null) {
+            abort_unless(is_string($interval) && ctype_digit($interval) && $interval >= 15 && $interval <= 3600, 422);
+        }
         $values = array_intersect_key($values, ['landing' => true] + self::PARTS);
         abort_unless(isset($values['landing']), 422);
         foreach ($values as $value) {
             abort_unless(in_array($value, ['0', '1'], true), 422);
+        }
+        if ($interval !== null) {
+            $values['interval'] = $interval;
         }
         foreach ($values as $key => $value) {
             $name = 'masterinbox_'.$key;
