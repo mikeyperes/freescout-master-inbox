@@ -1,0 +1,229 @@
+/* The look of the Master Inbox list and its settings page. Loaded only there.
+   Every color and size a theme may change is a property below, listed in the README. Surfaces, text and accent follow the
+   Themes module's color names when a theme is on, and the help desk's standard look when none is.
+   A name that opens with --_ is this sheet's own and may change. :where() keeps the defaults weaker than any rule a theme writes. */
+:where(:root) {
+    /* Surfaces and lines */
+    --mi-surface: var(--ht-surface, #fff);
+    --mi-surface-alt: var(--ht-surface-2, #f4f7fa);
+    --mi-hover: var(--ht-surface-2, #f1f3f5);
+    --mi-line: var(--ht-border, #dfe5ea);
+    --mi-row-waiting: var(--ht-accent-soft, #f4f8fd);
+
+    /* Text and accent */
+    --mi-text: var(--ht-text, #2a3b47);
+    --mi-muted: var(--ht-text-muted, #5b6875);
+    --mi-link: var(--ht-link, #005a9e);
+    --mi-accent: var(--ht-link, #0078d7);
+
+    /* What a ticket's state is marked with: a dot and a light tint. The words stay in the text color. */
+    --mi-waiting: #d98a1f;
+    --mi-responded: #3b8fd4;
+    --mi-attention: #d9534f;
+    --mi-active: #45a861;
+    --mi-pending: #8b98a6;
+    --mi-closed: #7a7f85;
+    --mi-spam: #c0603f;
+
+    /* Mailbox dots */
+    --mi-tone-1: #3f83c9;
+    --mi-tone-2: #cf8427;
+    --mi-tone-3: #3f9d6b;
+    --mi-tone-4: #8f63c4;
+    --mi-tone-5: #d1546b;
+    --mi-tone-6: #2a9aa6;
+    --mi-tone-7: #a47a3d;
+    --mi-tone-8: #5b6fd0;
+    --mi-tone-9: #7d9a34;
+    --mi-tone-10: #c457a4;
+    --mi-tone-11: #6b8296;
+    --mi-tone-12: #c4583a;
+
+    /* Shape */
+    --mi-tint: 16%;
+    --mi-radius: 4px;
+    --mi-pill-radius: 999px;
+    --mi-row-pad: 11px;
+    --mi-gap: 20px;
+    --mi-size: 14px;
+    --mi-title-size: 20px;
+    --mi-strong: 700;
+    --mi-shadow: 0 6px 24px rgba(0, 0, 0, .22);
+    --mi-panel-width: 300px;
+}
+
+/* ---- Folders, in the help desk's own side menu ---- */
+.mi-folders .mi-folder-name { display: inline-block; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-folders .mi-folder-count { float: right; font-variant-numeric: tabular-nums; }
+.mi-folders > .mi-folder-group { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--mi-line); }
+
+/* ---- Page ---- */
+#master-inbox { padding: 16px var(--mi-gap) 24px; color: var(--mi-text); font-size: var(--mi-size); }
+#master-inbox.mi-selecting { padding-bottom: 110px; }
+.mi-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 14px; }
+.mi-title { margin: 0; color: var(--mi-text); font-size: var(--mi-title-size); line-height: 1.3; }
+.mi-title small { margin-left: 6px; color: var(--mi-muted); font-size: var(--mi-size); font-weight: 400; }
+.mi-field { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; margin: 0; }
+.mi-field > label { flex: none; margin: 0; color: var(--mi-muted); font-size: 13px; font-weight: 400; }
+#master-inbox .mi-field > .form-control { flex: 1 1 auto; width: auto; min-width: 0; max-width: 210px; }
+.mi-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 14px; }
+.mi-scope { margin: 0 0 14px; color: var(--mi-muted); }
+
+/* ---- Search, mailbox menu and filters ---- */
+.mi-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 14px; }
+.mi-search { flex: 1 1 220px; max-width: 340px; }
+.mi-search .form-control { width: 100%; }
+.mi-mailboxes .dropdown-toggle { display: inline-flex; align-items: center; max-width: 230px; }
+.mi-mailboxes .caret { flex: none; margin-left: 8px; }
+.mi-mailboxes .dropdown-menu { max-width: min(320px, 90vw); max-height: 60vh; overflow-y: auto; }
+.mi-mailboxes .dropdown-menu > li > a { overflow: hidden; text-overflow: ellipsis; }
+
+/* A mailbox's own dot. The name always stands beside it, so the color is never the only sign. */
+.mi-dot { flex: none; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--_tone, var(--mi-muted)); }
+.mi-tone-1 { --_tone: var(--mi-tone-1); }
+.mi-tone-2 { --_tone: var(--mi-tone-2); }
+.mi-tone-3 { --_tone: var(--mi-tone-3); }
+.mi-tone-4 { --_tone: var(--mi-tone-4); }
+.mi-tone-5 { --_tone: var(--mi-tone-5); }
+.mi-tone-6 { --_tone: var(--mi-tone-6); }
+.mi-tone-7 { --_tone: var(--mi-tone-7); }
+.mi-tone-8 { --_tone: var(--mi-tone-8); }
+.mi-tone-9 { --_tone: var(--mi-tone-9); }
+.mi-tone-10 { --_tone: var(--mi-tone-10); }
+.mi-tone-11 { --_tone: var(--mi-tone-11); }
+.mi-tone-12 { --_tone: var(--mi-tone-12); }
+
+/* ---- List and side panel ---- */
+.mi-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mi-gap); }
+/* The list answers to its own width, not the window's: a panel or a theme's menu can leave it narrow on a wide screen. */
+.mi-list { min-width: 0; container: mi-list / inline-size; }
+.mi-scroll { overflow-x: auto; }
+.mi-table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; }
+.mi-table > thead > tr > th { padding: 7px 10px; border: 0; border-bottom: 1px solid var(--mi-line); background: var(--mi-surface-alt); color: var(--mi-muted); font-size: 13px; font-weight: var(--mi-strong); white-space: nowrap; vertical-align: middle; }
+.mi-table > thead > tr > th a { color: inherit; }
+.mi-table > thead > tr > th a:hover, .mi-table > thead > tr > th[aria-sort$="ending"] a { color: var(--mi-link); }
+.mi-table > tbody > tr > td { padding: var(--mi-row-pad) 10px; border: 0; border-bottom: 1px solid var(--mi-line); color: var(--mi-text); line-height: 1.4; vertical-align: middle; }
+.mi-table > tbody > .mi-row-waiting > td { background: var(--mi-row-waiting); }
+.mi-table > tbody > tr:hover > td { background: var(--mi-hover); }
+.mi-table > tbody > .mi-row-attention > td:first-child { box-shadow: inset 3px 0 0 var(--mi-attention); }
+.mi-table > tbody > tr:has(.mi-ticket) { cursor: pointer; }
+.mi-table .mi-cell-select { width: 1%; padding-right: 4px; }
+.mi-cell-select input[type="checkbox"] { display: block; width: 16px; height: 16px; margin: 0; }
+.mi-cell-conversation { width: 100%; }
+.mi-cell-activity { white-space: nowrap; }
+.mi-cell-more { min-width: 96px; }
+.mi-conversation { min-width: 260px; }
+/* One line that takes the room it is given and never widens the column. */
+.mi-line { width: 0; min-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-clip { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-cell-mailbox .mi-clip { max-width: 130px; }
+.mi-cell-customer .mi-clip { max-width: 180px; }
+/* A long name is shortened, never the count beside it. */
+.mi-who { display: flex; align-items: center; }
+.mi-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mi-soft { color: var(--mi-muted); font-size: 13px; }
+.mi-subject, .mi-subject .mi-ticket { color: var(--mi-text); }
+.mi-subject .mi-ticket:hover, .mi-subject .mi-ticket:focus { color: var(--mi-link); }
+.mi-row-waiting .mi-subject, .mi-row-waiting .mi-name { font-weight: var(--mi-strong); }
+.mi-count { flex: none; margin-left: 6px; padding: 1px 6px; border-radius: var(--mi-pill-radius); background: var(--mi-surface-alt); box-shadow: inset 0 0 0 1px var(--mi-line); color: var(--mi-muted); font-size: 12px; font-weight: 400; }
+.mi-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+.mi-extra form { margin: 0; }
+
+/* A state: the dot and tint carry the color, the word stays readable on any look. */
+.mi-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 8px; border-radius: var(--mi-pill-radius); background: color-mix(in srgb, var(--_mark) var(--mi-tint), var(--mi-surface)); color: var(--mi-text); font-size: 12px; line-height: 17px; white-space: nowrap; }
+.mi-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--_mark); }
+.mi-wait { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-left: 8px; color: var(--mi-text); font-size: 12px; white-space: nowrap; }
+.mi-wait::before { content: ""; width: 7px; height: 7px; border: 2px solid var(--_mark); border-radius: 50%; }
+.mi-state-active { --_mark: var(--mi-active); }
+.mi-state-pending { --_mark: var(--mi-pending); }
+.mi-state-closed { --_mark: var(--mi-closed); }
+.mi-state-spam { --_mark: var(--mi-spam); }
+.mi-state-waiting { --_mark: var(--mi-waiting); }
+.mi-state-responded { --_mark: var(--mi-responded); }
+.mi-state-attention { --_mark: var(--mi-attention); }
+
+.mi-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 0 0; color: var(--mi-muted); }
+.mi-pages { display: flex; align-items: center; gap: 10px; }
+.mi-empty { padding: 64px 20px; border: 1px solid var(--mi-line); border-radius: var(--mi-radius); color: var(--mi-muted); text-align: center; }
+.mi-empty .glyphicon { display: block; margin-bottom: 14px; font-size: 34px; }
+.mi-empty p { margin: 0 0 12px; color: var(--mi-text); font-size: 16px; }
+.mi-panel { min-width: 0; overflow-wrap: anywhere; }
+.mi-panel > * + * { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--mi-line); }
+.mi-panel h3 { margin: 0 0 8px; color: var(--mi-text); font-size: 16px; }
+/* The sort menu replaces the headings where the list is too narrow to have any. */
+.mi-sort { display: none; margin-bottom: 10px; }
+
+/* ---- Bulk actions: a bar at the foot of the window while tickets are ticked ---- */
+.mi-bulk { display: none; position: fixed; z-index: 1040; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); max-height: 45vh; overflow-y: auto; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--mi-line); border-top: 3px solid var(--mi-accent); border-radius: var(--mi-radius); background: var(--mi-surface); box-shadow: var(--mi-shadow); color: var(--mi-text); }
+.mi-bulk.mi-open { display: flex; }
+.mi-bulk strong { margin-right: 6px; font-weight: var(--mi-strong); }
+
+/* ---- Settings ---- */
+#mi-settings { padding: 0 max(0px, calc(var(--mi-gap) - 15px)) 24px; color: var(--mi-text); }
+/* The form's rows reach 15px past their box, which is more than a theme's narrow page edge. */
+#mi-settings .form-horizontal .form-group { margin-left: 0; margin-right: 0; }
+#mi-settings .form-help { color: var(--mi-muted); }
+.mi-more > * { padding: 22px 15px 0; border-top: 1px solid var(--mi-line); }
+.mi-more > * + * { margin-top: 22px; }
+.mi-more .form-horizontal { margin: 0 -15px; }
+.mi-more h3 { margin: 0 0 12px; color: var(--mi-text); font-size: 18px; }
+
+/* A tighter table before it turns into cards: names wrap, the address goes. */
+@container mi-list (max-width: 900px) {
+    .mi-table > thead > tr > th, .mi-table > tbody > tr > td { padding-left: 7px; padding-right: 7px; }
+    .mi-conversation { min-width: 160px; }
+    /* With extra columns the table scrolls sideways anyway, so the subject keeps its room. */
+    .mi-table:has(.mi-cell-more) .mi-conversation { min-width: 260px; }
+    .mi-cell-mailbox .mi-clip { max-width: 92px; }
+    .mi-cell-customer .mi-clip { max-width: 125px; }
+    .mi-cell-assigned .mi-clip { max-width: 84px; white-space: normal; }
+    .mi-email { display: none; }
+}
+
+/* Cards: each ticket is one block, and an extra column shows its own label. */
+@container mi-list (max-width: 640px) {
+    .mi-sort { display: block; }
+    .mi-scroll { overflow: visible; border-top: 1px solid var(--mi-line); }
+    .mi-table, .mi-table > tbody { display: block; }
+    .mi-table > thead { display: none; }
+    .mi-table > tbody > tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; padding: 13px 12px; border-bottom: 1px solid var(--mi-line); }
+    .mi-table > tbody > tr > td { display: block; grid-column: 1 / -1; width: auto; padding: 0; border: 0; background: transparent; }
+    .mi-table > tbody > tr:hover > td, .mi-table > tbody > .mi-row-waiting > td { background: transparent; }
+    .mi-table > tbody > .mi-row-waiting { background: var(--mi-row-waiting); }
+    .mi-table > tbody > tr:hover { background: var(--mi-hover); }
+    .mi-table > tbody > .mi-row-attention > td:first-child { box-shadow: none; }
+    .mi-table > tbody > .mi-row-attention { box-shadow: inset 3px 0 0 var(--mi-attention); }
+    .mi-table > tbody > tr > .mi-cell-select { grid-area: 1 / 1; padding: 0 2px 0 0; }
+    .mi-cell-select input[type="checkbox"] { width: 20px; height: 20px; }
+    .mi-table > tbody > tr > .mi-cell-mailbox { grid-area: 1 / 1 / auto / 3; font-size: 13px; }
+    .mi-table > tbody > tr > .mi-cell-select + .mi-cell-mailbox { grid-area: 1 / 2; }
+    .mi-table > tbody > tr > .mi-cell-activity { grid-area: 1 / 3; text-align: right; color: var(--mi-muted); font-size: 13px; }
+    .mi-table > tbody > tr > .mi-cell-conversation { order: 1; }
+    .mi-table > tbody > tr > .mi-cell-status { order: 2; grid-column: 1 / 3; margin-top: 5px; }
+    .mi-table > tbody > tr > .mi-cell-assigned { order: 3; grid-column: 3; text-align: right; align-self: center; margin-top: 5px; color: var(--mi-muted); font-size: 13px; }
+    .mi-cell-assigned .mi-clip { max-width: 130px; white-space: nowrap; }
+    .mi-table > tbody > tr > .mi-cell-more { order: 4; min-width: 0; font-size: 13px; }
+    .mi-table > tbody > tr > .mi-cell-more:empty { display: none; }
+    .mi-cell-more::before { content: attr(data-label) ": "; color: var(--mi-muted); }
+    .mi-cell-status { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+    .mi-wait { margin: 0; }
+    .mi-cell-customer .mi-clip, .mi-cell-mailbox .mi-clip { max-width: 100%; }
+    .mi-table .mi-conversation, .mi-table:has(.mi-cell-more) .mi-conversation { min-width: 0; }
+    .mi-extra .btn { padding: 5px 10px; font-size: 13px; }
+}
+
+@media (min-width: 1200px) {
+    .mi-with-panel { grid-template-columns: minmax(0, 1fr) var(--mi-panel-width); }
+    .mi-with-panel > .mi-panel { padding-left: var(--mi-gap); border-left: 1px solid var(--mi-line); }
+}
+@media (max-width: 1199px) {
+    .mi-with-panel > .mi-panel { padding-top: var(--mi-gap); border-top: 1px solid var(--mi-line); }
+}
+@media (max-width: 767px) {
+    #master-inbox { padding-left: 12px; padding-right: 12px; }
+    .mi-search { flex-basis: 100%; max-width: none; }
+    .mi-head .mi-field, .mi-toolbar > .mi-field { display: flex; width: 100%; }
+    .mi-toolbar > .mi-field > label { width: 38%; }
+    #master-inbox .mi-field > .form-control { max-width: none; }
+    .mi-bulk { width: calc(100vw - 24px); }
+}

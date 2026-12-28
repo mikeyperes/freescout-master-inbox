@@ -4,16 +4,16 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.1.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.2.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.1.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.2.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
-3. Run the module migration on a new installation with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. An existing 1.0.2 installation needs no schema change. Confirm the inbox and settings before enabling the landing switch.
+3. Run the module migration on a new installation with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. An existing 1.0.2 or 1.1.0 installation needs no schema change. Confirm the inbox and settings before enabling the landing switch.
 
 ## Features
 
@@ -22,6 +22,7 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 - **Ordering.** Click any built-in heading to switch direction. Mailbox uses name, Customer uses name with email fallback, Conversation uses subject, Assigned uses staff name, Status uses FreeScout's numeric status order and Last Activity uses last reply or creation. The ticket ID breaks ties in the same direction. See `Services/Listing.php`.
 - **Access and View As.** Staff see their visible, nonarchived mailboxes. Restricted staff see tickets assigned to them, created by them or included by Core's assignment filter, such as watched tickets with AssignedOnly. Administrators can inspect an active staff member's scope in read-only mode. The notice and Stop viewing as link return them to their own view. See `Services/Access.php` and `Http/Middleware/InboxGuard.php`.
 - **Needs Attention.** Active and pending tickets older than five days show the flag. Hide Flag dismisses it for five days for the current user. The ticket stays listed.
+- **Screen.** Folders with counts sit in FreeScout's own side menu, which slides in on a phone. Search, the mailbox menu with a color dot for each mailbox, and View As stand above the list. A ticket that is open and waiting on staff is bold and tinted. A flagged one has a marked edge. A narrow list becomes cards with a Sort menu. See `Resources/views/` and `Public/css/inbox.css`.
 - **Landing.** Manage → Master Inbox → Open All Mail after sign-in. Direct ticket links retain their intended destination. The dashboard remains available at `/?legacy=1`. Turn off the switch to restore the previous landing page immediately.
 
 ## How it is used
@@ -49,7 +50,7 @@ List parameters are scalar strings except for the keyed filters.
 
 ## Stored data
 
-The existing `master_inbox_user_states` table has one row per user and conversation. Its `needs_attention_hidden_until` timestamp controls personal flag dismissal. The session field `masterinbox_view_as` records the administrator's selected scope. No extra ticket copies, mailbox columns or new tables are needed for 1.1.0.
+The existing `master_inbox_user_states` table has one row per user and conversation. Its `needs_attention_hidden_until` timestamp controls personal flag dismissal. The session field `masterinbox_view_as` records the administrator's selected scope. No extra ticket copies, mailbox columns or new tables are needed.
 
 ## Extension points
 
@@ -71,7 +72,43 @@ An extension route must use the middleware list `['web', 'auth', \Modules\Master
 
 Use `ticket($context, $id)` for a single read or `ticket($context, $id, true)` before a write. This enforces publication, mailbox, assignment and Core policy checks. Validate every ID in a batch before changing anything. Check action-specific permissions and destination mailboxes separately. Keep every mutating endpoint off GET. Never trust hidden controls or accept the context from the browser. Keep extensions inactive when the base module is unavailable.
 
-The design surface in `Resources/views/inbox.blade.php` uses the Core layout, Bootstrap classes, `#master-inbox[data-readonly]`, `.mi-table`, `tr[data-ticket]`, `.mi-ticket`, `.mi-attention-badge`, optional `#mi-bulk` and optional `#mi-panel`. No palette or theme files are bundled.
+### Where each one shows
+
+An extension point with nothing registered leaves no trace on the page. Several modules can fill the same one; items stand in the order they were added.
+
+| Extension point | Place |
+| --- | --- |
+| Columns | After Last Activity, class `mi-cell-<key>`. The table scrolls sideways when it runs out of room. On a phone each value follows its label, and an empty value is left out |
+| Filters | Labeled controls after the mailbox menu, wrapping onto more lines |
+| Folders | Their own group under All Mail, with counts |
+| Row actions | Small buttons under the ticket's preview, after Hide Flag |
+| Bulk actions | A bar at the foot of the window while tickets are ticked, with how many, the buttons and Clear |
+| Panel | 300 pixels to the right of the list from a 1200 pixel window, below it on a smaller one. Each element printed is set apart by a line. Start one with an `h3` |
+| Settings section | Under the landing form. Each element printed is set apart by a line. Start one with an `h3` and use Core's `form-horizontal` |
+
+## Styling the page
+
+`Public/css/inbox.css` is loaded only on the inbox and its settings page. It holds every color and size as a named property with a default. Set a property on `:root`, `html` or `body` to change it. The defaults have no weight of their own, so any rule wins. Surfaces, text and accent follow the Themes module's `--ht-` colors when a theme is on, and the standard look when none is. Names stay the same between versions. A name that begins with `--_` is private.
+
+| Property | What it colors or sizes |
+| --- | --- |
+| `--mi-surface`, `--mi-surface-alt` | The bulk bar and the ground of a pill, then headings and small counts |
+| `--mi-hover`, `--mi-row-waiting` | A row under the pointer, and an open ticket waiting on staff |
+| `--mi-line` | Every dividing line |
+| `--mi-text`, `--mi-muted` | Text, and second text such as previews and labels |
+| `--mi-link`, `--mi-accent` | The heading in use and a pointed-at subject, and the top edge of the bulk bar |
+| `--mi-waiting`, `--mi-responded`, `--mi-attention` | Marks for Awaiting Reply, Responded and Needs Attention |
+| `--mi-active`, `--mi-pending`, `--mi-closed`, `--mi-spam` | Marks for the four statuses |
+| `--mi-tint` | How strongly a mark tints its pill, default `16%` |
+| `--mi-tone-1`, `--mi-tone-2`, `--mi-tone-3`, `--mi-tone-4`, `--mi-tone-5`, `--mi-tone-6`, `--mi-tone-7`, `--mi-tone-8`, `--mi-tone-9`, `--mi-tone-10`, `--mi-tone-11`, `--mi-tone-12` | Mailbox dots. A mailbox takes the tone of its ID divided by twelve, remainder plus one |
+| `--mi-radius`, `--mi-pill-radius` | Corners of boxes, and of pills |
+| `--mi-row-pad`, `--mi-gap` | Room above and below a row, and the page's edges |
+| `--mi-size`, `--mi-title-size`, `--mi-strong` | Text size, folder title size, and the weight of what stands out |
+| `--mi-shadow`, `--mi-panel-width` | The bulk bar's shadow, and the panel's width |
+
+Marks appear as a dot and a tint; the word beside them always uses `--mi-text`. Buttons, fields, menus, notices and the folder menu are Core's own and take a theme's Core styling.
+
+Stable hooks for scripts and themes: `#master-inbox[data-readonly]`, `.mi-table`, `tr[data-ticket]`, `.mi-ticket`, `.mi-attention-badge`, `#mi-bulk`, `#mi-panel` and `#mi-settings`. Every cell and heading has its own class: `.mi-cell-select`, `.mi-cell-mailbox`, `.mi-cell-customer`, `.mi-cell-conversation`, `.mi-cell-assigned`, `.mi-cell-status` and `.mi-cell-activity`. Rows carry `.mi-row-waiting` and `.mi-row-attention`. Never address a cell by its position.
 
 ## What it calls
 
@@ -81,7 +118,7 @@ The provider registers `menu.append`, `menu.manage.append` and `middleware.web.c
 
 - `Providers/` registers routes, views, migrations and hooks.
 - `Http/` handles authenticated requests and guards View As. `Services/` owns queries, access rules and the landing option.
-- `Resources/views/` renders the inbox and settings. `Database/Migrations/` contains the personal flag table. `Tests/` holds a standalone isolated suite.
+- `Resources/views/` renders the inbox and settings; `partials/` holds the folder menu, toolbar, ticket row, script and style link. `Public/css/inbox.css` is the one style sheet. `Database/Migrations/` contains the personal flag table. `Tests/` holds a standalone isolated suite.
 
 ## Tests
 

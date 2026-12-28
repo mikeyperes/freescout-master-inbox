@@ -329,6 +329,93 @@ final class BaseTest
         $this->check('normal staff see only their visible mailbox', $this->listing()['conversations']->pluck('id')->all() === [4, 3, 2, 1]);
     }
 
+    /** Check the designed page with nothing added: folders, cells, menus, empty states and the style sheet's contract. */
+    private function design()
+    {
+        auth()->setUser(User::findOrFail(1));
+        $html = $this->visit('/master-inbox?q=Alpha')->getContent();
+        $this->check('six folders with counts and one current', substr_count($html, 'mi-folder-count') === 6 && substr_count($html, 'aria-current="page"') === 1);
+        $this->check('six sortable headings', substr_count($html, 'aria-sort=') === 6 && substr_count($html, 'aria-sort="descending"') === 1);
+        $cells = array_map(function ($key) use ($html) {
+            return substr_count($html, '<td class="mi-cell-'.$key.'"');
+        }, array_keys(Listing::COLUMNS));
+        $this->check('every ticket has six named cells', $cells === array_fill(0, 6, 6));
+        $this->check('mailbox dot, state and attention marks', str_contains($html, 'mi-dot mi-tone-2') && str_contains($html, 'mi-state-pending')
+            && str_contains($html, 'mi-state-responded') && str_contains($html, 'mi-state-waiting') && str_contains($html, 'mi-row-attention'));
+        $this->check('mailbox menu keeps folder and search', (bool)preg_match('/status=all&amp;[^"]*q=Alpha&amp;mailbox=2"/', $html));
+        $form = substr($html, strpos($html, '<form class="mi-field"'), 420);
+        $this->check('View As keeps folder and search', str_contains($form, 'name="status" value="all"') && str_contains($form, 'name="q" value="Alpha"'));
+        $empty = ['mi-bulk"', 'ids[]"', 'data-mi-all ', 'id="mi-panel"', 'mi-with-panel', 'mi-cell-more', 'mi-field"><label'];
+        $this->check('empty extension points leave nothing', str_replace($empty, '', $body = strstr($html, '(function ($)', true)) === $body);
+        $settings = $this->visit('/master-inbox/settings')->getContent();
+        $this->check('no empty settings section', !str_contains($settings, 'mi-more') && str_contains($settings, 'onoffswitch'));
+        $this->check('search without a match says so', str_contains($this->visit('/master-inbox?q=nothing-like-this')->getContent(), 'No tickets in All Mail match your search.'));
+        $this->check('page past the end leads back', str_contains($this->visit('/master-inbox?page=9')->getContent(), 'Go to the first page'));
+        auth()->setUser(User::findOrFail(4));
+        $this->check('folder without tickets is named', str_contains($this->visit('/master-inbox?status=spam')->getContent(), 'There are no tickets in Spam.'));
+
+        $css = file_get_contents(dirname(__DIR__).'/Public/css/inbox.css');
+        $this->check('style sheet on both pages', str_contains($html, 'modules/masterinbox/css/inbox.css?v=') && str_contains($settings, 'modules/masterinbox/css/inbox.css?v='));
+        list($defaults, $rules) = explode("\n}\n", substr($css, strpos($css, ':where(:root)')), 2);
+        preg_match_all('/^\s*(--mi-[a-z0-9-]+):/m', $defaults, $defined);
+        preg_match_all('/var\((--mi-[a-z0-9-]+)/', $css, $used);
+        $this->check('every style property defined and used', !array_diff($used[1], $defined[1]) && !array_diff($defined[1], $used[1]));
+        $this->check('fixed colors only as defaults', !preg_match('/:[^;{}]*(?:#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|\b(?:white|black)\b(?!-))/i', $rules));
+        $readme = file_get_contents(dirname(__DIR__).'/README.md');
+        $this->check('every style property in the README', !array_filter($defined[1], function ($name) use ($readme) {
+            return !str_contains($readme, '`'.$name.'`');
+        }));
+        // The extension checks that follow expect the person the access checks ended with.
+        auth()->setUser(User::findOrFail(3));
+    }
+
+    /** Fill every extension point with three more items, as when several feature modules are on together. */
+    private function filled()
+    {
+        $kinds = ['columns' => ['value' => function () { return 'Cell'; }], 'filters' => ['apply' => function () {}],
+            'folders' => ['apply' => function ($group) { $group->where('conversations.id', 1); }]];
+        foreach ($kinds as $kind => $definition) {
+            \Eventy::addFilter('masterinbox.'.$kind, function ($items) use ($kind, $definition) {
+                foreach (['one', 'two', 'three'] as $name) {
+                    $items['more_'.$name] = $definition + ['label' => ucfirst($kind).' '.$name];
+                }
+                return $items;
+            });
+        }
+        foreach (['row', 'bulk'] as $kind) {
+            \Eventy::addFilter('masterinbox.'.$kind.'_actions', function ($items) use ($kind) {
+                foreach (['one', 'two', 'three'] as $name) {
+                    $items[] = ['label' => ucfirst($kind).' '.$name, 'url' => '/fixture'];
+                }
+                return $items;
+            }, 21, 1);
+        }
+        foreach (['panel', 'settings'] as $place) {
+            foreach (['one', 'two', 'three'] as $name) {
+                \Eventy::addAction('masterinbox.'.$place, function () use ($place, $name) {
+                    echo '<section>'.ucfirst($place).' '.$name.'</section>';
+                }, 21, 1);
+            }
+        }
+        $html = $this->visit('/master-inbox?q=Alpha')->getContent();
+        foreach (['columns' => 1, 'filters' => 1, 'folders' => 1, 'row' => 6, 'bulk' => 1, 'panel' => 1] as $kind => $least) {
+            $at = array_map(function ($name) use ($html, $kind) { return strpos($html, ucfirst($kind).' '.$name); }, ['one', 'two', 'three']);
+            $sorted = $at;
+            sort($sorted);
+            $this->check('three more '.$kind.' in order', !in_array(false, $at, true) && $at === $sorted && substr_count($html, ucfirst($kind).' three') >= $least);
+        }
+        $this->check('one checkbox a ticket and one for all', substr_count($html, 'form="mi-bulk" name="ids[]"') === 6
+            && substr_count($html, '<input type="checkbox" data-mi-all') === 1);
+        $this->check('extra column carries its label for phones', str_contains($html, 'data-label="Columns three"'));
+        $this->check('display-only column is not a sort link', !str_contains($html, 'sort=more_one') && str_contains($html, 'sort=fixture_number'));
+        $settings = $this->visit('/master-inbox/settings')->getContent();
+        $this->check('three more settings sections', substr_count($settings, '<section>') === 3 && str_contains($settings, 'mi-more'));
+        $this->check('no fixed color with everything filled', !preg_match('/(?<!&)#[0-9a-f]{3,8}\b|rgba?\(|style\s*=/i', preg_replace('/#\d+ /', '', $html.$settings)));
+        $html = $this->visit('/master-inbox?view_as=2')->getContent();
+        $this->check('View As shows no checkbox or action', !str_contains($html, 'type="checkbox"') && !str_contains($html, 'Row one') && !str_contains($html, 'Bulk one'));
+        $this->visit('/master-inbox?view_as=0');
+    }
+
     /** Register disposable hooks and try predicates that also match forbidden tickets. */
     private function extensions()
     {
@@ -406,8 +493,10 @@ final class BaseTest
             $this->landing();
             $this->lists();
             $this->access();
+            $this->design();
             $this->extensions();
             $this->large();
+            $this->filled();
             echo 'TOTAL '.$this->checks.' passed'.PHP_EOL;
         } finally {
             if ($this->compiled && is_dir($this->compiled)) {

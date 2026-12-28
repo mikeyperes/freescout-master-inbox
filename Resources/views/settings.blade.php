@@ -1,19 +1,42 @@
+{{-- Master Inbox settings, in the help desk's own form, followed by the sections other modules add. --}}
 @extends('layouts.app')
 @section('title', 'Master Inbox settings')
+
+@section('stylesheets')
+@include('masterinbox::partials.styles')
+@endsection
+
 @section('content')
-@include('partials/flash_messages')
-<div class="container-fluid">
-<h2>Master Inbox settings</h2>
-<form method="post" action="{{ route('master_inbox.settings') }}">
-    {{ csrf_field() }}
-    <input type="hidden" name="landing" value="0">
-    <div class="checkbox"><label><input type="checkbox" name="landing" value="1" {{ $landing ? 'checked' : '' }}> Open All Mail after sign-in</label></div>
-    <p class="help-block">Turn this off to restore the dashboard. Direct ticket links always open the ticket.</p>
-    <button class="btn btn-primary">Save</button>
-    <a class="btn btn-default" href="{{ route('master_inbox.index') }}">Master Inbox</a>
-</form>
 @php
+    ob_start();
     \Eventy::action('masterinbox.settings', auth()->user());
+    $more = trim(ob_get_clean());
 @endphp
+<div class="section-heading">{{ __('Master Inbox settings') }}</div>
+@include('partials/flash_messages')
+<div id="mi-settings">
+    <form class="form-horizontal margin-top" method="post" action="{{ route('master_inbox.settings') }}">
+        {{ csrf_field() }}
+        <input type="hidden" name="landing" value="0">
+        <div class="form-group">
+            <label for="mi-landing" class="col-sm-3 control-label">{{ __('Open All Mail after sign-in') }}</label>
+            <div class="col-sm-7">
+                <div class="controls"><div class="onoffswitch-wrap"><div class="onoffswitch">
+                    <input type="checkbox" name="landing" value="1" id="mi-landing" class="onoffswitch-checkbox" {{ $landing ? 'checked' : '' }}>
+                    <label class="onoffswitch-label" for="mi-landing"></label>
+                </div></div></div>
+                <p class="form-help">{{ __('Turn this off to restore the dashboard. Direct ticket links always open the ticket.') }}</p>
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-sm-7 col-sm-offset-3">
+                <button class="btn btn-primary">{{ __('Save') }}</button>
+                <a class="btn btn-link" href="{{ route('master_inbox.index') }}">{{ __('Go to the Master Inbox') }}</a>
+            </div>
+        </div>
+    </form>
+    @if ($more !== '')
+        <div class="mi-more">{!! $more !!}</div>
+    @endif
 </div>
 @endsection

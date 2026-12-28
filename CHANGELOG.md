@@ -1,3 +1,10 @@
+## 1.2.0 - 2026-12-28
+
+- Added: a finished screen for the inbox and its settings, on desktop and phone: folder menu with counts, mailbox color dots, marked waiting and flagged tickets, a Sort menu on phones and clear empty states.
+- Added: a designed place for every extension point, including select-all, a bulk action bar and labels for extra columns on phones.
+- Added: named `--mi-` style properties in one small style sheet, listed in the README, so themes and night mode can restyle the page.
+- Changed: choosing a person under View As applies at once and keeps the folder and search. A mailbox opens from its menu at once.
+
 ## 1.1.0 - 2026-12-28
 
 - Added: reversible All Mail landing page, administrator settings, sorting on all six columns, and seven extension hooks.
