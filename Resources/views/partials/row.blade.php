@@ -44,13 +44,16 @@
         @if (!empty($viewers[$ticket->id]))
             <div class="mi-line mi-soft">{{ implode(', ', $viewers[$ticket->id]) }}</div>
         @endif
-        @if ($ticket->mi_needs_attention || $actions || $snooze || $preview)
+        @if ($ticket->mi_needs_attention || $actions || $snooze || $preview || ($keys && !$readonly))
             <div class="mi-extra">
                 @if ($ticket->mi_needs_attention)
                     <span class="mi-pill mi-state-attention mi-attention-badge">{{ __('Needs Attention') }}</span>
                     @unless ($readonly)
                         <button type="button" class="btn btn-default btn-xs mi-hide-flag-btn" data-url="{{ route('master_inbox.hide_needs_attention', ['conversation_id' => $ticket->id]) }}">{{ __('Hide Flag') }}</button>
                     @endunless
+                @endif
+                @if ($keys && !$readonly)
+                    @include('masterinbox::shortcuts.buttons')
                 @endif
                 @if ($preview)
                     <button type="button" class="btn btn-default btn-xs" data-mi-preview="{{ route('master_inbox.preview', ['id' => $ticket->id, 'view_as' => $context['view_as_id']]) }}">{{ __('Preview') }}</button>

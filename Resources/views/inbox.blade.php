@@ -59,6 +59,9 @@
         <p class="mi-scope">{{ __('Showing assigned, created and watched tickets only.') }}</p>
     @endif
     @include('masterinbox::partials.toolbar')
+    @if (\Modules\MasterInbox\Services\Features::enabled('shortcuts'))
+        @include('masterinbox::shortcuts.help')
+    @endif
     @if ($manageViews)
         @include('masterinbox::views.dialog')
     @endif
@@ -78,6 +81,9 @@
 
 @section('javascript')
 @include('masterinbox::partials.script')
+@if (\Modules\MasterInbox\Services\Features::enabled('shortcuts'))
+    @include('masterinbox::shortcuts.script')
+@endif
 @if (\Modules\MasterInbox\Services\Features::enabled('preview'))
     @include('masterinbox::preview.script')
 @endif

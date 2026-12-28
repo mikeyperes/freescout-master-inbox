@@ -1,3 +1,7 @@
+## 1.8.0 - 2026-12-28
+
+- Added: Keyboard shortcuts navigate with J and K, open with O, assign to me with M, close with C, compose with R, search with / and show help with ?. Each person can opt out.
+
 ## 1.7.0 - 2026-12-28
 
 - Added: Preview opens a side panel for reading messages, adding a note, replying, assigning or changing status. The full ticket retains its editor and integrations.

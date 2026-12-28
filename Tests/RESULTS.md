@@ -1,4 +1,4 @@
-# Master Inbox 1.7.0 checks
+# Master Inbox 1.8.0 checks
 
 The original six suites passed 243 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
 
@@ -251,3 +251,7 @@ Refresh changed page fragments and show other viewers without opening tickets. S
 ### Preview (20 passed)
 
 Add guarded ticket preview with Core note, reply, assignment and status actions. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.
+
+### Shortcuts (17 passed)
+
+Add keyboard navigation and guarded quick actions with personal opt-out. Synthetic data with real guarded routes and module views. No delivery listeners. See the corresponding suite in the README for rerun instructions.

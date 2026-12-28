@@ -9,6 +9,7 @@ class Features
 {
     const LANDING = 'masterinbox_landing';
     const PARTS = [
+        'shortcuts' => 'Keyboard shortcuts',
         'preview' => 'Ticket preview',
         'refresh' => 'Automatic refresh and viewers',
         'snooze' => 'Personal snooze',

@@ -29,6 +29,9 @@
     </div>
     @include('masterinbox::filters.fields')
     <button class="btn btn-primary">{{ __('Search') }}</button>
+    @if (\Modules\MasterInbox\Services\Features::enabled('shortcuts'))
+        <button type="button" class="btn btn-default" data-toggle="modal" data-target="#mi-keys">{{ __('Shortcuts') }}</button>
+    @endif
     @if ($manageViews)
         @include('masterinbox::views.controls')
     @endif

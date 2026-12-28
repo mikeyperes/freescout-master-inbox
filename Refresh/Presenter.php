@@ -9,6 +9,7 @@ class Presenter
     public function prepare(array $data)
     {
         ['context' => $context, 'params' => $params, 'columns' => $columns, 'folders' => $folders, 'extensions' => $extensions] = $data;
+        $keys = app(\Modules\MasterInbox\Shortcuts\Preference::class)->enabled();
         $readonly = (bool)$context['view_as_id'];
         $status = $params['status'];
         $manageViews = !$readonly && \Modules\MasterInbox\Services\Features::enabled('views');
@@ -32,6 +33,6 @@ class Presenter
             return $params['sort'] === $key && $params['direction'] === 'asc' ? 'desc' : 'asc';
         };
         $arrow = $params['direction'] === 'asc' ? '↑' : '↓';
-        return $data + compact('readonly', 'status', 'manageViews', 'folder', 'link', 'tone', 'narrowed', 'clear', 'sortable', 'turn', 'arrow');
+        return $data + compact('keys', 'readonly', 'status', 'manageViews', 'folder', 'link', 'tone', 'narrowed', 'clear', 'sortable', 'turn', 'arrow');
     }
 }

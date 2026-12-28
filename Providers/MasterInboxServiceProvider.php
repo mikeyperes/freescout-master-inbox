@@ -15,6 +15,7 @@ class MasterInboxServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'masterinbox');
         $this->loadRoutesFrom(__DIR__ . '/../Http/routes.php');
         $this->registerNavigation();
+        \Eventy::addAction('javascript', [new \Modules\MasterInbox\Shortcuts\Preference(), 'compose']);
         \Eventy::addAction('masterinbox.panel', function () {
             if (Features::enabled('preview')) {
                 echo view('masterinbox::preview.panel')->render();

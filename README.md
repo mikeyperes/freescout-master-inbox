@@ -4,19 +4,20 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.7.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.8.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.7.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.8.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
 3. On installation or upgrade, run only this module's migrations with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. Enable saved views only after the migration completes. Confirm the inbox and settings before enabling the landing switch.
 
 ## Features
 
+- Keyboard shortcuts navigate with J and K, open with O, assign to me with M, close with C, compose with R, search with / and show help with ?. Each person can opt out.
 - Preview opens a side panel for reading messages, adding a note, replying, assigning or changing status. The full ticket retains its editor and integrations.
 - Automatic refresh updates changed rows, order, totals, pagination and other viewers without opening tickets.
 - Personal snooze moves a ticket to Snoozed until the deadline, manual wake or the next published customer message. Hide Flag stays independent.
@@ -58,6 +59,8 @@ List parameters are scalar strings except for the keyed filters.
 - `filters[waiting]` accepts `us` or `customer` while views are enabled. Preset folder keys are `waiting_us` and `waiting_customer`. Personal keys use `saved_` followed by the owner-scoped view ID.
 
 ## Settings
+
+`masterinbox_shortcuts` defaults off. When on, POST `/master-inbox/shortcuts` sets the actor's `masterinbox_keys_<user>` option to `enabled=0` or `1`. POST `/master-inbox/shortcuts/{id}` accepts only `mine` and `close` through the selected row's guarded controls. Reply focuses the preview or opens Core's composer. It never sends.
 
 `masterinbox_preview` defaults off. GET `/master-inbox/preview/{id}` returns 20 published messages with an optional `before` cursor. POST accepts `operation` of `assign`, `status`, `note` or `reply`. Messages require a current `revision` and nonempty `body`. Only `reply` with `send=yes` triggers the native customer reply action. `Preview/Message.php` derives recipients and mailbox from the ticket. The composer uses plain text and Core delivery signatures. Open the full ticket for attachments, custom signatures and AI tools.
 
@@ -173,6 +176,8 @@ The provider registers `menu.append`, `menu.manage.append` and `middleware.web.c
 
 ## Tests
 
+**Shortcuts manual check on a disposable test desk.** Choose Shortcuts, check J/K, O, M, C, R and / on disposable tickets, then type the keys in a field and confirm nothing fires. Use ? and turn shortcuts off for yourself.
+
 **Preview manual check on a disposable test desk.** Choose Preview, read Older messages, assign, change status, and add a private note. Type a reply and verify that typing never sends. Leave it unsent. Check View As has no write controls.
 
 **Refresh manual check on a disposable test desk.** Open the list and use another test account to open a synthetic ticket. Observe the viewer indicator, change its status, then hide the list tab and confirm polling pauses.
@@ -189,6 +194,7 @@ Run each feature suite in a fresh process from the same root.
 
 ```sh
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Bulk\ActionsTest());'
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Shortcuts\KeysTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Preview\PreviewTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Refresh\RefreshTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Snooze\SnoozeTest());'
