@@ -7,6 +7,6 @@
         var form = $(this);
         $.post(form.attr('action'), form.serialize(), null, 'json').done(function () {
             window.location.reload();
-        }).fail(function () { window.alert(form.attr('data-error')); });
+        }).fail(function () { showFloatingAlert('error', form.attr('data-error'), true); });
     });
 })(jQuery);

@@ -9,6 +9,8 @@
     --mi-hover: var(--ht-surface-2, #f1f3f5);
     --mi-line: var(--ht-border, #dfe5ea);
     --mi-row-waiting: var(--ht-accent-soft, #f4f8fd);
+    /* What lies over the page needs a solid ground, also where a theme leaves the list's own see-through. */
+    --mi-sheet: var(--ht-surface, #fff);
 
     /* Text and accent */
     --mi-text: var(--ht-text, #2a3b47);
@@ -24,6 +26,7 @@
     --mi-pending: #8b98a6;
     --mi-closed: #7a7f85;
     --mi-spam: #c0603f;
+    --mi-note: #e0a92e;
 
     /* Mailbox dots */
     --mi-tone-1: #3f83c9;
@@ -50,11 +53,15 @@
     --mi-strong: 700;
     --mi-shadow: 0 6px 24px rgba(0, 0, 0, .22);
     --mi-panel-width: 300px;
+    --mi-preview-width: 500px;
 }
 
 /* ---- Folders, in the help desk's own side menu ---- */
-.mi-folders .mi-folder-name { display: inline-block; max-width: 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mi-folders .mi-folder-count { float: right; font-variant-numeric: tabular-nums; }
+/* The name takes what the icon and the count leave, in a menu of any width. */
+.mi-folders > li > a { display: flex; align-items: center; }
+.mi-folders > li > a > .glyphicon { flex: none; }
+.mi-folders .mi-folder-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-folders .mi-folder-count { flex: none; margin-left: auto; padding-left: 8px; font-variant-numeric: tabular-nums; }
 .mi-folders > .mi-folder-group { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--mi-line); }
 
 /* ---- Page ---- */
@@ -62,7 +69,7 @@
 #master-inbox.mi-selecting { padding-bottom: 110px; }
 .mi-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 14px; }
 .mi-title { margin: 0; color: var(--mi-text); font-size: var(--mi-title-size); line-height: 1.3; }
-.mi-title small { margin-left: 6px; color: var(--mi-muted); font-size: var(--mi-size); font-weight: 400; }
+.mi-title small { display: inline-block; margin-left: 6px; color: var(--mi-muted); font-size: var(--mi-size); font-weight: 400; }
 .mi-field { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; margin: 0; }
 .mi-field > label { flex: none; margin: 0; color: var(--mi-muted); font-size: 13px; font-weight: 400; }
 #master-inbox .mi-field > .form-control { flex: 1 1 auto; width: auto; min-width: 0; max-width: 210px; }
@@ -71,8 +78,32 @@
 
 /* ---- Search, mailbox menu and filters ---- */
 .mi-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 14px; }
-.mi-search { flex: 1 1 220px; max-width: 340px; }
-.mi-search .form-control { width: 100%; }
+.mi-search { flex: 1 1 260px; display: flex; max-width: 420px; }
+.mi-search .form-control { flex: 1 1 auto; min-width: 0; height: auto; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.mi-search .btn { flex: none; min-height: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.mi-tools { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-left: auto; }
+.mi-toolbar .btn .glyphicon { margin-right: 3px; color: var(--mi-muted); }
+.mi-toolbar .btn .caret { margin-left: 4px; }
+.mi-filters-open:not(.collapsed) { background: var(--mi-surface-alt); }
+.mi-filters-open:not(.collapsed) .caret { transform: rotate(180deg); }
+/* A count that matters: filters in use, tickets ticked. */
+.mi-number { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: var(--mi-pill-radius); background: color-mix(in srgb, var(--mi-accent) var(--mi-tint), var(--mi-sheet)); color: var(--mi-text); font-size: 12px; line-height: 20px; font-weight: var(--mi-strong); text-align: center; }
+.mi-key { display: inline-block; min-width: 18px; padding: 0 4px; border-radius: var(--mi-radius); box-shadow: inset 0 0 0 1px var(--mi-line); color: var(--mi-muted); font-size: 12px; line-height: 18px; text-align: center; }
+.mi-filters { flex: 1 0 100%; }
+.mi-filters-box { padding: 14px 16px 16px; border: 1px solid var(--mi-line); border-radius: var(--mi-radius); background: var(--mi-surface-alt); }
+.mi-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 16px; margin-bottom: 14px; }
+.mi-fields .mi-field { display: block; }
+.mi-fields .mi-field > label { display: block; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#master-inbox .mi-fields .mi-field > .form-control { width: 100%; max-width: none; }
+/* What narrows the list right now, each with its way out. */
+.mi-applied { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.mi-applied > a:not(.mi-applied-all) { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px; border-radius: var(--mi-pill-radius); background: color-mix(in srgb, var(--mi-accent) var(--mi-tint), var(--mi-sheet)); color: var(--mi-text); font-size: 13px; }
+.mi-applied > a:not(.mi-applied-all):hover, .mi-applied > a:not(.mi-applied-all):focus { box-shadow: inset 0 0 0 1px var(--mi-accent); text-decoration: none; }
+.mi-applied .mi-soft { color: inherit; }
+.mi-applied .mi-soft::after { content: ":"; }
+.mi-applied .mi-clip { max-width: 220px; }
+.mi-cross { font-size: 16px; line-height: 1; }
+.mi-applied-all { margin-left: 4px; font-size: 13px; }
 .mi-mailboxes .dropdown-toggle { display: inline-flex; align-items: center; max-width: 230px; }
 .mi-mailboxes .caret { flex: none; margin-left: 8px; }
 .mi-mailboxes .dropdown-menu { max-width: min(320px, 90vw); max-height: 60vh; overflow-y: auto; }
@@ -95,6 +126,8 @@
 
 /* ---- List and side panel ---- */
 .mi-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--mi-gap); }
+/* A theme may leave the page no edges, but two columns never touch. */
+.mi-with-panel { gap: max(var(--mi-gap), 14px); }
 /* The list answers to its own width, not the window's: a panel or a theme's menu can leave it narrow on a wide screen. */
 .mi-list { min-width: 0; container: mi-list / inline-size; }
 .mi-scroll { overflow-x: auto; }
@@ -127,8 +160,27 @@
 .mi-subject .mi-ticket:hover, .mi-subject .mi-ticket:focus { color: var(--mi-link); }
 .mi-row-waiting .mi-subject, .mi-row-waiting .mi-name { font-weight: var(--mi-strong); }
 .mi-count { flex: none; margin-left: 6px; padding: 1px 6px; border-radius: var(--mi-pill-radius); background: var(--mi-surface-alt); box-shadow: inset 0 0 0 1px var(--mi-line); color: var(--mi-muted); font-size: 12px; font-weight: 400; }
-.mi-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+/* A row's own tools stay quiet until they are wanted. Buttons from other modules keep a thin edge, since they decide something. */
+.mi-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
 .mi-extra form { margin: 0; }
+#master-inbox .mi-extra .btn-default { min-height: 0; border-width: 1px; border-color: var(--mi-line); background: transparent; color: var(--mi-muted); }
+#master-inbox .mi-extra > .btn-default, #master-inbox .mi-extra .mi-snooze > .btn-default, #master-inbox .mi-extra [data-mi-quick] > .btn-default { border-color: transparent; }
+.mi-extra > .btn-default:first-child, .mi-extra > [data-mi-quick].hidden:first-child + .btn-default, .mi-extra > .mi-snooze:first-child > .btn-default { margin-left: -8px; }
+#master-inbox .mi-extra .btn-default:hover, #master-inbox .mi-extra .btn-default:focus { border-color: var(--mi-line); background: var(--mi-sheet); color: var(--mi-link); }
+.mi-extra .glyphicon { margin-right: 2px; font-size: 11px; }
+.mi-when { display: inline-flex; align-items: stretch; }
+#master-inbox .mi-when .form-control { width: 188px; height: 26px; padding: 2px 6px; border-top-right-radius: 0; border-bottom-right-radius: 0; font-size: 12px; }
+#master-inbox .mi-when .btn { min-height: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.mi-until { margin-right: 4px; color: var(--mi-text); font-size: 12.5px; }
+.mi-until .glyphicon { color: var(--mi-waiting); }
+.mi-viewers { margin-top: 3px; color: var(--mi-text); font-size: 12.5px; }
+.mi-viewers .glyphicon { margin-right: 3px; color: var(--mi-responded); font-size: 11px; }
+
+/* Which ticket is ticked, chosen with the keyboard, or open beside the list. */
+.mi-table > tbody > tr:has(input[type="checkbox"]:checked) > td { background: color-mix(in srgb, var(--mi-accent) var(--mi-tint), var(--mi-sheet)); }
+.mi-table > tbody > .mi-row-open > td, .mi-table > tbody > tr.active > td { background: var(--mi-hover); }
+.mi-table > tbody > .mi-row-open > td:first-child, .mi-table > tbody > tr.active > td:first-child { box-shadow: inset 4px 0 0 var(--mi-accent); }
+.mi-table > tbody > tr.active:focus { outline: 2px solid var(--mi-accent); outline-offset: -2px; }
 
 /* A state: the dot and tint carry the color, the word stays readable on any look. */
 .mi-pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 2px 8px; border-radius: var(--mi-pill-radius); background: color-mix(in srgb, var(--_mark) var(--mi-tint), var(--mi-surface)); color: var(--mi-text); font-size: 12px; line-height: 17px; white-space: nowrap; }
@@ -154,27 +206,132 @@
 /* The sort menu replaces the headings where the list is too narrow to have any. */
 .mi-sort { display: none; margin-bottom: 10px; }
 
+/* ---- Preview: one ticket beside the list ---- */
+/* FreeScout hides what is wider than its page box. Clipping does the same and still lets the pane stay in view on scrolling. */
+#app:has(#master-inbox) { overflow: clip; }
+#mi-preview { display: flex; flex-direction: column; min-width: 0; }
+#mi-preview:empty { display: none; }
+.mi-panel > #mi-preview { margin: 0; padding: 0; border: 0; }
+.mi-peek-say { margin: 40px 0 14px; color: var(--mi-muted); text-align: center; }
+.mi-peek-say + .btn { align-self: center; }
+.mi-peek-head { flex: none; padding-bottom: 12px; border-bottom: 1px solid var(--mi-line); }
+.mi-peek-top { display: flex; align-items: center; gap: 8px; }
+.mi-peek-from { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--mi-muted); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.mi-peek-from .mi-dot { margin: 0 4px 0 6px; }
+.mi-peek-top .btn { flex: none; }
+.mi-peek-close { min-width: 32px; font-size: 18px; line-height: 18px; }
+#mi-preview h3 { margin: 10px 0 3px; font-size: 18px; line-height: 1.35; }
+.mi-peek-who { margin: 0; }
+/* The form and the messages share one column: only the messages scroll. */
+.mi-peek-form { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.mi-peek-set { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding: 12px 0; border-bottom: 1px solid var(--mi-line); }
+.mi-peek-set label { display: block; margin: 0 0 3px; color: var(--mi-muted); font-size: 12.5px; font-weight: 400; }
+.mi-join { display: flex; align-items: stretch; }
+#mi-preview .mi-join .form-control { flex: 1 1 auto; min-width: 0; height: 32px; padding: 3px 8px; border-top-right-radius: 0; border-bottom-right-radius: 0; font-size: 13px; }
+#mi-preview .mi-join .btn { flex: none; height: 32px; min-height: 0; border-width: 1px; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.mi-messages { flex: 1 1 auto; min-height: 120px; padding: 14px 0; overflow-y: auto; }
+.mi-messages:focus { outline: 0; }
+.mi-messages:focus-visible { outline: 2px solid var(--mi-accent); outline-offset: -2px; }
+/* Who is speaking: the customer on the left, staff set in from it, and a note marked as one that stays inside. */
+.mi-message { margin: 0 34px 14px 0; padding: 10px 14px 12px; border: 1px solid var(--mi-line); border-left: 3px solid var(--_mark); border-radius: var(--mi-radius); line-height: 1.55; --_mark: var(--mi-waiting); }
+.mi-message-staff { margin: 0 0 14px 34px; background: var(--mi-surface-alt); --_mark: var(--mi-responded); }
+.mi-message-note { margin: 0 0 14px 34px; background: color-mix(in srgb, var(--mi-note) var(--mi-tint), var(--mi-sheet)); --_mark: var(--mi-note); }
+.mi-message > .panel-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-bottom: 5px; padding: 0; border: 0; background: transparent; color: var(--mi-text); font-size: 13px; }
+.mi-message time { margin-left: auto; color: var(--mi-muted); }
+.mi-kind { color: var(--mi-muted); }
+.mi-message-note .mi-kind, .mi-message-note time { color: var(--mi-text); }
+.mi-older { display: block; margin: 4px auto 0; }
+.mi-compose { flex: none; padding-top: 12px; border-top: 1px solid var(--mi-line); }
+.mi-compose-to { max-height: 60px; margin: 0 0 7px; overflow-y: auto; font-size: 13px; }
+.mi-compose-to span { color: var(--mi-muted); }
+.mi-compose-to span + span { margin-left: 10px; }
+/* The box grows with the text, where the browser can, and never pushes the messages out. */
+.mi-compose textarea.form-control { height: auto; min-height: 88px; max-height: 34vh; padding: 9px 11px; border-radius: var(--mi-radius); background: var(--mi-sheet); color: var(--mi-text); font-size: var(--mi-size); line-height: 1.5; resize: vertical; field-sizing: content; }
+.mi-compose .alert { margin: 8px 0 0; }
+.mi-send { display: flex; justify-content: flex-end; gap: 8px; margin-top: 9px; }
+
 /* ---- Bulk actions: a bar at the foot of the window while tickets are ticked ---- */
-.mi-bulk { display: none; position: fixed; z-index: 1040; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); max-height: 45vh; overflow-y: auto; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--mi-line); border-top: 3px solid var(--mi-accent); border-radius: var(--mi-radius); background: var(--mi-surface); box-shadow: var(--mi-shadow); color: var(--mi-text); }
+.mi-bulk { display: none; position: fixed; z-index: 1040; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); max-height: 45vh; overflow-y: auto; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 14px; border: 1px solid var(--mi-line); border-top: 3px solid var(--mi-accent); border-radius: var(--mi-radius); background: var(--mi-sheet); box-shadow: var(--mi-shadow); color: var(--mi-text); }
 .mi-bulk.mi-open { display: flex; }
-.mi-bulk strong { margin-right: 6px; font-weight: var(--mi-strong); }
+.mi-bulk-head { display: flex; align-items: center; }
+.mi-bulk strong { font-weight: var(--mi-strong); white-space: nowrap; }
+.mi-bulk .mi-number { margin-right: 3px; }
+.mi-bulk-set { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mi-bulk-set:not(:last-child) { padding-right: 12px; border-right: 1px solid var(--mi-line); }
+#master-inbox .mi-bulk .form-control { height: 30px; padding: 3px 8px; font-size: 13px; }
+/* After the answer only the answer is left. */
+.mi-answered > *, .mi-answered .mi-bulk-set > * { display: none; }
+.mi-answered > .mi-bulk-set, .mi-answered .mi-bulk-answer { display: flex; }
+.mi-answered > .mi-bulk-set { padding: 0; border: 0; }
+.mi-bulk-answer { flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.mi-bulk-answer ul { margin: 0; padding: 0; list-style: none; }
+.mi-bulk-answer li { padding: 2px 0 2px 18px; background: radial-gradient(circle at 5px 50%, var(--_mark) 4px, transparent 5px) no-repeat; overflow-wrap: anywhere; --_mark: var(--mi-active); }
+.mi-bulk-answer .mi-answer-refused { --_mark: var(--mi-waiting); }
+.mi-bulk-answer .mi-answer-failed { --_mark: var(--mi-attention); }
+
+/* ---- Dialogs, at the end of the page ---- */
+.mi-dialog .modal-content { border-radius: var(--mi-radius); background: var(--mi-sheet); color: var(--mi-text); }
+.mi-dialog .modal-header, .mi-dialog .modal-footer { border-color: var(--mi-line); }
+.mi-dialog .modal-body { min-height: 0; padding: 18px 20px; }
+.mi-dialog label { font-weight: var(--mi-strong); }
+.mi-dialog .mi-soft { margin: 14px 0 0; }
+.mi-kept-title { margin: 16px 0 6px; font-weight: var(--mi-strong); }
+.mi-kept { margin: 0; padding: 0; border: 1px solid var(--mi-line); border-radius: var(--mi-radius); list-style: none; }
+.mi-kept li { display: flex; gap: 12px; padding: 7px 12px; overflow-wrap: anywhere; }
+.mi-kept li + li { border-top: 1px solid var(--mi-line); }
+.mi-kept span { flex: 0 0 38%; color: var(--mi-muted); }
+.mi-kept b { font-weight: 400; }
+.mi-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 30px; }
+.mi-keys h5 { margin: 0 0 8px; color: var(--mi-muted); font-size: 13px; font-weight: 400; }
+.mi-keys p { display: flex; align-items: center; gap: 12px; margin: 0; padding: 5px 0; }
+.mi-dialog kbd { flex: none; min-width: 28px; padding: 4px 7px; border: 1px solid var(--mi-line); border-bottom-width: 3px; border-radius: var(--mi-radius); background: var(--mi-surface-alt); box-shadow: none; color: var(--mi-text); font-size: 13px; line-height: 16px; text-align: center; }
+.mi-off { margin: 0 0 14px; padding: 8px 12px; border-radius: var(--mi-radius); background: color-mix(in srgb, var(--mi-waiting) var(--mi-tint), var(--mi-sheet)); }
 
 /* ---- Settings ---- */
 #mi-settings { padding: 0 max(0px, calc(var(--mi-gap) - 15px)) 24px; color: var(--mi-text); }
 /* The form's rows reach 15px past their box, which is more than a theme's narrow page edge. */
 #mi-settings .form-horizontal .form-group { margin-left: 0; margin-right: 0; }
 #mi-settings .form-help { color: var(--mi-muted); }
+.mi-switches { max-width: 780px; padding: 8px 15px 0; }
+.mi-group { margin-top: 18px; overflow: hidden; border: 1px solid var(--mi-line); border-radius: var(--mi-radius); }
+.mi-switches h3 { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--mi-line); background: var(--mi-surface-alt); color: var(--mi-text); font-size: 15px; font-weight: var(--mi-strong); }
+.mi-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 24px; padding: 12px 16px; }
+.mi-switch + .mi-switch { border-top: 1px solid var(--mi-line); }
+.mi-switch > div:first-child { min-width: 0; }
+.mi-switch > div:first-child > label, .mi-switch-under > label { margin: 0; font-weight: var(--mi-strong); }
+.mi-switch .onoffswitch-wrap { flex: none; }
+#mi-settings .mi-switch .form-help { margin: 2px 0 0; }
+.mi-switch-under { align-items: center; padding-left: 32px; }
+.mi-switch-under > label { font-weight: 400; }
+.mi-switch-under > .form-control { flex: none; width: 96px; }
+.mi-switches-save { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 30px; }
 .mi-more > * { padding: 22px 15px 0; border-top: 1px solid var(--mi-line); }
 .mi-more > * + * { margin-top: 22px; }
 .mi-more .form-horizontal { margin: 0 -15px; }
 .mi-more h3 { margin: 0 0 12px; color: var(--mi-text); font-size: 18px; }
 
+/* Columns added by other modules get their room from the wide ones, so all of them fit on a laptop. */
+@container mi-list (max-width: 1240px) {
+    .mi-table:has(.mi-cell-more) > thead > tr > th, .mi-table:has(.mi-cell-more) > tbody > tr > td { padding-left: 7px; padding-right: 7px; }
+    .mi-table:has(.mi-cell-more) .mi-conversation { min-width: 210px; }
+    .mi-table:has(.mi-cell-more) .mi-cell-mailbox .mi-clip { max-width: 92px; }
+    .mi-table:has(.mi-cell-more) .mi-cell-customer .mi-clip { max-width: 125px; }
+    .mi-table:has(.mi-cell-more) .mi-cell-assigned .mi-clip { max-width: 84px; white-space: normal; }
+    .mi-table:has(.mi-cell-more) .mi-email { display: none; }
+    .mi-table:has(.mi-cell-more) > tbody > tr > .mi-cell-activity { min-width: 76px; white-space: normal; }
+    .mi-table:has(.mi-cell-more) > thead > tr > .mi-cell-activity { white-space: normal; }
+    .mi-cell-more { min-width: 0; }
+    .mi-table > tbody > tr > .mi-cell-more:has(.mi-pill) { min-width: 118px; }
+    /* A badge takes more lines before it loses its end, which can be a deadline. */
+    .mi-cell-more .mi-pill { margin: 1px 0; border-radius: min(var(--mi-pill-radius), 11px); }
+    .mi-cell-more .mi-pill::before { flex: none; }
+    .mi-cell-more .mi-pill .mi-clip { display: -webkit-box; max-width: 90px; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 15px; white-space: normal; }
+}
+
 /* A tighter table before it turns into cards: names wrap, the address goes. */
 @container mi-list (max-width: 900px) {
     .mi-table > thead > tr > th, .mi-table > tbody > tr > td { padding-left: 7px; padding-right: 7px; }
     .mi-conversation { min-width: 160px; }
-    /* With extra columns the table scrolls sideways anyway, so the subject keeps its room. */
-    .mi-table:has(.mi-cell-more) .mi-conversation { min-width: 260px; }
     .mi-cell-mailbox .mi-clip { max-width: 92px; }
     .mi-cell-customer .mi-clip { max-width: 125px; }
     .mi-cell-assigned .mi-clip { max-width: 84px; white-space: normal; }
@@ -194,6 +351,10 @@
     .mi-table > tbody > tr:hover { background: var(--mi-hover); }
     .mi-table > tbody > .mi-row-attention > td:first-child { box-shadow: none; }
     .mi-table > tbody > .mi-row-attention { box-shadow: inset 3px 0 0 var(--mi-attention); }
+    .mi-table > tbody > tr:has(input[type="checkbox"]:checked) > td, .mi-table > tbody > .mi-row-open > td, .mi-table > tbody > tr.active > td { background: transparent; }
+    .mi-table > tbody > tr:has(input[type="checkbox"]:checked) { background: color-mix(in srgb, var(--mi-accent) var(--mi-tint), var(--mi-sheet)); }
+    .mi-table > tbody > .mi-row-open, .mi-table > tbody > tr.active { background: var(--mi-hover); box-shadow: inset 4px 0 0 var(--mi-accent); }
+    .mi-table > tbody > .mi-row-open > td:first-child, .mi-table > tbody > tr.active > td:first-child { box-shadow: none; }
     .mi-table > tbody > tr > .mi-cell-select { grid-area: 1 / 1; padding: 0 2px 0 0; }
     .mi-cell-select input[type="checkbox"] { width: 20px; height: 20px; }
     .mi-table > tbody > tr > .mi-cell-mailbox { grid-area: 1 / 1 / auto / 3; font-size: 13px; }
@@ -208,23 +369,69 @@
     .mi-cell-more::before { content: attr(data-label) ": "; color: var(--mi-muted); }
     .mi-cell-status { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
     .mi-wait { margin: 0; }
-    .mi-cell-customer .mi-clip, .mi-cell-mailbox .mi-clip { max-width: 100%; }
+    .mi-cell-customer .mi-clip, .mi-cell-mailbox .mi-clip, .mi-table:has(.mi-cell-more) :is(.mi-cell-customer, .mi-cell-mailbox) .mi-clip { max-width: 100%; }
     .mi-table .mi-conversation, .mi-table:has(.mi-cell-more) .mi-conversation { min-width: 0; }
+    .mi-table:has(.mi-cell-more) > tbody > tr > td { padding: 0; }
+    .mi-table:has(.mi-cell-more) > tbody > tr > .mi-cell-select { padding-right: 2px; }
+    .mi-table:has(.mi-cell-more) .mi-cell-assigned .mi-clip { max-width: 130px; white-space: nowrap; }
+    .mi-table:has(.mi-cell-more) .mi-email { display: block; }
+    .mi-table:has(.mi-cell-more) .mi-cell-more .mi-clip { max-width: 200px; }
     .mi-extra .btn { padding: 5px 10px; font-size: 13px; }
 }
 
 @media (min-width: 1200px) {
     .mi-with-panel { grid-template-columns: minmax(0, 1fr) var(--mi-panel-width); }
-    .mi-with-panel > .mi-panel { padding-left: var(--mi-gap); border-left: 1px solid var(--mi-line); }
+    .mi-with-panel > .mi-panel { padding-left: max(var(--mi-gap), 14px); border-left: 1px solid var(--mi-line); }
+}
+/* A wide window: the list keeps to cards and the pane takes the rest, staying in view while the list scrolls. */
+@media (min-width: 1200px) {
+    .mi-previewing .mi-with-panel { grid-template-columns: minmax(0, 640px) minmax(var(--mi-preview-width), 1fr); }
+    .mi-previewing .mi-panel { position: sticky; top: calc(var(--_top, 0px) + 14px); display: flex; flex-direction: column; align-self: start; max-height: calc(100vh - var(--_top, 0px) - 28px); overflow-y: auto; }
+    .mi-previewing #mi-preview { flex: none; order: -1; height: calc(100vh - var(--_top, 0px) - 28px); scroll-margin: calc(var(--_top, 0px) + 14px) 0 14px; }
+    .mi-previewing .mi-extra .btn { padding: 1px 8px; font-size: 12px; }
+    /* The bar stays under the list and off the reply box. */
+    .mi-previewing { display: flex; flex-direction: column; }
+    .mi-previewing > .mi-bulk { order: 1; position: sticky; left: auto; transform: none; align-self: flex-start; max-width: min(640px, calc(100% - var(--mi-preview-width) - var(--mi-gap))); }
+    #master-inbox.mi-previewing.mi-selecting { padding-bottom: 24px; }
 }
 @media (max-width: 1199px) {
     .mi-with-panel > .mi-panel { padding-top: var(--mi-gap); border-top: 1px solid var(--mi-line); }
+    /* A smaller window: the pane slides over the page, and over the help desk's own menu bar. */
+    .mi-previewing #mi-preview { position: fixed; z-index: 1045; top: 0; right: 0; bottom: 0; width: min(600px, 100vw); padding: 14px 18px; border-left: 1px solid var(--mi-line); background: var(--mi-sheet); box-shadow: var(--mi-shadow); }
+    .content-2col:has(.mi-previewing) { z-index: 1045; }
+    body:has(.mi-previewing) { overflow: hidden; }
 }
 @media (max-width: 767px) {
     #master-inbox { padding-left: 12px; padding-right: 12px; }
     .mi-search { flex-basis: 100%; max-width: none; }
-    .mi-head .mi-field, .mi-toolbar > .mi-field { display: flex; width: 100%; }
-    .mi-toolbar > .mi-field > label { width: 38%; }
+    /* View As stands beside the title, its name kept for a screen reader, so the tickets start higher. */
+    .mi-head { flex-wrap: nowrap; gap: 10px; }
+    .mi-title { min-width: 0; }
+    .mi-head .mi-field { flex: 0 1 42%; }
+    .mi-head .mi-field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     #master-inbox .mi-field > .form-control { max-width: none; }
-    .mi-bulk { width: calc(100vw - 24px); }
+    .mi-toolbar { gap: 8px; }
+    .mi-mailboxes .dropdown-toggle { max-width: 150px; }
+    .mi-tools { margin-left: 0; }
+    .mi-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+    .mi-filters .btn { width: 100%; padding: 7px 12px; }
+    /* A sheet across the foot of the screen, one control to a line. */
+    .mi-bulk { bottom: 0; left: 0; transform: none; width: 100vw; max-width: none; padding: 12px 14px 16px; border-width: 3px 0 0; border-radius: 0; }
+    .mi-bulk-head { flex: 1 0 100%; justify-content: space-between; }
+    .mi-bulk-set { flex: 1 0 100%; }
+    .mi-bulk-set:not(:last-child) { padding: 0; border: 0; }
+    .mi-bulk-set .mi-field { flex: 1 1 100%; }
+    .mi-bulk-set > .btn, .mi-bulk-answer .btn { flex: 1 0 100%; padding: 7px 12px; }
+    #master-inbox .mi-bulk .form-control { height: 38px; font-size: 16px; }
+    /* Reading and answering with a thumb. */
+    .mi-previewing #mi-preview { width: 100vw; padding: 12px; border: 0; }
+    .mi-peek-close { min-width: 44px; min-height: 40px; font-size: 24px; }
+    .mi-message { margin-right: 14px; }
+    .mi-message-staff, .mi-message-note { margin-right: 0; margin-left: 14px; }
+    .mi-compose textarea.form-control { min-height: 66px; font-size: 16px; }
+    .mi-send .btn { flex: 1 1 0; padding: 8px 12px; }
+    #master-inbox .mi-when .form-control { width: 200px; height: 34px; font-size: 16px; }
+    .mi-switches { padding: 0 12px; }
+    /* A phone has no keys to press. The ? key still opens the help in a narrow window. */
+    .mi-keys-open { display: none; }
 }

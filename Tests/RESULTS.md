@@ -1,6 +1,29 @@
-# Master Inbox 1.9.0 checks
+# Master Inbox 1.10.0 checks
 
-All 11 suites passed 323 checks in total. Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
+All 11 suites passed 337 checks in total on 2026-12-28: the 323 of 1.9.0, listed below as they were numbered then, and the 14 that came with the design of 1.10.0.
+
+### New in 1.10.0 (14 passed, simulated)
+
+| Suite | Check | Result |
+| --- | --- | --- |
+| Base | every switch once, with its line of help | PASS |
+| Base | search and mailbox are named with a way out | PASS |
+| Base | no filter button without filters | PASS |
+| Base | added filters stand in the filter panel | PASS |
+| Filters | each filter in use is named and leaves alone | PASS |
+| Saved views | dialog outside the list | PASS |
+| Saved views | waiting time before added columns | PASS |
+| Shortcuts | dialog outside the list | PASS |
+| Snooze | deadline shown without pausing the refresh | PASS |
+| Bulk | answer waits hidden in the bar | PASS |
+| Preview | messages name their writer and kind | PASS |
+| Preview | messages stand inside the one form | PASS |
+| Preview | no fixed color in the preview | PASS |
+| Preview | a note is marked as one | PASS |
+
+### The 323 checks of 1.9.0
+
+Each process includes a database isolation check. The new suites run the actual module routes, policies, queries and templates on synthetic data. Optional extensions are simulated. JavaScript syntax was checked separately with Node.
 
 The bulk suite passed 26 checks. Checks 17–19, 22 and 24–26 executed or verified real Core changes and history on SQLite, including a full selected page among over 10,000 tickets. Checks 1–16, 20–21 and 23 cover the simulation, route, input, switch and policy boundaries. No delivery listeners were registered.
 

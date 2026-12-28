@@ -28,3 +28,7 @@
 <button type="button" class="btn btn-primary btn-sm" disabled data-mi-apply="{{ route('master_inbox.bulk', $params) }}"
     data-done="{{ __('Done') }}" data-refused="{{ __('Refused') }}" data-failed="{{ __('Failed') }}"
     data-error="{{ __('Could not confirm the changes. Reload before trying again.') }}">{{ __('Apply') }}</button>
+<div class="mi-bulk-answer hidden" role="status" data-mi-answer>
+    <ul></ul>
+    <button type="button" class="btn btn-primary btn-sm" data-mi-reload>{{ __('Back to the list') }}</button>
+</div>

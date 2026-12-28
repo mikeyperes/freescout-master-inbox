@@ -18,6 +18,11 @@ class FieldsTest extends FeatureTest
         $this->switches(['filters' => '1']);
         $html = $base->visit('/master-inbox')->getContent();
         $base->check('number and calendar controls visible', str_contains($html, 'type="number"') && substr_count($html, 'type="date"') === 2);
+        $html = $base->visit('/master-inbox?filters[assignee]=unassigned&filters[age]=2')->getContent();
+        preg_match('/href="([^"]+)" title="Remove: Assignee"/', $html, $without);
+        $base->check('each filter in use is named and leaves alone', substr_count($html, 'title="Remove: ') === 2 && str_contains($html, '<span class="mi-number">2</span>')
+            && !str_contains($without[1], 'assignee') && str_contains(urldecode($without[1]), 'filters[age]=2'));
+        $html = $base->visit('/master-inbox')->getContent();
         $base->check('views independently off', !str_contains($html, 'Waiting on customer'));
         $this->admin->timezone = 'America/New_York';
         $local = new \DateTimeImmutable('last Sunday midnight', new \DateTimeZone($this->admin->timezone));

@@ -31,7 +31,7 @@
             operation: $(this).attr('data-mi-key'), _token: help.find('[name="_token"]').val()
         }, null, 'json').done(function () { window.location.reload(); }).fail(function () {
             busy = false;
-            window.alert(help.attr('data-error'));
+            showFloatingAlert('error', help.attr('data-error'), true);
         });
     });
 

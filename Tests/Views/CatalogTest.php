@@ -58,6 +58,15 @@ class CatalogTest extends FeatureTest
         $base->denied('unknown filter denied', 422, fn() => $this->save('Unknown', ['filters' => ['unknown' => 'anything']]));
         $base->denied('inactive filter denied', 422, fn() => $this->save('Inactive', ['filters' => ['age' => '1']]));
         $base->denied('empty label denied', 422, fn() => $this->save('  ', []));
+        $html = $base->visit('/master-inbox')->getContent();
+        $base->check('dialog outside the list', strpos($html, 'id="mi-view-dialog"') > strpos($html, 'mi-body') && str_contains($html, 'data-mi-kept')
+            && str_contains(file_get_contents(dirname(__DIR__, 2).'/Resources/views/inbox.blade.php'), "@section('body_bottom')"));
+        \Eventy::addFilter('masterinbox.columns', $late = function ($items) {
+            return $items + ['late' => ['label' => 'Late', 'value' => function () { return 'x'; }]];
+        });
+        $row = $base->visit('/master-inbox?status=waiting_us')->getContent();
+        $base->check('waiting time before added columns', strpos($row, 'mi-cell-activity') < strpos($row, 'mi-cell-wait_time') && strpos($row, 'mi-cell-wait_time') < strpos($row, 'mi-cell-late'));
+        \Eventy::removeFilter('masterinbox.columns', $late);
         $html = $base->visit('/master-inbox?view_as='.$this->restricted->id)->getContent();
         $base->check('no personal views or dialog in View As', !str_contains($html, 'Waiting selection') && !str_contains($html, 'mi-view-dialog'));
         $base->denied('View As blocks create', 403, fn() => $this->save('Attempt', []));

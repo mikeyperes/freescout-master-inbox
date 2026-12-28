@@ -1,13 +1,34 @@
 {{-- Only an explicit click on Send reply submits a customer message. --}}
 (function ($) {
-    var root = $('#master-inbox'), panel = $('#mi-preview'), side = panel.parent(), pending, busy = false;
+    var root = $('#master-inbox'), panel = $('#mi-preview'), side = panel.parent(), pending, busy = false, shown = null;
     var standalone = side.children().length === 1;
+
+    // The row of the ticket shown here, found by its ID because a refresh can replace the row.
+    function row(ticket) {
+        return root.find('tr[data-ticket]').filter(function () { return ticket !== null && this.getAttribute('data-ticket') === ticket; });
+    }
+
+    // Keep the open ticket marked in the list.
+    function mark() {
+        root.find('.mi-row-open').removeClass('mi-row-open');
+        row(shown).addClass('mi-row-open');
+    }
+    root.on('mi:refreshed', mark);
+
+    // One sentence with a way out, for a ticket that is loading or could not load: on a phone the panel covers the page.
+    function say(text) {
+        panel.empty().append($('<p class="mi-peek-say">').text(text),
+            $('<button type="button" class="btn btn-default btn-sm" data-mi-dismiss>').text(panel.attr('data-close')));
+    }
 
     // Leave other registered panels in place.
     function hide() {
         if (busy || (panel.find('textarea').val() && !window.confirm(panel.attr('data-discard')))) return false;
         if (pending) pending.abort();
         panel.empty();
+        shown = null;
+        mark();
+        root.removeClass('mi-previewing');
         if (standalone) {
             side.addClass('hidden');
             root.find('.mi-body').removeClass('mi-with-panel');
@@ -15,17 +36,26 @@
         return true;
     }
     hide();
-    panel.on('click', '[data-mi-dismiss]', hide);
+    // Closing returns to the ticket it was opened from.
+    panel.on('click', '[data-mi-dismiss]', function () {
+        var ticket = shown;
+        if (hide()) row(ticket).find('[data-mi-preview]').focus();
+    });
     root.on('click', '[data-mi-preview]', function (_, compose) {
         if (!hide()) return;
+        shown = $(this).closest('tr').attr('data-ticket');
+        mark();
         side.removeClass('hidden');
-        root.find('.mi-body').addClass('mi-with-panel');
+        root.addClass('mi-previewing').find('.mi-body').addClass('mi-with-panel');
+        // A theme that fixes a bar to the top of the window leaves room for it above the page. The panel stays below that bar.
+        side[0].style.setProperty('--_top', $('#app').css('padding-top') || '0px');
+        say(panel.attr('data-loading'));
         pending = $.get($(this).attr('data-mi-preview')).done(function (html) {
             panel.html(html);
             if (compose) panel.find('textarea').focus();
             else panel[0].scrollIntoView({block:'nearest'});
         }).fail(function (_, reason) {
-            if (reason !== 'abort') panel.text(panel.attr('data-error'));
+            if (reason !== 'abort') say(panel.attr('data-error'));
         });
     });
     panel.on('click', '[data-mi-older]', function () {

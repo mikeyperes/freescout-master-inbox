@@ -1,3 +1,15 @@
+## 1.10.0 - 2026-12-28
+
+- Fixed: Save view and Shortcuts can be used. Both dialogs opened under their own dimming layer, so no button in them could be clicked.
+- Fixed: Waiting for stands right after Last Activity and stays inside a 1440 pixel window with the Due and Tags columns on.
+- Changed: on a phone the filters no longer push the tickets down. One Filters button opens them, and each filter in use is named with its own way out.
+- Changed: the preview stays in view beside the list, with the reply box always visible and each message naming its writer. It slides over the list on a tablet and covers the screen on a phone.
+- Changed: the bulk bar shows the result of an action itself, in place of a browser message.
+- Changed: Save view lists what will be kept, the shortcut help shows its keys in two groups, and Snoozed tickets show their date.
+- Changed: ticked, keyboard-selected and previewed tickets are marked. Waiting, Snoozed and saved folders have their own icons.
+- Changed: the settings page groups the switches and says what each one does.
+- Added: the style properties `--mi-sheet`, `--mi-note` and `--mi-preview-width`.
+
 ## 1.9.0 - 2026-12-28
 
 - Added: The Inbox link at the top of each visible mailbox sidebar and dashboard card opens the same mailbox-filtered Master Inbox. Counts include active and pending tickets subject to all current exclusions.

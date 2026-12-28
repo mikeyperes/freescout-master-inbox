@@ -12,7 +12,8 @@ class History
     /** Seek by thread ID to keep older pages stable while new messages arrive. */
     public function page($ticket, $before)
     {
-        $query = $ticket->threads()->where('state', Thread::STATE_PUBLISHED)
+        // The writers come in one query each, not one per message.
+        $query = $ticket->threads()->with(['customer', 'created_by_user'])->where('state', Thread::STATE_PUBLISHED)
             ->whereIn('type', [Thread::TYPE_CUSTOMER, Thread::TYPE_MESSAGE, Thread::TYPE_NOTE, Thread::TYPE_CHAT]);
         if ($before !== null) {
             abort_unless(is_string($before) && preg_match('/^[1-9][0-9]{0,9}$/D', $before), 422);

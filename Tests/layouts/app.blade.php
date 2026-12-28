@@ -2,4 +2,5 @@
 @yield('stylesheets')
 @yield('sidebar')
 @yield('content')
+@yield('body_bottom')
 @yield('javascript')

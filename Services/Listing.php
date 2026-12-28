@@ -93,7 +93,11 @@ class Listing
         $columns = $extensions['columns'];
         if (Features::enabled('views') && (isset($params['filters']['waiting'])
             || !empty($extensions['folders'][$params['status']]['waiting']))) {
-            $columns['wait_time'] = ['label' => __('Waiting for'), 'value' => [app(Waiting::class), 'elapsed']];
+            // Summary: puts how long a ticket waits right after Last Activity.
+            // Issue: it stood after every column other modules add, so with Due and Tags on it was past the window's edge.
+            // Solution: this page's own column comes first, whatever is added later. The style sheet makes the rest fit.
+            // Test: Views/CatalogTest, "waiting time before added columns".
+            $columns = ['wait_time' => ['label' => __('Waiting for'), 'value' => [app(Waiting::class), 'elapsed']]] + $columns;
         }
         return $columns;
     }

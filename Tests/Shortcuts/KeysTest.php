@@ -26,6 +26,7 @@ class KeysTest extends FeatureTest
         $base->denied('invalid operation', 422, fn() => $action($this->own->id, 'reply'));
         $html = $base->visit('/master-inbox')->getContent();
         $base->check('help list complete', substr_count($html, '<kbd>') === 8 && str_contains($html, 'isContentEditable'));
+        $base->check('dialog outside the list', strpos($html, 'id="mi-keys"') > strpos($html, 'mi-body'));
         $pref('0');
         $base->denied('personal opt out blocks shortcuts', 404, fn() => $action($this->own->id, 'mine'));
         $base->check('opt in remains available', str_contains($base->visit('/master-inbox')->getContent(), 'Turn on for me'));

@@ -54,6 +54,11 @@ class PreviewTest extends FeatureTest
         $base->check('bounded escaped history', substr_count($html, 'panel-heading') === 20 && !str_contains($html, '<img')
             && !str_contains($html, 'Private draft') && str_contains($html, 'data-mi-older'));
         preg_match('/before=(\d+)/', $html, $cursor);
+        $base->check('messages name their writer and kind', substr_count($html, 'mi-message-customer') === 20 && !str_contains($html, 'mi-message-staff')
+            && str_contains($html, 'class="mi-kind">Customer<'));
+        $base->check('messages stand inside the one form', strpos($html, 'class="mi-peek-form"') < strpos($html, 'class="mi-messages"')
+            && strpos($html, 'class="mi-messages"') < strpos($html, 'id="mi-message"') && substr_count($html, '<form') === 1);
+        $base->check('no fixed color in the preview', !preg_match('/(?<!&)#(?!\d+ )[0-9a-f]{3,8}\b|rgba?\(|style\s*=/i', $html));
         $base->check('older messages', substr_count($base->visit($path.'?before='.$cursor[1])->getContent(), 'panel-heading') === 5);
         preg_match('/name="revision" value="([^"]+)"/', $html, $revision);
         $data = ['revision' => $revision[1], 'body' => '<b>Internal text</b>', 'to' => 'ignored', 'subtype' => Thread::SUBTYPE_FORWARD];
@@ -66,6 +71,7 @@ class PreviewTest extends FeatureTest
         $base->check('reply payload only, no delivery', $payload['action'] === 'send_reply' && !$payload['is_note']
             && $payload['to'] === $this->own->customer_email && !isset($payload['subtype']) && !str_contains($payload['body'], '<b>'));
         $post(['operation' => 'note'] + $data);
+        $base->check('a note is marked as one', substr_count($base->visit($path)->getContent(), 'mi-message mi-message-note') === 1);
         $base->check('Core note only', Thread::orderBy('id', 'desc')->first()->type == Thread::TYPE_NOTE
             && Thread::where('type', Thread::TYPE_MESSAGE)->count() === 0);
         $post(['operation' => 'status', 'status' => Conversation::STATUS_CLOSED]);

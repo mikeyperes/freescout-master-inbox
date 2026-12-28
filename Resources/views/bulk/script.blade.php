@@ -32,18 +32,20 @@
         busy = true;
         apply.prop('disabled', true);
         $.post(apply.attr('data-mi-apply'), payload, null, 'json').done(function (result) {
-            var lines = [];
+            var answer = bar.find('[data-mi-answer]').removeClass('hidden'), lines = answer.find('ul').empty();
             ['done', 'refused', 'failed'].forEach(function (key) {
                 if (result[key].length) {
-                    lines.push(apply.attr('data-' + key) + ': ' + result[key].map(function (id) {
+                    $('<li>').addClass('mi-answer-' + key).append($('<b>').text(apply.attr('data-' + key)), ' ', document.createTextNode(result[key].map(function (id) {
                         return '#' + tickets[id];
-                    }).join(', '));
+                    }).join(', '))).appendTo(lines);
                 }
             });
-            window.alert(lines.join('\n'));
-            window.location.reload();
+            // The list behind the bar is out of date now, so the only way on is a fresh one.
+            bar.addClass('mi-answered');
+            $('#master-inbox input[name="ids[]"], #master-inbox [data-mi-all]').prop('disabled', true);
+            answer.find('[data-mi-reload]').focus().on('click', function () { window.location.reload(); });
         }).fail(function () {
-            window.alert(apply.attr('data-error'));
+            showFloatingAlert('error', apply.attr('data-error'), true);
             busy = false;
             sync();
         });

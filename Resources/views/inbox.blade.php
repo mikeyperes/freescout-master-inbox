@@ -59,11 +59,8 @@
         <p class="mi-scope">{{ __('Showing assigned, created and watched tickets only.') }}</p>
     @endif
     @include('masterinbox::partials.toolbar')
-    @if (\Modules\MasterInbox\Services\Features::enabled('shortcuts'))
-        @include('masterinbox::shortcuts.help')
-    @endif
-    @if ($manageViews)
-        @include('masterinbox::views.dialog')
+    @if ($manageViews && !empty($extensions['folders'][$status]['unavailable']))
+        <p class="alert alert-info">{{ __('This view contains a mailbox or filter that is no longer available.') }}</p>
     @endif
     @include('masterinbox::refresh.bulk')
     <div class="mi-body {{ $panel === '' ? '' : 'mi-with-panel' }}">
@@ -77,6 +74,23 @@
         @endif
     </div>
 </div>
+@endsection
+
+{{--
+    Summary: puts the page's two dialogs at the end of the page.
+    Issue: Save view and Shortcuts opened under their own dimming layer, so nothing in them could be clicked. The page's
+    content is a layer of its own, below the dimming that Bootstrap adds at the end of the page.
+    Solution: the place FreeScout keeps for dialogs, outside that layer. Raising the content's layer would lift the whole
+    list over the dimming with them.
+    Test: Views/CatalogTest and Shortcuts/KeysTest, "dialog outside the list".
+--}}
+@section('body_bottom')
+@if (\Modules\MasterInbox\Services\Features::enabled('shortcuts'))
+    @include('masterinbox::shortcuts.help')
+@endif
+@if ($manageViews)
+    @include('masterinbox::views.dialog')
+@endif
 @endsection
 
 @section('javascript')

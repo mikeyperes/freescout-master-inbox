@@ -1,7 +1,10 @@
-{{-- The stock FreeScout modal is outside the search form so no forms are nested. --}}
-@php $personal = $extensions['folders'][$status]['personal_id'] ?? null; @endphp
+{{-- Saving or removing a personal folder. Stands at the end of the page, outside the search form and the list. --}}
+@php
+    $personal = $extensions['folders'][$status]['personal_id'] ?? null;
+    $within = $context['mailboxes']->firstWhere('id', $params['mailbox'] ?? 0);
+@endphp
 @if ($personal || !isset($extensions['folders'][$status]))
-    <div class="modal fade" id="mi-view-dialog" tabindex="-1" role="dialog" aria-labelledby="mi-view-title">
+    <div class="modal fade mi-dialog" id="mi-view-dialog" tabindex="-1" role="dialog" aria-labelledby="mi-view-title">
         <div class="modal-dialog" role="document">
             <form class="modal-content" method="post" action="{{ $personal ? route('master_inbox.views.remove', ['id' => $personal]) : route('master_inbox.views.create') }}">
                 {{ csrf_field() }}
@@ -15,7 +18,13 @@
                     @else
                         <label for="mi-view-name">{{ __('View name') }}</label>
                         <input type="text" class="form-control" name="name" id="mi-view-name" maxlength="80" required>
-                        <p class="help-block">{{ __('Save the current folder, mailbox, search and filters for your account.') }}</p>
+                        <p class="mi-kept-title">{{ __('This view will keep') }}</p>
+                        {{-- The script adds what the search form holds at the moment the dialog opens. --}}
+                        <ul class="mi-kept" data-mi-kept>
+                            <li><span>{{ __('Folder') }}</span> <b>{{ $folder }}</b></li>
+                            <li><span>{{ __('Mailbox') }}</span> <b>{{ $within ? $within->name : __('All Mailboxes') }}</b></li>
+                        </ul>
+                        <p class="mi-soft">{{ __('It becomes a folder in your own side menu. Nobody else sees it.') }}</p>
                     @endif
                     <p role="alert" class="alert alert-danger hidden">{{ __('Could not save this change. Check the filters, use a unique name and make sure you have room for another view.') }}</p>
                 </div>
@@ -26,7 +35,4 @@
             </form>
         </div>
     </div>
-@endif
-@if (!empty($extensions['folders'][$status]['unavailable']))
-    <p class="alert alert-info">{{ __('This view contains a mailbox or filter that is no longer available.') }}</p>
 @endif

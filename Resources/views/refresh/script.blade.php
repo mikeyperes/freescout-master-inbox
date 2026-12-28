@@ -5,7 +5,7 @@
 
     // Keep the DOM intact while someone is typing or acting on a selection.
     function paused() {
-        return document.hidden || root.find('input:checked, .modal.in, .mi-snooze span:not(.hidden)').length ||
+        return document.hidden || $('.modal.in').length || root.find('input:checked, .mi-snooze span:not(.hidden)').length ||
             $(document.activeElement).is('input,select,textarea,[contenteditable]');
     }
 

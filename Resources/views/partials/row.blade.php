@@ -1,10 +1,6 @@
 {{-- One ticket. Every cell has its own class, so a theme never has to count columns. --}}
 @php
-    $states = [
-        \App\Conversation::STATUS_ACTIVE => 'active', \App\Conversation::STATUS_PENDING => 'pending',
-        \App\Conversation::STATUS_CLOSED => 'closed', \App\Conversation::STATUS_SPAM => 'spam',
-    ];
-    $state = $states[$ticket->status] ?? 'pending';
+    $state = \Modules\MasterInbox\Refresh\Presenter::state($ticket);
     // Bold and tinted means: open, and the customer wrote last.
     $waiting = $ticket->mi_waiting_on_team && in_array($state, ['active', 'pending'], true);
     $preview = \Modules\MasterInbox\Services\Features::enabled('preview');
@@ -42,7 +38,7 @@
         </div>
         <div class="mi-line mi-soft">{{ $ticket->preview }}</div>
         @if (!empty($viewers[$ticket->id]))
-            <div class="mi-line mi-soft">{{ implode(', ', $viewers[$ticket->id]) }}</div>
+            <div class="mi-line mi-viewers"><i class="glyphicon glyphicon-user" aria-hidden="true"></i> {{ implode(', ', $viewers[$ticket->id]) }}</div>
         @endif
         @if ($ticket->mi_needs_attention || $actions || $snooze || $preview || ($keys && !$readonly))
             <div class="mi-extra">
@@ -56,7 +52,7 @@
                     @include('masterinbox::shortcuts.buttons')
                 @endif
                 @if ($preview)
-                    <button type="button" class="btn btn-default btn-xs" data-mi-preview="{{ route('master_inbox.preview', ['id' => $ticket->id, 'view_as' => $context['view_as_id']]) }}">{{ __('Preview') }}</button>
+                    <button type="button" class="btn btn-default btn-xs" data-mi-preview="{{ route('master_inbox.preview', ['id' => $ticket->id, 'view_as' => $context['view_as_id']]) }}"><i class="glyphicon glyphicon-eye-open" aria-hidden="true"></i> {{ __('Preview') }}</button>
                 @endif
                 @if ($snooze)
                     @include('masterinbox::snooze.control')

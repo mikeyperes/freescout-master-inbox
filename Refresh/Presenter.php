@@ -2,9 +2,29 @@
 
 namespace Modules\MasterInbox\Refresh;
 
+use App\Conversation;
+
 /** Share the same list presentation between the original page and background reads. */
 class Presenter
 {
+    /** The style sheet's name for each Core status, as in mi-state-active. */
+    const STATES = [
+        Conversation::STATUS_ACTIVE => 'active', Conversation::STATUS_PENDING => 'pending',
+        Conversation::STATUS_CLOSED => 'closed', Conversation::STATUS_SPAM => 'spam',
+    ];
+
+    /** Name a ticket's status for its mark, in the list and in the preview. */
+    public static function state($ticket)
+    {
+        return self::STATES[$ticket->status] ?? 'pending';
+    }
+
+    /** A mailbox keeps its dot from its ID, for every person and on every page. The style sheet holds twelve. */
+    public static function tone($mailboxId)
+    {
+        return 'mi-tone-'.($mailboxId % 12 + 1);
+    }
+
     /** Compute link and sorting helpers once per page. */
     public function prepare(array $data)
     {
@@ -18,9 +38,8 @@ class Presenter
         $link = function ($changes) use ($params) {
             return route('master_inbox.index', array_merge($params, $changes));
         };
-        // A mailbox keeps its dot from its ID, for every person and on every page. The style sheet holds twelve.
         $tone = function ($id) {
-            return 'mi-tone-'.($id % 12 + 1);
+            return self::tone($id);
         };
         $narrowed = isset($params['q']) || isset($params['mailbox']) || isset($params['filters']);
         $clear = $link(['q' => null, 'mailbox' => null, 'filters' => null]);

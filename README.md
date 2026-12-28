@@ -4,14 +4,14 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.9.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.10.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.9.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v1.10.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
 3. On installation or upgrade, run only this module's migrations with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. Enable saved views only after the migration completes. Confirm the inbox and settings before enabling the landing switch.
 
@@ -19,13 +19,13 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 - The Inbox link at the top of each visible mailbox sidebar and dashboard card opens the same mailbox-filtered Master Inbox. Counts include active and pending tickets subject to all current exclusions.
 - Keyboard shortcuts navigate with J and K, open with O, assign to me with M, close with C, compose with R, search with / and show help with ?. Each person can opt out.
-- Preview opens a side panel for reading messages, adding a note, replying, assigning or changing status. The full ticket retains its editor and integrations.
+- Preview opens beside the list for reading messages, adding a note, replying, assigning or changing status. It stays in view while the list scrolls, slides over the list below 1200 pixels and covers a phone screen. The full ticket retains its editor and integrations.
 - Automatic refresh updates changed rows, order, totals, pagination and other viewers without opening tickets.
 - Personal snooze moves a ticket to Snoozed until the deadline, manual wake or the next published customer message. Hide Flag stays independent.
-- **Filters.** Choose an assignee or Unassigned, enter a minimum age in whole days, or set either or both creation dates. Both dates are inclusive in the effective person's timezone. Filters narrow every count. See `Filters/Fields.php`.
+- **Filters.** The Filters button opens every filter field and shows how many are on. Each search, mailbox or filter in use is named under it with its own way out. Choose an assignee or Unassigned, enter a minimum age in whole days, or set either or both creation dates. Both dates are inclusive in the effective person's timezone. Filters narrow every count. See `Filters/Fields.php`.
 - **Personal views.** From a built-in folder choose Save view, enter a unique name and save. Select the new folder to reopen the query, or choose Remove view to delete just that folder. The folder intersects its saved conditions with any current toolbar filters. Stale mailbox permissions or unavailable filters make the saved view return no results. View As omits all personal folders and write controls. See `Views/Catalog.php`.
-- **Waiting.** Waiting on us and Waiting on customer are presets of the same filter mechanism. Active or pending tickets where the customer wrote last await staff, and those where staff wrote last await the customer. The Waiting for column measures elapsed time from Core's last reply clock, falling back to creation. See `Views/Waiting.php`.
-- **Bulk actions.** Select tickets on one page, choose Assign, Close, Reopen, Move to mailbox or Mark as spam, select a target when needed and press Apply. The result lists the ticket numbers for each outcome. See `Bulk/Actions.php`. FreeScout maintains history, counters and staff events through `changeUser`, `changeStatus` and `moveToMailbox`. These actions never compose a customer reply.
+- **Waiting.** Waiting on us and Waiting on customer are presets of the same filter mechanism. Active or pending tickets where the customer wrote last await staff, and those where staff wrote last await the customer. The Waiting for column, right after Last Activity, measures elapsed time from Core's last reply clock, falling back to creation. See `Views/Waiting.php`.
+- **Bulk actions.** Select tickets on one page, choose Assign, Close, Reopen, Move to mailbox or Mark as spam, select a target when needed and press Apply. The bar then lists the ticket numbers for each outcome until you choose Back to the list. See `Bulk/Actions.php`. FreeScout maintains history, counters and staff events through `changeUser`, `changeStatus` and `moveToMailbox`. These actions never compose a customer reply.
 - **All Mail and folders.** The navigation link opens All Mail. Inbox is active and pending, Responded is last reply by staff, Closed and Spam use Core statuses, Drafts requires a draft thread, and All Mail includes every published ticket in scope. Folders can overlap. The six counters share one query. See `Services/FolderQuery.php`.
 - **Mailbox and search.** Choose a visible mailbox or search a subject, preview, ticket number, customer address, sender or recipient header, alternate address, customer name or company. Search and mailbox limits apply to every folder count.
 - **Ordering.** Click any built-in heading to switch direction. Mailbox uses name, Customer uses name with email fallback, Conversation uses subject, Assigned uses staff name, Status uses FreeScout's numeric status order and Last Activity uses last reply or creation. The ticket ID breaks ties in the same direction. See `Services/Listing.php`.
@@ -133,12 +133,12 @@ An extension point with nothing registered leaves no trace on the page. Several 
 
 | Extension point | Place |
 | --- | --- |
-| Columns | After Last Activity, class `mi-cell-<key>`. The table scrolls sideways when it runs out of room. On a phone each value follows its label, and an empty value is left out |
-| Filters | Labeled controls after the mailbox menu, wrapping onto more lines |
-| Folders | Their own group under All Mail, with counts |
-| Row actions | Small buttons under the ticket's preview, after Hide Flag |
+| Columns | After Last Activity, and after Waiting for where it shows, class `mi-cell-<key>`. The built-in columns give up room first, then the table scrolls sideways. On a phone each value follows its label, and an empty value is left out |
+| Filters | Labeled fields in the panel the Filters button opens. A filter in use is named above the list |
+| Folders | Their own group under All Mail, after the saved views, with counts |
+| Row actions | Small outlined buttons under the ticket's preview text, after the page's own Preview and Snooze |
 | Bulk actions | A bar at the foot of the window while tickets are ticked, with how many, the buttons and Clear |
-| Panel | 300 pixels to the right of the list from a 1200 pixel window, below it on a smaller one. Each element printed is set apart by a line. Start one with an `h3` |
+| Panel | 300 pixels to the right of the list from a 1200 pixel window, below it on a smaller one. An open ticket preview stands above it and widens the column. Each element printed is set apart by a line. Start one with an `h3` |
 | Settings section | Under the landing form. Each element printed is set apart by a line. Start one with an `h3` and use Core's `form-horizontal` |
 
 ## Styling the page
@@ -147,23 +147,26 @@ An extension point with nothing registered leaves no trace on the page. Several 
 
 | Property | What it colors or sizes |
 | --- | --- |
-| `--mi-surface`, `--mi-surface-alt` | The bulk bar and the ground of a pill, then headings and small counts |
+| `--mi-surface`, `--mi-surface-alt` | The ground of a pill, then headings, staff messages and small counts |
+| `--mi-sheet` | The solid ground of what lies over the page: the preview on a small window, the bulk bar and the dialogs. Never set it see-through |
 | `--mi-hover`, `--mi-row-waiting` | A row under the pointer, and an open ticket waiting on staff |
 | `--mi-line` | Every dividing line |
 | `--mi-text`, `--mi-muted` | Text, and second text such as previews and labels |
-| `--mi-link`, `--mi-accent` | The heading in use and a pointed-at subject, and the top edge of the bulk bar |
+| `--mi-link`, `--mi-accent` | The heading in use and a pointed-at subject, then the top edge of the bulk bar, the mark of a chosen ticket and the tint of a ticked one |
 | `--mi-waiting`, `--mi-responded`, `--mi-attention` | Marks for Awaiting Reply, Responded and Needs Attention |
 | `--mi-active`, `--mi-pending`, `--mi-closed`, `--mi-spam` | Marks for the four statuses |
-| `--mi-tint` | How strongly a mark tints its pill, default `16%` |
+| `--mi-note` | The mark and tint of an internal note in the preview |
+| `--mi-tint` | How strongly a mark tints its pill, a ticked row or a note, default `16%` |
 | `--mi-tone-1`, `--mi-tone-2`, `--mi-tone-3`, `--mi-tone-4`, `--mi-tone-5`, `--mi-tone-6`, `--mi-tone-7`, `--mi-tone-8`, `--mi-tone-9`, `--mi-tone-10`, `--mi-tone-11`, `--mi-tone-12` | Mailbox dots. A mailbox takes the tone of its ID divided by twelve, remainder plus one |
 | `--mi-radius`, `--mi-pill-radius` | Corners of boxes, and of pills |
 | `--mi-row-pad`, `--mi-gap` | Room above and below a row, and the page's edges |
 | `--mi-size`, `--mi-title-size`, `--mi-strong` | Text size, folder title size, and the weight of what stands out |
-| `--mi-shadow`, `--mi-panel-width` | The bulk bar's shadow, and the panel's width |
+| `--mi-shadow`, `--mi-panel-width` | The shadow of the bulk bar and of the preview over the list, and the panel's width |
+| `--mi-preview-width` | The least width of the preview beside the list, default `500px`. The list keeps up to 640 pixels, shown as cards |
 
 Marks appear as a dot and a tint; the word beside them always uses `--mi-text`. Buttons, fields, menus, notices and the folder menu are Core's own and take a theme's Core styling.
 
-Stable hooks for scripts and themes: `#master-inbox[data-readonly]`, `.mi-table`, `tr[data-ticket]`, `.mi-ticket`, `.mi-attention-badge`, `#mi-bulk`, `#mi-panel` and `#mi-settings`. Every cell and heading has its own class: `.mi-cell-select`, `.mi-cell-mailbox`, `.mi-cell-customer`, `.mi-cell-conversation`, `.mi-cell-assigned`, `.mi-cell-status` and `.mi-cell-activity`. Rows carry `.mi-row-waiting` and `.mi-row-attention`. Never address a cell by its position.
+Stable hooks for scripts and themes: `#master-inbox[data-readonly]`, `.mi-table`, `tr[data-ticket]`, `.mi-ticket`, `.mi-attention-badge`, `#mi-bulk`, `#mi-panel`, `#mi-preview`, `#mi-filters`, `#mi-keys`, `#mi-view-dialog` and `#mi-settings`. Every cell and heading has its own class: `.mi-cell-select`, `.mi-cell-mailbox`, `.mi-cell-customer`, `.mi-cell-conversation`, `.mi-cell-assigned`, `.mi-cell-status` and `.mi-cell-activity`. Rows carry `.mi-row-waiting`, `.mi-row-attention` and, while previewed, `.mi-row-open`. Messages carry `.mi-message-customer`, `.mi-message-staff` or `.mi-message-note`. Never address a cell by its position.
 
 ## What it calls
 

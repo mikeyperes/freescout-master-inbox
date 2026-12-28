@@ -355,6 +355,14 @@ final class BaseTest
         $empty = ['mi-bulk"', 'ids[]"', 'data-mi-all ', 'id="mi-panel"', 'mi-with-panel', 'mi-cell-more', 'mi-field"><label'];
         $this->check('empty extension points leave nothing', str_replace($empty, '', $body = strstr($html, '(function ($)', true)) === $body);
         $settings = $this->visit('/master-inbox/settings')->getContent();
+        $names = array_merge(['landing'], array_keys(Features::PARTS));
+        $this->check('every switch once, with its line of help', $names === array_values(array_filter($names, function ($key) use ($settings) {
+            return substr_count($settings, 'type="checkbox" name="'.$key.'"') === 1 && substr_count($settings, 'type="hidden" name="'.$key.'" value="0"') === 1
+                && str_contains($settings, 'id="mi-'.$key.'-help"');
+        })) && str_contains($settings, 'name="interval"'));
+        $this->check('search and mailbox are named with a way out', substr_count($html, 'title="Remove: ') === 1
+            && substr_count($this->visit('/master-inbox?q=Alpha&mailbox=2')->getContent(), 'title="Remove: ') === 2);
+        $this->check('no filter button without filters', !str_contains($html, 'id="mi-filters"'));
         $this->check('no empty settings section', !str_contains($settings, 'mi-more') && str_contains($settings, 'onoffswitch'));
         $this->check('search without a match says so', str_contains($this->visit('/master-inbox?q=nothing-like-this')->getContent(), 'No tickets in All Mail match your search.'));
         $this->check('page past the end leads back', str_contains($this->visit('/master-inbox?page=9')->getContent(), 'Go to the first page'));
@@ -411,6 +419,8 @@ final class BaseTest
             sort($sorted);
             $this->check('three more '.$kind.' in order', !in_array(false, $at, true) && $at === $sorted && substr_count($html, ucfirst($kind).' three') >= $least);
         }
+        $this->check('added filters stand in the filter panel', strpos($html, 'id="mi-filters"') < strpos($html, 'name="filters[more_one]"')
+            && str_contains($html, 'data-target="#mi-filters"'));
         $this->check('one checkbox a ticket and one for all', substr_count($html, 'form="mi-bulk" name="ids[]"') === 6
             && substr_count($html, '<input type="checkbox" data-mi-all') === 1);
         $this->check('extra column carries its label for phones', str_contains($html, 'data-label="Columns three"'));

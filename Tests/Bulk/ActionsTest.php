@@ -54,6 +54,7 @@ class ActionsTest
         $base->denied('reject invalid switch', 422, fn() => $base->visit($settings, 'POST', ['landing' => '0', 'bulk' => 'yes']));
         $base->visit($settings, 'POST', ['landing' => '0', 'bulk' => '1']);
         $base->check('picker on in inbox', str_contains($base->visit('/master-inbox')->getContent(), 'data-mi-operation'));
+        $base->check('answer waits hidden in the bar', str_contains($base->visit('/master-inbox')->getContent(), 'class="mi-bulk-answer hidden" role="status"'));
         $base->check('View As hides picker', !str_contains($base->visit('/master-inbox?view_as='.$actor->id)->getContent(), 'data-mi-operation'));
         $base->denied('session View As blocks direct post', 403, fn() => $this->post([$own], 'close', ['view_as' => '0']));
         $base->visit('/master-inbox?view_as=0');

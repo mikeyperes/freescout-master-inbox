@@ -21,7 +21,7 @@
             button.replaceWith($('<small class="mi-soft">').text('{{ __('Hidden for 5 days') }}'));
         }).fail(function () {
             button.prop('disabled', false);
-            alert('{{ __('Unable to hide the flag. Reload the inbox and check your access.') }}');
+            showFloatingAlert('error', '{{ __('Unable to hide the flag. Reload the inbox and check your access.') }}', true);
         });
     });
 

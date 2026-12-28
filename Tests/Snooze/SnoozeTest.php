@@ -35,6 +35,9 @@ class SnoozeTest extends FeatureTest
         $base->check('rows and counts agree', $sleep['conversations']->first()->id === $this->own->id && $sleep['counts']['snoozed'] === 1
             && $sleep['counts']['all'] === $before['all'] - 1 && $sleep['counts']['waiting_us'] === $before['waiting_us'] - 1);
         $base->check('wake control', str_contains($base->visit('/master-inbox?status=snoozed')->getContent(), 'Unsnooze'));
+        $html = $base->visit('/master-inbox?status=snoozed')->getContent();
+        $base->check('deadline shown without pausing the refresh', str_contains($html, 'mi-until') && str_contains($html, 'Until ')
+            && !str_contains($html, 'mi-when') && str_contains($base->visit('/master-inbox')->getContent(), 'mi-when hidden'));
         auth()->setUser($this->admin);
         $base->check('other user unaffected', $base->listing()['counts']['snoozed'] === 0);
         auth()->setUser($this->restricted);

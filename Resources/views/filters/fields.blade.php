@@ -1,4 +1,4 @@
-{{-- Reuse the designed filter slot for native and registered fields. --}}
+{{-- Every filter field, the inbox's own and those of other modules, each under its label. --}}
 @foreach ($extensions['filters'] as $key => $filter)
     <div class="mi-field">
         <label for="mi-filter-{{ $key }}">{{ $filter['label'] }}</label>

@@ -2,6 +2,19 @@
 (function ($) {
     var dialog = $('#mi-view-dialog'), form = dialog.find('form'), toolbar = $('#master-inbox .mi-toolbar');
 
+    // Name what will be kept from the same fields that are submitted, so the list is never out of date.
+    dialog.on('show.bs.modal', function () {
+        var kept = dialog.find('[data-mi-kept]');
+        kept.find('.mi-kept-field').remove();
+        toolbar.find('.form-control').each(function () {
+            if (!this.value) return;
+            var value = $(this).is('select') ? $(this).find('option:selected').text() : this.value;
+            $('<li class="mi-kept-field">').append(
+                $('<span>').text(this.id === 'mi-search' ? '{{ __('Search') }}' : toolbar.find('label[for="' + this.id + '"]').text()), ' ', $('<b>').text(value)
+            ).appendTo(kept);
+        });
+    });
+
     // Focus the label field only after Bootstrap has shown the dialog.
     dialog.on('shown.bs.modal', function () {
         form.find('[name="name"]').focus();
