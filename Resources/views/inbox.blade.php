@@ -78,6 +78,9 @@
 
 @section('javascript')
 @include('masterinbox::partials.script')
+@if (\Modules\MasterInbox\Services\Features::enabled('preview'))
+    @include('masterinbox::preview.script')
+@endif
 @if (\Modules\MasterInbox\Services\Features::enabled('refresh'))
     @include('masterinbox::refresh.script')
 @endif

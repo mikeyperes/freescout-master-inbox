@@ -9,6 +9,7 @@ class Features
 {
     const LANDING = 'masterinbox_landing';
     const PARTS = [
+        'preview' => 'Ticket preview',
         'refresh' => 'Automatic refresh and viewers',
         'snooze' => 'Personal snooze',
         'bulk' => 'Bulk actions',

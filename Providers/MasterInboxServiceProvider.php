@@ -15,6 +15,11 @@ class MasterInboxServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__ . '/../Resources/views', 'masterinbox');
         $this->loadRoutesFrom(__DIR__ . '/../Http/routes.php');
         $this->registerNavigation();
+        \Eventy::addAction('masterinbox.panel', function () {
+            if (Features::enabled('preview')) {
+                echo view('masterinbox::preview.panel')->render();
+            }
+        });
         $snooze = new \Modules\MasterInbox\Snooze\Rules();
         \Eventy::addFilter('masterinbox.folders', [$snooze, 'folders']);
         \Eventy::addFilter('masterinbox.exclusions', [$snooze, 'exclusions']);

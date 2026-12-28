@@ -71,16 +71,9 @@ class Actions
         if ($action === 'move') {
             $ticket->moveToMailbox($this->access->destination($context, $ticket, $target), $actor);
         } elseif ($action === 'assign') {
-            $person = $this->access->assignee($ticket, $target);
-            if ($ticket->user_id != $person->id) {
-                $ticket->changeUser($person->id, $actor);
-            }
+            app(\Modules\MasterInbox\Services\TicketActions::class)->assign($ticket, $target);
         } else {
-            $status = self::STATUSES[$action];
-            abort_unless(isset(Conversation::$statuses[$status]), 422);
-            if ($ticket->status != $status) {
-                $ticket->changeStatus($status, $actor);
-            }
+            app(\Modules\MasterInbox\Services\TicketActions::class)->status($ticket, self::STATUSES[$action]);
         }
     }
 }

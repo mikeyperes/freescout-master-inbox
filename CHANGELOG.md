@@ -1,3 +1,7 @@
+## 1.7.0 - 2026-12-28
+
+- Added: Preview opens a side panel for reading messages, adding a note, replying, assigning or changing status. The full ticket retains its editor and integrations.
+
 ## 1.6.0 - 2026-12-28
 
 - Added: Automatic refresh updates changed rows, order, totals, pagination and other viewers without opening tickets.

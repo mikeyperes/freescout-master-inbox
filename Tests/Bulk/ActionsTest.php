@@ -20,16 +20,7 @@ class ActionsTest
     /** Supply the history and folder columns used by Core. */
     private function prepare()
     {
-        DB::statement('CREATE TABLE conversation_folder (conversation_id INTEGER, folder_id INTEGER)');
-        foreach (['conversations' => 'updated_at user_updated_at closed_at closed_by_user_id meta',
-            'threads' => 'user_id status action_type action_data source_via source_type created_by_user_id updated_at body'] as $table => $fields) {
-            foreach (explode(' ', $fields) as $column) {
-                DB::statement("ALTER TABLE $table ADD $column");
-            }
-        }
-        foreach ([\App\Events\ConversationStatusChanged::class, \App\Events\ConversationUserChanged::class] as $event) {
-            app('events')->listen($event, \App\Listeners\UpdateMailboxCounters::class);
-        }
+        \Modules\MasterInbox\Tests\ActionSchema::install();
         $this->source = Mailbox::findOrFail(Folder::first()->mailbox_id);
         foreach ([Folder::TYPE_CLOSED, Folder::TYPE_SPAM] as $type) {
             DB::table('folders')->insert(['mailbox_id' => $this->source->id, 'type' => $type]);
