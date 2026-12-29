@@ -35,9 +35,9 @@ class BadgesTest extends FeatureTest
         $base->check('several named badges', str_contains($html, 'mi-pill mi-tone-1"') && str_contains($html, 'mi-pill mi-tone-12"'));
         $base->check('badge labels escaped', str_contains($html, '&lt;b&gt;escaped&lt;/b&gt;') && !str_contains($html, '<b>escaped</b>'));
         $base->check('unknown tone is neutral', str_contains($html, 'mi-pill " title="Neutral"') && !str_contains($html, 'onclick="bad'));
-        $css = file_get_contents(dirname(__DIR__, 2).'/Public/css/inbox.css');
+        $css = file_get_contents(dirname(__DIR__, 2).'/Public/css/screen.css');
         $base->check('long label clipped with full title', str_contains($html, 'title="'.$long.'"><span class="mi-clip">'.$long)
-            && str_contains($css, 'text-overflow: ellipsis') && str_contains($css, 'var(--_tone, var(--mi-muted))'));
+            && str_contains($css, '.mi-clip { min-width: 0; overflow: hidden; text-overflow: ellipsis;') && str_contains($css, '.mi-pill { --_mark: var(--_tone, var(--mi-muted)); }'));
         $base->check('badge access remains scoped', substr_count($html, 'title="Neutral"') === $base->listing()['counts']['all']);
         auth()->setUser($this->admin);
         $this->large();

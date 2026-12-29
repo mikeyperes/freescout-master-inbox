@@ -14,13 +14,17 @@ class RefreshTest extends FeatureTest
     {
         $this->start($base);
         $path = '/master-inbox/refresh';
-        $read = fn($versions) => $base->visit($path, 'GET', [], ['X-MI-Since' => json_encode($versions)]);
+        $release = \Modules\MasterInbox\Screen\Assets::version();
+        $read = fn($versions, $of = null) => $base->visit($path, 'GET', ['release' => $of ?? $release], ['X-MI-Since' => json_encode($versions)]);
         $base->denied('off', 404, fn() => $read([]));
         $base->denied('too fast', 422, fn() => $this->switches(['refresh' => '1', 'interval' => '1']));
         $this->switches(['refresh' => '1', 'interval' => '40', 'bulk' => '1']);
         $base->denied('bad manifest', 422, fn() => $read(['bogus' => []]));
         $html = $base->visit('/master-inbox')->getContent();
-        $base->check('timer and hidden tab guard', str_contains($html, 'data-interval="40"') && str_contains($html, 'visibilitychange') && str_contains($html, 'data-ticket='));
+        $base->check('timer and hidden tab guard', str_contains($html, 'data-interval="40"') && str_contains($html, '&amp;release='.$release.'"') && str_contains($html, 'js/refresh.js?v=') && str_contains($html, 'data-ticket=')
+            && str_contains(file_get_contents(dirname(__DIR__, 2).'/Public/js/refresh.js'), 'visibilitychange'));
+        $base->denied('another release gets no parts', 409, fn() => $read([], '1.0.0'));
+        $base->denied('a page from before versions stops asking', 422, fn() => $base->visit($path, 'GET', [], ['X-MI-Since' => '{}']));
         $known = $base->listing()['snapshot']['versions'];
         $base->check('empty delta', $read($known)->getStatusCode() === 204);
         $cache = [$this->own->id => [

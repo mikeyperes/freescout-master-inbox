@@ -58,7 +58,7 @@ final class PageLoadedTest extends FeatureTest
         if ($path === '/master-inbox/refresh') {
             $ids = $response->getData(true)['parts']['order'];
         } else {
-            preg_match_all('/<tr data-ticket="(\d+)"/', $response->getContent(), $matches);
+            preg_match_all('/<li data-ticket="(\d+)"/', $response->getContent(), $matches);
             $ids = array_map('intval', $matches[1]);
         }
         $viewer = $readonly ? $this->restricted : $this->admin;

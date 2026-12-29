@@ -3,7 +3,7 @@
 @section('title', 'Master Inbox settings')
 
 @section('stylesheets')
-@include('masterinbox::partials.styles')
+@include('masterinbox::screen.styles')
 @endsection
 
 @section('content')
@@ -43,7 +43,7 @@
     <form class="mi-switches" method="post" action="{{ route('master_inbox.settings') }}">
         {{ csrf_field() }}
         @foreach ($groups as $heading => $switches)
-            <div class="mi-group">
+            <div class="mi-switch-group">
                 <h3>{{ $heading }}</h3>
                 @foreach ($switches as $key => $help)
                     <div class="mi-switch">

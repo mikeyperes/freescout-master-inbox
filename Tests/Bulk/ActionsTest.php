@@ -49,13 +49,16 @@ class ActionsTest
     {
         $base = $this->base;
         $settings = '/master-inbox/settings';
-        $base->check('off hides picker', !str_contains($base->visit('/master-inbox')->getContent(), 'data-mi-operation'));
+        $base->check('off hides the bar', !str_contains($base->visit('/master-inbox')->getContent(), 'id="mi-bulk"'));
         $base->denied('off blocks direct posts', 404, fn() => $this->post([$own], 'close'));
         $base->denied('reject invalid switch', 422, fn() => $base->visit($settings, 'POST', ['landing' => '0', 'bulk' => 'yes']));
         $base->visit($settings, 'POST', ['landing' => '0', 'bulk' => '1']);
-        $base->check('picker on in inbox', str_contains($base->visit('/master-inbox')->getContent(), 'data-mi-operation'));
-        $base->check('answer waits hidden in the bar', str_contains($base->visit('/master-inbox')->getContent(), 'class="mi-bulk-answer hidden" role="status"'));
-        $base->check('View As hides picker', !str_contains($base->visit('/master-inbox?view_as='.$actor->id)->getContent(), 'data-mi-operation'));
+        $html = $base->visit('/master-inbox')->getContent();
+        $base->check('bar with an icon for each action', str_contains($html, 'id="mi-bulk"') && !array_filter(['data-mi-pick="assign"', 'data-mi-do="close"', 'data-mi-do="reopen"', 'data-mi-pick="move"', 'data-mi-do="spam"'],
+            function ($icon) use ($html) { return !str_contains(strstr($html, 'id="mi-bulk"'), $icon); }));
+        $base->unnamed($html);
+        $base->check('answer waits hidden in the bar', str_contains($base->visit('/master-inbox')->getContent(), 'class="mi-answer hidden" role="status"'));
+        $base->check('View As hides the bar', !str_contains($base->visit('/master-inbox?view_as='.$actor->id)->getContent(), 'id="mi-bulk"'));
         $base->denied('session View As blocks direct post', 403, fn() => $this->post([$own], 'close', ['view_as' => '0']));
         $base->visit('/master-inbox?view_as=0');
         auth()->setUser($actor);

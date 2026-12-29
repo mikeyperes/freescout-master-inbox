@@ -4,34 +4,35 @@ Master Inbox brings published conversations from accessible mailboxes into one l
 
 ## Identity
 
-- FreeScout module `MasterInbox`, alias `masterinbox`, version `1.11.0`.
+- FreeScout module `MasterInbox`, alias `masterinbox`, version `2.0.0`.
 - Installed at `Modules/MasterInbox`. Public assets resolve through `public/modules/masterinbox`.
 - Requires FreeScout 1.8.241 and its Laravel, Eventy and Bootstrap components. No new runtime libraries.
 - Optional AssignedOnly supplies the watched-ticket predicate. The test suite uses AssignedOnly, PHP 8.2 and PDO SQLite. Secondary Frontend is optional.
 
 ## Install
 
-1. Install the plain files from tag `v1.11.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
+1. Install the plain files from tag `v2.0.0` in `Modules/MasterInbox` without Git metadata. Keep the existing FreeScout database and all user state when upgrading.
 2. Link `public/modules/masterinbox` to the module's `Public` directory.
 3. On installation or upgrade, run only this module's migrations with `php artisan migrate --path=Modules/MasterInbox/Database/Migrations --force`. Enable the module through Manage → Modules (FreeScout API `App\Module::setActive('masterinbox', true)`) and run `php artisan freescout:clear-cache`. Enable saved views only after the migration completes. Confirm the inbox and settings before enabling the landing switch.
 
 ## Features
 
 - The Inbox link at the top of each visible mailbox sidebar and dashboard card opens the same mailbox-filtered Master Inbox. Counts include active and pending tickets subject to all current exclusions.
-- Keyboard shortcuts navigate with J and K, open with O, assign to me with M, close with C, compose with R, search with / and show help with ?. Each person can opt out.
-- Preview opens beside the list for reading messages, adding a note, replying, assigning or changing status. It stays in view while the list scrolls, slides over the list below 1200 pixels and covers a phone screen. The full ticket retains its editor and integrations.
-- Automatic refresh updates changed rows, order, totals, pagination and other viewers without opening tickets.
-- Personal snooze moves a ticket to Snoozed until the deadline, manual wake or the next published customer message. Hide Flag stays independent.
-- **Filters.** The Filters button opens every filter field and shows how many are on. Each search, mailbox or filter in use is named under it with its own way out. Choose an assignee or Unassigned, enter a minimum age in whole days, or set either or both creation dates. Both dates are inclusive in the effective person's timezone. Filters narrow every count. See `Filters/Fields.php`.
-- **Personal views.** From a built-in folder choose Save view, enter a unique name and save. Select the new folder to reopen the query, or choose Remove view to delete just that folder. The folder intersects its saved conditions with any current toolbar filters. Stale mailbox permissions or unavailable filters make the saved view return no results. View As omits all personal folders and write controls. See `Views/Catalog.php`.
-- **Waiting.** Waiting on us and Waiting on customer are presets of the same filter mechanism. Active or pending tickets where the customer wrote last await staff, and those where staff wrote last await the customer. The Waiting for column, right after Last Activity, measures elapsed time from Core's last reply clock, falling back to creation. See `Views/Waiting.php`.
-- **Bulk actions.** Select tickets on one page, choose Assign, Close, Reopen, Move to mailbox or Mark as spam, select a target when needed and press Apply. The bar then lists the ticket numbers for each outcome until you choose Back to the list. See `Bulk/Actions.php`. FreeScout maintains history, counters and staff events through `changeUser`, `changeStatus` and `moveToMailbox`. These actions never compose a customer reply.
+- **Keys.** J and K move, Enter reads the ticket in the pane, U or Esc goes back, O opens the full ticket, R replies, N writes a note, F forwards, M assigns to me, A to someone, E or C closes, B snoozes, V moves, ! marks as spam, X selects, Shift with J or K selects a range, / searches and ? lists every key. A key is there only when its action is. Each person can turn them off. No key sends a message.
+- **Reading pane.** A click on a card opens the ticket beside the list: messages newest first, attachments, status, assignee, a note or a reply. The list stays in place, unsent text stays with its ticket, and the address remembers the open ticket. In one column the pane takes the place of the list, with Prev and Next at the foot. The full ticket keeps its editor and integrations, and Forward opens its own forward box.
+- Automatic refresh updates changed cards, order, totals, pagination and other viewers without opening tickets. When the open ticket changes elsewhere, the pane offers the latest and never moves by itself. A page left open over an update loads itself again.
+- Personal snooze puts a ticket away until tomorrow morning, next Monday, a week from now or any other time. It returns at the deadline, on Unsnooze or with the next published customer message. Hiding the attention flag stays independent.
+- **Filters.** The filter icon in the search box opens every filter field and shows how many are on. Each search, mailbox or filter in use is named under the box with its own way out. Choose an assignee or Unassigned, enter a minimum age in whole days, or set either or both creation dates. Both dates are inclusive in the effective person's timezone. Filters narrow every count. See `Filters/Fields.php`.
+- **Personal views.** From a built-in folder choose "Save this list as a view", enter a unique name and save. Select the new folder to reopen the query, or choose "Remove this view" to delete just that folder. The folder intersects its saved conditions with any current toolbar filters. Stale mailbox permissions or unavailable filters make the saved view return no results. View As omits all personal folders and write controls. See `Views/Catalog.php`.
+- **Waiting.** Waiting on us and Waiting on customer are presets of the same filter mechanism. Active or pending tickets where the customer wrote last await staff, and those where staff wrote last await the customer. The "Waiting for" chip measures elapsed time from Core's last reply clock, falling back to creation. See `Views/Waiting.php`.
+- **Bulk actions.** Tick tickets on one page, a range with Shift, or all of them, and press the icon for Assign, Close, Reopen, Move or Spam in the bar that takes the place of the search. When every ticket is done one line says so. Anything refused is listed by ticket number until it has been read. See `Bulk/Actions.php`. FreeScout maintains history, counters and staff events through `changeUser`, `changeStatus` and `moveToMailbox`. These actions never compose a customer reply.
 - **All Mail and folders.** The navigation link opens All Mail. Inbox is active and pending, Responded is last reply by staff, Closed and Spam use Core statuses, Drafts requires a draft thread, and All Mail includes every published ticket in scope. Folders can overlap. The six counters share one query. See `Services/FolderQuery.php`.
 - **Mailbox and search.** Choose a visible mailbox or search a subject, preview, ticket number, customer address, sender or recipient header, alternate address, customer name or company. Search and mailbox limits apply to every folder count.
-- **Ordering.** Click any built-in heading to switch direction. Mailbox uses name, Customer uses name with email fallback, Conversation uses subject, Assigned uses staff name, Status uses FreeScout's numeric status order and Last Activity uses last reply or creation. The ticket ID breaks ties in the same direction. See `Services/Listing.php`.
+- **Ordering.** Choose an order in the list's menu, and the same one again to turn it round. Mailbox uses name, Customer uses name with email fallback, Conversation uses subject, Assigned uses staff name, Status uses FreeScout's numeric status order and Last Activity uses last reply or creation. The ticket ID breaks ties in the same direction. See `Services/Listing.php`.
 - **Access and View As.** Staff see their visible, nonarchived mailboxes. Restricted staff see tickets assigned to them, created by them or included by Core's assignment filter, such as watched tickets with AssignedOnly. Administrators can inspect an active staff member's scope in read-only mode. The notice and Stop viewing as link return them to their own view. See `Services/Access.php` and `Http/Middleware/InboxGuard.php`.
-- **Needs Attention.** Active and pending tickets older than five days show the flag. Hide Flag dismisses it for five days for the current user. The ticket stays listed.
-- **Screen.** Folders with counts sit in FreeScout's own side menu, which slides in on a phone. Search, the mailbox menu with a color dot for each mailbox, and View As stand above the list. A ticket that is open and waiting on staff is bold and tinted. A flagged one has a marked edge. A narrow list becomes cards with a Sort menu. See `Resources/views/` and `Public/css/inbox.css`.
+- **Needs Attention.** Active and pending tickets older than five days show the flag. The flag takes the place of the card's state, which shows when it is pointed at and in the pane. The card's menu hides it for five days for the current user. The ticket stays listed.
+- **Screen.** Three columns in the order of the company's mail portal: folders, a list of cards, and a reading pane. A card names the customer, the time, the ticket number, subject, one line of text, mailbox, one state, other modules' chips and the assigned person's initials. A blue dot, bold words and a tint mean the customer waits for us. The icons for a card show under the pointer or with the keyboard. With less room the folders become a drawer, and then the list and the ticket take turns in one column. In the standard look the help desk's own menu becomes the strip at the far left on this page. See `Resources/views/screen/`, `Screen/` and `Public/css/screen.css`.
+- **Density.** Each person sets the cards compact, regular or roomy in the list's menu.
 - **Landing.** Manage → Master Inbox → Open All Mail after sign-in. Direct ticket links retain their intended destination. The dashboard remains available at `/?legacy=1`. Turn off the switch to restore the previous landing page immediately.
 
 ## How it is used
@@ -46,6 +47,7 @@ All routes use FreeScout's `web`, `auth` and the module's `InboxGuard` middlewar
 | POST `/master-inbox/views` · `master_inbox.views.create` | Own account, `name` (1–80 characters), built-in status, mailbox, query and registered filters | JSON `url` for the personal folder. Invalid, duplicate or excess views return 422. |
 | POST `/master-inbox/views/{id}/remove` · `master_inbox.views.remove` | Own account, positive personal view ID | JSON `url` for All Mail. Missing or foreign views return 404. Both view handlers return 404 while switched off. |
 | POST `/master-inbox/bulk` · `master_inbox.bulk` | `ids[]` (1–50 distinct positive IDs), `operation` (assign, close, reopen, move, spam), `assignee` for assign or `destination` for move | The query string carries the current list filters and folder. Each locked ticket must still match that selection. JSON lists submitted IDs in `done`, `refused` and `failed`. An already satisfied status or assignment is done without a duplicate event. Invalid input returns 422, disabled returns 404. |
+| POST `/master-inbox/density` · `master_inbox.density` | Own account, `density` of `compact`, `regular` or `roomy` | JSON `success`. Another value returns 422 |
 | POST `/master-inbox/hide-needs-attention/{conversation_id}` · `master_inbox.hide_needs_attention` | Positive decimal ticket ID. Current actor must have update access and an active flag | 200 JSON with boolean `success` and local display string `hidden_until`. A stale or ineligible flag returns 422 with `error` |
 
 List parameters are scalar strings except for the keyed filters.
@@ -63,17 +65,19 @@ List parameters are scalar strings except for the keyed filters.
 
 `masterinbox_entry` defaults off. `Entry/Controller.php` uses `mailbox.folders` and `mailbox.main_folders` with Core's existing templates, navigation and GET `/master-inbox?status=inbox&mailbox={id}`. The switch controls both entries without creating another route, script, template or stored folder. `Entry/Counts.php` groups all counts in one query per request. During migration, verify both links before disabling Inbox Folder through Manage → Modules. To roll back, reactivate Inbox Folder in Manage → Modules, then turn this switch off in Manage → Master Inbox.
 
-`masterinbox_shortcuts` defaults off. When on, POST `/master-inbox/shortcuts` sets the actor's `masterinbox_keys_<user>` option to `enabled=0` or `1`. POST `/master-inbox/shortcuts/{id}` accepts only `mine` and `close` through the selected row's guarded controls. Reply focuses the preview or opens Core's composer. It never sends.
+`masterinbox_shortcuts` defaults off. When on, POST `/master-inbox/shortcuts` sets the actor's `masterinbox_keys_<user>` option to `enabled=0` or `1`. POST `/master-inbox/shortcuts/{id}` accepts only `mine` and `close` through the selected row's guarded controls. Reply focuses the pane or opens Core's composer: a ticket's address ending in `#mi-reply` or `#mi-forward` presses that button on Core's own page. It never sends.
 
-`masterinbox_preview` defaults off. GET `/master-inbox/preview/{id}` returns 20 published messages with an optional `before` cursor. POST accepts `operation` of `assign`, `status`, `note` or `reply`. Messages require a current `revision` and nonempty `body`. Only `reply` with `send=yes` triggers the native customer reply action. `Preview/Message.php` derives recipients and mailbox from the ticket. The composer uses plain text and Core delivery signatures. Open the full ticket for attachments, custom signatures and AI tools.
+`masterinbox_preview` defaults off. GET `/master-inbox/preview/{id}` returns 20 published messages with an optional `before` cursor. The list's `status` goes with it, so another module can offer an action for one folder only. POST accepts `operation` of `assign`, `status`, `note` or `reply`. Messages require a current `revision` and nonempty `body`. Only `reply` with `send=yes` triggers the native customer reply action. `Preview/Message.php` derives recipients and mailbox from the ticket. The composer uses plain text and Core delivery signatures. Attachments are listed for download. Open the full ticket to add one, and for custom signatures and AI tools.
 
-`masterinbox_refresh` defaults off. `masterinbox_interval` is 30 seconds by default, configurable from 15 to 3600. GET `/master-inbox/refresh` accepts the current page filters and a bounded `X-MI-Since` manifest of fragment versions. Unchanged results return 204. Changed fragments and version keys return as JSON. The viewer indicator reads the Core `conv_view` cache. Polling pauses in a hidden tab, during edits and during selection.
+`masterinbox_refresh` defaults off. `masterinbox_interval` is 30 seconds by default, configurable from 15 to 3600. GET `/master-inbox/refresh` accepts the current page filters and a bounded `X-MI-Since` manifest of fragment versions, with the version the page was made with in `release`. A page of another release gets 409 and loads itself again. One that sends a manifest without a version gets 422 and stops asking. Unchanged results return 204. Changed fragments and version keys return as JSON. The viewer indicator reads the Core `conv_view` cache. Polling pauses in a hidden tab, during edits and during selection.
 
 `masterinbox_snooze` defaults off. Run the module migrations before enabling it. POST `/master-inbox/snooze/{id}` accepts `until` as a future local `YYYY-MM-DDTHH:mm` or `wake`. The existing personal state table gains `snoozed_until` and `snoozed_after_thread`. `Snooze/Rules.php` applies the same exclusion to rows, counts and bulk selection.
 
 Manage → Master Inbox has independent switches `filters` (`masterinbox_filters`) and `views` (`masterinbox_views`). Both default to off and accept `1` or `0`. The waiting filter belongs to views. Disabled features omit their controls and reject direct requests.
 
 Manage → Master Inbox also accepts `bulk=1` or `bulk=0` for `masterinbox_bulk`, off by default. Omitted feature switches keep their values. The page, controls and guarded route use the same option.
+
+`masterinbox_density_<user>` holds the density each person chose, `regular` when none.
 
 `masterinbox_landing` is a FreeScout option, off by default. When enabled the successful signed-in dashboard response redirects to `/master-inbox?status=all`. Explicit legacy and alternate UI requests, AJAX, JSON, guest requests and direct ticket links are left alone. Disabling Master Inbox removes its hooks. Extensions save their own settings on their own routes.
 
@@ -97,6 +101,7 @@ The context array holds `all_mode`, `effective_user`, `state_user`, `view_as_use
 | `masterinbox.row_actions` | Filter 3, actions, ticket and context | Append `label` and `url` for a named same-site POST route containing the ticket ID. Receives CSRF token. Suppressed in View As |
 | `masterinbox.bulk_actions` | Filter 3, actions, context and current page rows | Append `label` and `url` for a same-site POST handler. Checkboxes appear only when an action exists. Form sends CSRF token and `ids[]` from this page. Suppressed in View As |
 | `masterinbox.panel` | Action 3, LengthAwarePaginator, context and validated parameters | Echo a rendered Blade fragment beside the list. Escape ticket content and honor read-only mode. Empty output leaves the full width for the list |
+| `masterinbox.place` | Action 3, name of the place, context and ticket (null for the places of the page) | Echo one small control for the places listed under [Named places](#named-places). An empty place leaves no trace |
 | `masterinbox.settings` | Action 1, signed-in administrator | Echo an independent settings section after the landing form. Use a separate authenticated admin POST route, CSRF protection and the shared guard |
 
 An extension route must use the middleware list `['web', 'auth', \Modules\MasterInbox\Http\Middleware\InboxGuard::class]`. Resolve the context on every request with `app(\Modules\MasterInbox\Services\Access::class)->resolveViewContext($request)`. Use `newScopedConversationQuery($context)` before filtering, grouping, counting or paginating. Group OR clauses. Query callbacks receive a nested condition builder, never a replacement for the scoped query.
@@ -134,40 +139,68 @@ An extension point with nothing registered leaves no trace on the page. Several 
 
 | Extension point | Place |
 | --- | --- |
-| Columns | After Last Activity, and after Waiting for where it shows, class `mi-cell-<key>`. The built-in columns give up room first, then the table scrolls sideways. On a phone each value follows its label, and an empty value is left out |
-| Filters | Labeled fields in the panel the Filters button opens. A filter in use is named above the list |
-| Folders | Their own group under All Mail, after the saved views, with counts |
-| Row actions | Small outlined buttons under the ticket's preview text, after the page's own Preview and Snooze |
-| Bulk actions | A bar at the foot of the window while tickets are ticked, with how many, the buttons and Clear |
-| Panel | 300 pixels to the right of the list from a 1200 pixel window, below it on a smaller one. An open ticket preview stands above it and widens the column. Each element printed is set apart by a line. Start one with an `h3` |
+| Columns | On the card and in the pane: each badge a chip, a short text a chip with its label, a longer one a line of its own, class `mi-cell-<key>`. Empty values are left out, and chips that do not fit are counted as "+1" |
+| Filters | Labeled fields in the menu of the filter icon. A filter in use is named above the list |
+| Folders | Their own group, More folders, under the inbox's own, with counts |
+| Row actions | The menu at the end of a card's icons, and the menu of the pane |
+| Bulk actions | The menu at the end of the selection bar |
+| Panel | The reading pane while no ticket is open. Each element printed is set apart by a line. Start one with an `h3` |
 | Settings section | Under the landing form. Each element printed is set apart by a line. Start one with an `h3` and use Core's `form-horizontal` |
+
+### Named places
+
+A later module adds a control by echoing it on `masterinbox.place` for one of these names. The inbox ships all of them empty.
+
+| Name | Place | Meant for |
+| --- | --- | --- |
+| `page_command` | Above the three columns, over their full width | A command box |
+| `page_notice` | At the end of the page, outside the columns. Position it yourself | A notice with Undo |
+| `list_top` | Between the search and the first card | A banner or quick filters |
+| `card_mark` | After the customer's name on a card | A star |
+| `card_actions` | After the last icon of a card | One more icon |
+| `pane_actions` | After the icons on top of the pane | One more icon |
+| `compose_actions` | Left of Cancel and Send in the answer box | Send later |
+
+Give an icon the class `mi-ib` with a `title` and an `aria-label`. On `card_*` and the pane's places the third argument is the ticket. Cards and the pane are redrawn, so listen on `#master-inbox` and never on the control itself.
+
+```php
+\Eventy::addAction('masterinbox.place', function ($name, $context, $ticket) {
+    if ($name === 'card_mark' && !$context['view_as_id']) {
+        echo view('stars::star', compact('ticket'))->render();
+    }
+}, 20, 3);
+```
 
 ## Styling the page
 
-`Public/css/inbox.css` is loaded only on the inbox and its settings page. It holds every color and size as a named property with a default. Set a property on `:root`, `html` or `body` to change it. The defaults have no weight of their own, so any rule wins. Surfaces, text and accent follow the Themes module's `--ht-` colors when a theme is on, and the standard look when none is. Names stay the same between versions. A name that begins with `--_` is private.
+`Public/css/screen.css` is loaded only on the inbox and its settings page. It holds every color and size as a named property with a default. Set a property on `:root`, `html` or `body` to change it. The defaults have no weight of their own, so any rule wins. Surfaces, text and accent follow the Themes module's `--ht-` colors when a theme is on, and the mail portal's look when none is. Names stay the same within a major version. A name that begins with `--_` is private.
 
 | Property | What it colors or sizes |
 | --- | --- |
-| `--mi-surface`, `--mi-surface-alt` | The ground of a pill, then headings, staff messages and small counts |
-| `--mi-sheet` | The solid ground of what lies over the page: the preview on a small window, the bulk bar and the dialogs. Never set it see-through |
-| `--mi-hover`, `--mi-row-waiting` | A row under the pointer, and an open ticket waiting on staff |
+| `--mi-surface`, `--mi-surface-alt` | The ground of the list and the pane, then the headings of the settings page |
+| `--mi-side` | The ground of the folder column and of the strip |
+| `--mi-sheet` | The solid ground of what lies over the page: menus, the drawer and dialogs, and of fields. Never set it see-through |
+| `--mi-hover`, `--mi-selected` | What is pointed at, then the open folder, the open ticket and the selection bar |
+| `--mi-row-waiting` | A card that waits for us |
 | `--mi-line` | Every dividing line |
-| `--mi-text`, `--mi-muted` | Text, and second text such as previews and labels |
-| `--mi-link`, `--mi-accent` | The heading in use and a pointed-at subject, then the top edge of the bulk bar, the mark of a chosen ticket and the tint of a ticked one |
-| `--mi-waiting`, `--mi-responded`, `--mi-attention` | Marks for Awaiting Reply, Responded and Needs Attention |
-| `--mi-active`, `--mi-pending`, `--mi-closed`, `--mi-spam` | Marks for the four statuses |
-| `--mi-note` | The mark and tint of an internal note in the preview |
-| `--mi-tint` | How strongly a mark tints its pill, a ticked row or a note, default `16%` |
-| `--mi-tone-1`, `--mi-tone-2`, `--mi-tone-3`, `--mi-tone-4`, `--mi-tone-5`, `--mi-tone-6`, `--mi-tone-7`, `--mi-tone-8`, `--mi-tone-9`, `--mi-tone-10`, `--mi-tone-11`, `--mi-tone-12` | Mailbox dots. A mailbox takes the tone of its ID divided by twelve, remainder plus one |
-| `--mi-radius`, `--mi-pill-radius` | Corners of boxes, and of pills |
-| `--mi-row-pad`, `--mi-gap` | Room above and below a row, and the page's edges |
-| `--mi-size`, `--mi-title-size`, `--mi-strong` | Text size, folder title size, and the weight of what stands out |
-| `--mi-shadow`, `--mi-panel-width` | The shadow of the bulk bar and of the preview over the list, and the panel's width |
-| `--mi-preview-width` | The least width of the preview beside the list, default `500px`. The list keeps up to 640 pixels, shown as cards |
+| `--mi-text`, `--mi-muted` | Text, and second text such as previews, times and labels |
+| `--mi-link`, `--mi-accent` | Links, then the waiting dot, the mark of the open ticket and the focus |
+| `--mi-accent-fill`, `--mi-on-accent` | A main button, and the words on it |
+| `--mi-active`, `--mi-pending`, `--mi-closed`, `--mi-spam` | The four states. Spam also marks its icon and an error |
+| `--mi-attention`, `--mi-waiting`, `--mi-responded` | Needs attention, the icons of waiting on us and snoozed, and those of waiting on the customer and other viewers |
+| `--mi-note` | An internal note, and notices above the list |
+| `--mi-tint` | How strongly a mark tints its chip or a ticked card, default `13%` |
+| `--mi-tone-1`, `--mi-tone-2`, `--mi-tone-3`, `--mi-tone-4`, `--mi-tone-5`, `--mi-tone-6`, `--mi-tone-7`, `--mi-tone-8`, `--mi-tone-9`, `--mi-tone-10`, `--mi-tone-11`, `--mi-tone-12` | Mailbox dots, badges and the ground of initials. Each takes the tone of its ID divided by twelve, remainder plus one |
+| `--mi-face-shade`, `--mi-face-text` | What the ground of initials is mixed with, and the letters on it |
+| `--mi-radius`, `--mi-pill-radius` | Corners of controls and menus, and of chips |
+| `--mi-row-pad`, `--mi-pane-pad`, `--mi-gap` | Room above and below a card, at the sides of the pane, and at the edges of the settings page |
+| `--mi-size`, `--mi-title-size`, `--mi-strong` | Text size, the subject in the pane, and the weight of what stands out |
+| `--mi-bar-height`, `--mi-side-width`, `--mi-list-width` | The three bars on top, the folder column, and the list beside the pane |
+| `--mi-shadow` | The shadow of menus and of the drawer |
 
-Marks appear as a dot and a tint; the word beside them always uses `--mi-text`. Buttons, fields, menus, notices and the folder menu are Core's own and take a theme's Core styling.
+The page fills the window and lays itself out by the room the frame leaves it: three columns from 1120 pixels, two from 760, one below.
 
-Stable hooks for scripts and themes: `#master-inbox[data-readonly]`, `.mi-table`, `tr[data-ticket]`, `.mi-ticket`, `.mi-attention-badge`, `#mi-bulk`, `#mi-panel`, `#mi-preview`, `#mi-filters`, `#mi-keys`, `#mi-view-dialog` and `#mi-settings`. Every cell and heading has its own class: `.mi-cell-select`, `.mi-cell-mailbox`, `.mi-cell-customer`, `.mi-cell-conversation`, `.mi-cell-assigned`, `.mi-cell-status` and `.mi-cell-activity`. Rows carry `.mi-row-waiting`, `.mi-row-attention` and, while previewed, `.mi-row-open`. Messages carry `.mi-message-customer`, `.mi-message-staff` or `.mi-message-note`. Never address a cell by its position.
+Stable hooks for scripts and themes: `body.mi-screen` on this page only, `#master-inbox[data-readonly]`, `.mi-card[data-ticket]`, `.mi-ticket`, `#mi-bulk`, `#mi-panel`, `#mi-preview`, `[data-mi-open]`, `#mi-filters`, `#mi-keys`, `#mi-view-dialog` and `#mi-settings`. A card carries `.mi-waiting`, `.mi-ticked`, `.mi-current` or `.mi-open-card`, and its chips `.mi-box`, `.mi-state-<state>` and `.mi-cell-<key>`. Messages carry `.mi-message-customer`, `.mi-message-staff` or `.mi-message-note`. `#master-inbox` triggers the jQuery event `mi:refreshed` after its cards were redrawn.
 
 ## What it calls
 
@@ -177,23 +210,19 @@ The provider registers `menu.append`, `menu.manage.append` and `middleware.web.c
 
 - `Providers/` registers routes, views, migrations and hooks.
 - `Http/` handles authenticated requests and guards View As. `Services/` owns queries, access rules and feature switches.
-- `Resources/views/` renders the inbox and settings; `partials/` holds the folder menu, toolbar, ticket row, script and style link. `Public/css/inbox.css` is the one style sheet. `Database/Migrations/` contains the flag and saved-view migrations. `Tests/` holds a standalone isolated suite.
+- `Resources/views/screen/` renders the inbox, one file for each part. `Screen/` decides what those parts show: `Card` the words of a card, `Folders` the groups, `Actions` which icon uses which guarded route, `Density`, `Places`, `Icons` and `Assets`. `Public/js/` holds one script for each job, and `screen.js` what they share. `Public/css/screen.css` is the one style sheet. `Database/Migrations/` contains the flag and saved-view migrations. `Tests/` holds a standalone isolated suite.
 
-- `Bulk/`, `Filters/`, `Views/` and `Extensions/` hold the action, query input, view and extension behavior. Their Blade partials and scripts live under `Resources/views/`.
+- `Bulk/`, `Filters/`, `Views/` and `Extensions/` hold the action, query input, view and extension behavior. `Preview/` serves the reading pane and `Refresh/` the changed parts of the page.
 
 ## Tests
 
-The snooze and refresh suites simulate users, time and viewer data. Preview runs real FreeScout note, status and assignment actions on synthetic tickets and checks only the reply payload. Shortcuts simulate requests and exercise real Core assignment and close. Entry checks the native FreeScout folder collections on synthetic mailboxes. Browser interaction is a separate manual check.
+The snooze and refresh suites simulate users, time and viewer data. Preview runs real FreeScout note, status and assignment actions on synthetic tickets and checks only the reply payload. Shortcuts simulate requests and exercise real Core assignment and close. Entry checks the native FreeScout folder collections on synthetic mailboxes. 
 
-**Entry manual check on a disposable test desk.** Open a mailbox sidebar, follow Inbox and compare its count with the filtered list. Open `/?legacy=1`, use the same mailbox's Inbox link, and check the same count and destination.
+**In a browser.** `Tests/browser.mjs` uses the inbox as a person does, at four sizes, in the standard look and each look of the Themes module, light and dark: every icon, menu, dialog and key, a range, snooze, views, filters, View As, and a note, status and assignment on test tickets. It saves a picture of each step and reports text that is hard to read, a control without a name, one under something else and a word cut off. `Tests/preview.php` answers its pages from the command line on the real help desk, for one staff member, with settings held in memory: no address is opened and nobody else sees it. It has no network, sends no mail, tells no module about a change, refuses every reply, and takes back every change that is not a note, status or assignment on the test tickets named or a setting of that staff member's own screen. Put the test tickets back afterwards.
 
-**Shortcuts manual check on a disposable test desk.** Choose Shortcuts, check J/K, O, M, C, R and / on disposable tickets, then type the keys in a field and confirm nothing fires. Use ? and turn shortcuts off for yourself.
-
-**Preview manual check on a disposable test desk.** Choose Preview, read Older messages, assign, change status, and add a private note. Type a reply and verify that typing never sends. Leave it unsent. Check View As has no write controls.
-
-**Refresh manual check on a disposable test desk.** Open the list and use another test account to open a synthetic ticket. Observe the viewer indicator, change its status, then hide the list tab and confirm polling pauses.
-
-**Snooze manual check on a disposable test desk.** Choose Snooze on a test row, set a future time and Apply. Open Snoozed, check another account still sees the ticket, then choose Unsnooze.
+```sh
+MI_RUN="<words that run a command as the site's user>" MI_STORE=<folder for the session> MI_SEARCH="<words that list the test tickets first>" node Modules/MasterInbox/Tests/browser.mjs <help desk folder> <address> <playwright package> <pictures folder> <staff ID> <four ticket IDs, with commas>
+```
 
 Run from the FreeScout application root with the local PHP 8.2 binary. Omit the extension flag if PDO SQLite is loaded already.
 
@@ -204,6 +233,7 @@ Run from the FreeScout application root with the local PHP 8.2 binary. Omit the 
 Run each feature suite in a fresh process from the same root.
 
 ```sh
+/opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Screen\ScreenTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Bulk\ActionsTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Entry\EntryTest());'
 /opt/alt/php82/usr/bin/php -d extension=pdo_sqlite -d display_errors=1 -d error_reporting=22527 -r 'require "vendor/autoload.php"; (new Modules\MasterInbox\Tests\BaseTest())->run(new Modules\MasterInbox\Tests\Shortcuts\KeysTest());'

@@ -3,6 +3,11 @@
 namespace Modules\MasterInbox\Refresh;
 
 use App\Conversation;
+use Modules\MasterInbox\Screen\Actions;
+use Modules\MasterInbox\Screen\Density;
+use Modules\MasterInbox\Screen\Folders;
+use Modules\MasterInbox\Services\Access;
+use Modules\MasterInbox\Services\Features;
 
 /** Share the same list presentation between the original page and background reads. */
 class Presenter
@@ -32,7 +37,7 @@ class Presenter
         $keys = app(\Modules\MasterInbox\Shortcuts\Preference::class)->enabled();
         $readonly = (bool)$context['view_as_id'];
         $status = $params['status'];
-        $manageViews = !$readonly && \Modules\MasterInbox\Services\Features::enabled('views');
+        $manageViews = !$readonly && Features::enabled('views');
         $folder = $folders[$status] ?? ucfirst($status);
         // An address of this list with some of its parameters changed. Null leaves one out.
         $link = function ($changes) use ($params) {
@@ -43,7 +48,7 @@ class Presenter
         };
         $narrowed = isset($params['q']) || isset($params['mailbox']) || isset($params['filters']);
         $clear = $link(['q' => null, 'mailbox' => null, 'filters' => null]);
-        // A heading sorts, except one that another module added for display only.
+        // A column gives an order, except one that another module added for display only.
         $sortable = array_filter($columns, function ($key) use ($extensions) {
             return !isset($extensions['columns'][$key]) || isset($extensions['columns'][$key]['sort']);
         }, ARRAY_FILTER_USE_KEY);
@@ -51,7 +56,22 @@ class Presenter
         $turn = function ($key) use ($params) {
             return $params['sort'] === $key && $params['direction'] === 'asc' ? 'desc' : 'asc';
         };
-        $arrow = $params['direction'] === 'asc' ? '↑' : '↓';
-        return $data + compact('keys', 'readonly', 'status', 'manageViews', 'folder', 'link', 'tone', 'narrowed', 'clear', 'sortable', 'turn', 'arrow');
+        return $data + $this->parts($data, $keys, $readonly, $link, $manageViews)
+            + compact('keys', 'readonly', 'status', 'manageViews', 'folder', 'link', 'tone', 'narrowed', 'clear', 'sortable', 'turn');
+    }
+
+    /** What the folder column, the cards and their menus are drawn from. */
+    private function parts(array $data, $keys, $readonly, callable $link, $manageViews)
+    {
+        ['context' => $context, 'params' => $params, 'extensions' => $extensions] = $data;
+        $actions = app(Actions::class)->available($params, $readonly, $keys);
+        // The bulk picker has read the same people for the same page already.
+        $picker = collect($data['bulk'])->first(function ($item) { return !empty($item['picker']); });
+        $people = isset($actions['assign']) ? ($picker['staff'] ?? app(Access::class)->staff(collect($data['conversations']->items())->pluck('mailbox_id')->unique())) : [];
+        return compact('actions', 'people') + [
+            'density' => app(Density::class)->current(),
+            'groups' => app(Folders::class)->groups($data['folders'], $data['counts'], $extensions, $params, $link, $manageViews),
+            'mailboxes' => app(Folders::class)->mailboxes($context, $params, $link),
+        ];
     }
 }

@@ -25,8 +25,15 @@ class KeysTest extends FeatureTest
         $base->denied('invalid preference', 422, fn() => $pref('yes'));
         $base->denied('invalid operation', 422, fn() => $action($this->own->id, 'reply'));
         $html = $base->visit('/master-inbox')->getContent();
-        $base->check('help list complete', substr_count($html, '<kbd>') === 8 && str_contains($html, 'isContentEditable'));
-        $base->check('dialog outside the list', strpos($html, 'id="mi-keys"') > strpos($html, 'mi-body'));
+        $help = strstr($html, 'id="mi-keys"');
+        $keys = fn($help) => preg_match_all('/<p><kbd>([^<]+)<\/kbd>/', $help, $found) ? $found[1] : [];
+        $base->check('help lists only the keys whose action is on', $keys($help) === ['J', 'K', 'Enter', 'U', '/', '?', 'O', 'R', 'N', 'F', 'M', 'E']
+            && str_contains(file_get_contents(dirname(__DIR__, 2).'/Public/js/keys.js'), 'isContentEditable'));
+        $this->switches(['bulk' => '1', 'snooze' => '1', 'preview' => '1']);
+        $base->check('and all of them with every switch on', array_slice($keys(strstr($base->visit('/master-inbox')->getContent(), 'id="mi-keys"')), 6)
+            === ['O', 'R', 'N', 'F', 'M', 'A', 'E', 'B', 'V', '!', 'X', 'Shift J', 'Shift K', 'Esc']);
+        $this->switches(['bulk' => '0', 'snooze' => '0', 'preview' => '0']);
+        $base->check('dialog outside the list', strpos($html, 'id="mi-keys"') > strpos($html, 'class="mi-foot"'));
         $pref('0');
         $base->denied('personal opt out blocks shortcuts', 404, fn() => $action($this->own->id, 'mine'));
         $base->check('opt in remains available', str_contains($base->visit('/master-inbox')->getContent(), 'Turn on for me'));
@@ -36,7 +43,7 @@ class KeysTest extends FeatureTest
         auth()->setUser($this->admin);
         $pref('1');
         $html = $base->visit('/master-inbox?view_as='.$this->restricted->id)->getContent();
-        $base->check('read only buttons absent', !str_contains($html, 'data-mi-quick="'));
+        $base->check('read only buttons absent', !str_contains($html, 'data-mi-do=') && str_contains($html, 'data-actions="{}"'));
         $base->denied('read only preference', 403, fn() => $pref('0'));
         $base->denied('read only action', 403, fn() => $action($this->own->id, 'close'));
         $base->visit('/master-inbox?view_as=0');
@@ -45,6 +52,6 @@ class KeysTest extends FeatureTest
         $action($this->own->id, 'close');
         $base->check('Core close', $this->own->fresh()->status == Conversation::STATUS_CLOSED);
         $this->large();
-        $base->check('one set of keys per visible row', substr_count($base->visit('/master-inbox')->getContent(), 'data-mi-quick="') === 50);
+        $base->check('one set of icons per visible card', substr_count($base->visit('/master-inbox')->getContent(), 'data-mi-do="close"') === 50);
     }
 }

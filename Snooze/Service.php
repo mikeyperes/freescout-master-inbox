@@ -5,6 +5,7 @@ namespace Modules\MasterInbox\Snooze;
 use App\Thread;
 use Illuminate\Support\Facades\DB;
 use Modules\MasterInbox\Services\Access;
+use Modules\MasterInbox\Services\Features;
 
 /** Persist a deadline in the actor's timezone independently of Hide Flag. */
 class Service
@@ -17,6 +18,17 @@ class Service
         $date = \DateTimeImmutable::createFromFormat('!'.$format, $value, new \DateTimeZone($actor->timezone ?: config('app.timezone')));
         abort_unless($date && $date->format($format) === $value && $date->getTimestamp() > time(), 422);
         return $date->setTimezone(new \DateTimeZone(config('app.timezone')))->format('Y-m-d H:i:s');
+    }
+
+    /** Until when the person whose inbox this is has put a ticket away, by the same rule as the Snoozed folder; null when it is awake. */
+    public function until(array $context, $ticket)
+    {
+        if (!Features::enabled('snooze') || empty($ticket->mi_until)) {
+            return null;
+        }
+        $asleep = app(Access::class)->newScopedConversationQuery($context)->where('conversations.id', $ticket->id)
+            ->where(function ($group) { app(Rules::class)->sleeping($group); })->exists();
+        return $asleep ? \Carbon\Carbon::parse($ticket->mi_until) : null;
     }
 
     /** Lock the ticket while recording the last customer thread and deadline. */

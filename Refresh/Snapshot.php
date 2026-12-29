@@ -12,12 +12,12 @@ class Snapshot
         $data['fragment'] = true;
         $parts = [];
         foreach (['frame', 'title', 'bulk', 'menu'] as $key) {
-            $parts[$key] = view('masterinbox::refresh.'.$key, $data)->render();
+            $parts[$key] = view('masterinbox::screen.'.$key, $data)->render();
         }
         $order = [];
         foreach ($data['conversations'] as $ticket) {
             $order[] = $ticket->id;
-            $parts['r'.$ticket->id] = view('masterinbox::partials.row', $data + ['ticket' => $ticket])->render();
+            $parts['r'.$ticket->id] = view('masterinbox::screen.card', $data + ['ticket' => $ticket])->render();
         }
         $parts['order'] = $order;
         $versions = array_map(function ($part) {

@@ -1,2 +1,0 @@
-{{-- Keep the list full width until a preview is requested. The script fills this part and names what happens while it loads. --}}
-<section id="mi-preview" aria-label="{{ __('Ticket preview') }}" data-discard="{{ __('Discard the unsent text?') }}" data-error="{{ __('Unable to load this ticket.') }}" data-loading="{{ __('Loading the ticket…') }}" data-close="{{ __('Close preview') }}" aria-live="polite"></section>

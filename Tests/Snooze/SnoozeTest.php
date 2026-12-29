@@ -18,7 +18,7 @@ class SnoozeTest extends FeatureTest
         $post = fn($until) => $base->visit($path, 'POST', ['until' => $until]);
         $future = now()->addDay()->format('Y-m-d\TH:i');
         $base->denied('disabled route', 404, fn() => $post($future));
-        $base->check('no disabled controls', !str_contains($base->visit('/master-inbox')->getContent(), 'mi-snooze'));
+        $base->check('no disabled controls', !str_contains($base->visit('/master-inbox')->getContent(), 'mi-pick-snooze'));
         $this->switches(['snooze' => '1', 'views' => '1']);
         $base->visit('/master-inbox?view_as='.$this->restricted->id);
         $base->denied('read only', 403, fn() => $post($future));
@@ -36,12 +36,17 @@ class SnoozeTest extends FeatureTest
             && $sleep['counts']['all'] === $before['all'] - 1 && $sleep['counts']['waiting_us'] === $before['waiting_us'] - 1);
         $base->check('wake control', str_contains($base->visit('/master-inbox?status=snoozed')->getContent(), 'Unsnooze'));
         $html = $base->visit('/master-inbox?status=snoozed')->getContent();
-        $base->check('deadline shown without pausing the refresh', str_contains($html, 'mi-until') && str_contains($html, 'Until ')
-            && !str_contains($html, 'mi-when') && str_contains($base->visit('/master-inbox')->getContent(), 'mi-when hidden'));
+        $base->check('deadline on the card, and one list of times for every card', str_contains($html, 'class="mi-until"') && str_contains($html, 'Until ')
+            && substr_count($html, 'id="mi-pick-snooze"') === 1 && str_contains($base->visit('/master-inbox')->getContent(), 'data-mi-pick="snooze"'));
+        $pane = app(\Modules\MasterInbox\Snooze\Service::class);
+        $context = app(\Modules\MasterInbox\Services\Access::class)->resolveViewContext(request());
+        $asleep = fn() => $pane->until($context, app(\Modules\MasterInbox\Services\Access::class)->ticket($context, $this->own->id));
+        $base->check('the pane knows the deadline', $asleep() && $asleep()->format('Y-m-d\TH:i') === $future);
         auth()->setUser($this->admin);
         $base->check('other user unaffected', $base->listing()['counts']['snoozed'] === 0);
         auth()->setUser($this->restricted);
         $post('wake');
+        $base->check('and that it is awake again', $asleep() === null);
         $base->check('manual wake retains dismissal', $base->listing()['counts'] === $before
             && DB::table('master_inbox_user_states')->whereNotNull('needs_attention_hidden_until')->exists());
         $post($future);

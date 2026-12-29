@@ -25,6 +25,12 @@ class InboxController extends Controller
     {
         $authUser = auth()->user();
         $context = $access->resolveViewContext($request);
+        // Summary: counts the open tickets of each mailbox before anything else of this page.
+        // Issue: counted later, for the folder column, it asked every module for its columns again, and those then dropped what they had
+        // loaded for the page: one read for each card in place of one for all.
+        // Solution: the count is kept for the request, so asking first leaves the page's own call the last one.
+        // Test: the Ticket tags module's ScaleTest, "50 badges in one relationship read", and Screen/ScreenTest, "asked for columns again".
+        app(\Modules\MasterInbox\Entry\Counts::class)->visible();
         $extensions = $listing->extensions($context);
         $params = $listing->parameters($request, $context, $extensions);
         $status = $params['status'];
@@ -66,7 +72,7 @@ class InboxController extends Controller
         if (\Modules\MasterInbox\Services\Features::enabled('refresh')) {
             $data['snapshot'] = app(\Modules\MasterInbox\Refresh\Snapshot::class)->capture($data);
         }
-        return view('masterinbox::inbox', $data);
+        return view('masterinbox::screen.page', $data);
     }
 
     /** Dismiss an old attention flag only for the current user. */

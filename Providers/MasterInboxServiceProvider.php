@@ -19,11 +19,6 @@ class MasterInboxServiceProvider extends ServiceProvider
         \Eventy::addFilter('mailbox.folders', [$entry, 'sidebar'], 50, 2);
         \Eventy::addFilter('mailbox.main_folders', [$entry, 'dashboard'], 50, 2);
         \Eventy::addAction('javascript', [new \Modules\MasterInbox\Shortcuts\Preference(), 'compose']);
-        \Eventy::addAction('masterinbox.panel', function () {
-            if (Features::enabled('preview')) {
-                echo view('masterinbox::preview.panel')->render();
-            }
-        });
         $snooze = new \Modules\MasterInbox\Snooze\Rules();
         \Eventy::addFilter('masterinbox.folders', [$snooze, 'folders']);
         \Eventy::addFilter('masterinbox.exclusions', [$snooze, 'exclusions']);
@@ -66,7 +61,11 @@ class MasterInboxServiceProvider extends ServiceProvider
             }
 
             $isActive = \Route::currentRouteName() === 'master_inbox.index';
-            $activeClass = $isActive ? ' class="active"' : '';
+            if ($isActive && !session('masterinbox_view_as') && !request()->input('view_as')) {
+                // Opens the list of mailboxes on the page (screen/compose), as the mail portal's first button does.
+                echo '<li class="mi-strip-new"><a href="#mi-new"><i class="glyphicon glyphicon-pencil"></i> '.e(__('New ticket')).'</a></li>';
+            }
+            $activeClass = $isActive ? ' class="active mi-strip-inbox"' : '';
 
             echo '<li' . $activeClass . '>';
             echo '<a href="' . route('master_inbox.index') . '">';

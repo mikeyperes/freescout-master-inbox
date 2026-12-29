@@ -1,3 +1,18 @@
+## 2.0.0 - 2026-12-29
+
+- Changed: the whole screen, in the structure and flow of the company's mail portal. Folders, a list of cards and a reading pane stand side by side, each scrolling on its own. With less room the folders become a drawer, and on a phone the list and the ticket take turns.
+- Changed: a card replaces the table's seven columns. Mailbox, one state and tags are chips, the assigned person is initials with the full name on hover, and "waiting on us" is one mark in place of a second label.
+- Changed: actions are icons on the card under the pointer and on top of the pane, each named for the keyboard and a screen reader. Nothing asks twice: an icon in the selection bar acts at once.
+- Changed: folders stand in groups, with the mailboxes and their open tickets among them. View As is the switcher on top of them. Search and filters share one box.
+- Added: a density for each person, a range with Shift, attachments in the pane, a "New ticket" entry on this page, and the keys Enter, N, F, A, E, B, V, !, X, Shift with J or K, U and Esc.
+- Added: unsent text stays with its ticket while another one is read, and the browser asks before it would be lost.
+- Added: the hook `masterinbox.place` with seven named places for controls of later modules.
+- Added: `Tests/browser.mjs` uses the inbox in a real browser through `Tests/preview.php`, unseen by anyone else.
+- Added: the style properties `--mi-side`, `--mi-selected`, `--mi-accent-fill`, `--mi-on-accent`, `--mi-face-shade`, `--mi-face-text`, `--mi-pane-pad`, `--mi-bar-height`, `--mi-side-width` and `--mi-list-width`.
+- Fixed: Reply without the preview opened a ticket without its reply box when FreeScout sent the person on to another folder of it.
+- Fixed: a page left open over an update takes no parts of the new release. It loads itself again.
+- Removed: the table and its cell classes, the text links under rows, the "Choose action, Apply" bar, the style sheet `inbox.css`, the address parameter `mi_compose`, and the style properties `--mi-panel-width` and `--mi-preview-width`. A script that looked for `tr[data-ticket]` finds `.mi-card[data-ticket]`.
+
 ## 1.11.0 - 2026-12-28
 
 - Added: `masterinbox.page_loaded` supplies the current authorized page and viewer context before any row renders, including refresh and View As.

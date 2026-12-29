@@ -45,9 +45,11 @@ final class BaseTest
                 'guards' => ['web' => ['driver' => 'session', 'provider' => 'users']],
                 'providers' => ['users' => ['driver' => 'eloquent', 'model' => User::class]],
             ],
+            'filesystems' => ['default' => 'local', 'disks' => ['local' => ['driver' => 'local', 'root' => $this->compiled, 'url' => 'https://inbox.invalid/storage']]],
             'view' => ['paths' => [__DIR__, $root.'/resources/views'], 'compiled' => $this->compiled],
         ]));
         Facade::setFacadeApplication($app);
+        // No private file of the help desk can be reached: the only disk is the empty folder of this run.
         foreach ([
             'Eventy' => \TorMorten\Eventy\Facades\Events::class, 'Route' => Route::class,
             'DB' => DB::class, 'Helper' => \App\Misc\Helper::class,
@@ -342,18 +344,31 @@ final class BaseTest
         auth()->setUser(User::findOrFail(1));
         $html = $this->visit('/master-inbox?q=Alpha')->getContent();
         $this->check('six folders with counts and one current', substr_count($html, 'mi-folder-count') === 6 && substr_count($html, 'aria-current="page"') === 1);
-        $this->check('six sortable headings', substr_count($html, 'aria-sort=') === 6 && substr_count($html, 'aria-sort="descending"') === 1);
-        $cells = array_map(function ($key) use ($html) {
-            return substr_count($html, '<td class="mi-cell-'.$key.'"');
-        }, array_keys(Listing::COLUMNS));
-        $this->check('every ticket has six named cells', $cells === array_fill(0, 6, 6));
-        $this->check('mailbox dot, state and attention marks', str_contains($html, 'mi-dot mi-tone-2') && str_contains($html, 'mi-state-pending')
-            && str_contains($html, 'mi-state-responded') && str_contains($html, 'mi-state-waiting') && str_contains($html, 'mi-row-attention'));
-        $this->check('mailbox menu keeps folder and search', (bool)preg_match('/status=all&amp;[^"]*q=Alpha&amp;mailbox=2"/', $html));
-        $form = substr($html, strpos($html, '<form class="mi-field"'), 420);
-        $this->check('View As keeps folder and search', str_contains($form, 'name="status" value="all"') && str_contains($form, 'name="q" value="Alpha"'));
-        $empty = ['mi-bulk"', 'ids[]"', 'data-mi-all ', 'id="mi-panel"', 'mi-with-panel', 'mi-cell-more', 'mi-field"><label'];
-        $this->check('empty extension points leave nothing', str_replace($empty, '', $body = strstr($html, '(function ($)', true)) === $body);
+        $menu = strstr(strstr($html, 'id="mi-list-menu"'), '</div>', true);
+        $this->check('six orders, the one in use with its direction', substr_count($menu, '<a href=') === 6 && substr_count($menu, 'aria-current="true"') === 1
+            && str_contains($menu, 'Descending') && str_contains($menu, 'sort=activity&amp;direction=asc'));
+        $cards = preg_split('/(?=<li data-ticket=)/', $html);
+        array_shift($cards);
+        $this->check('every card says who, when, what, where, in which state and whose', count($cards) === 6 && !array_filter($cards, function ($card) {
+            foreach (['class="mi-name"', '<time', 'mi-subject', 'class="mi-text"', 'mi-chip mi-box', 'mi-chip mi-state-', 'class="mi-owner'] as $part) {
+                if (substr_count($card, $part) !== 1) {
+                    return true;
+                }
+            }
+            return false;
+        }));
+        $this->check('one state chip, with the flag in its place where one shows', substr_count($html, 'mi-chip mi-state-attention" title="Active, quiet') + substr_count($html, 'mi-chip mi-state-attention" title="Pending, quiet') === 3
+            && str_contains($html, 'mi-state-closed" title="Status: Closed"') && !str_contains($html, 'Awaiting Reply'));
+        $this->check('waiting on us is one mark, on open tickets the customer wrote on', substr_count($html, '<span class="sr-only">Waiting on us</span>') === substr_count($html, 'mi-card mi-waiting"')
+            && substr_count($html, 'mi-card mi-waiting"') === 2);
+        $this->check('the assigned person is initials with the full name', str_contains($html, 'title="Assigned to Ada Staff" aria-label="Assigned to Ada Staff">AS</span>'));
+        $this->check('mailbox entry keeps folder and search', (bool)preg_match('/status=all&amp;[^"]*q=Alpha&amp;mailbox=2"/', $html));
+        $as = strstr(strstr($html, 'id="mi-as"'), '</div>', true);
+        $this->check('View As keeps folder and search', (bool)preg_match('/status=all&amp;[^"]*q=Alpha&amp;view_as=2"/', $as));
+        $empty = ['mi-bulk"', 'ids[]"', 'data-mi-all', 'id="mi-panel"', 'mi-place', 'mi-pill', 'mi-pane"'];
+        $this->check('empty extension points and places leave nothing', str_replace($empty, '', $html) === $html);
+        $this->unnamed($html);
+        $this->check('every icon used is drawn', !array_diff($this->icons($html), array_keys(\Modules\MasterInbox\Screen\Icons::SHAPES)));
         $settings = $this->visit('/master-inbox/settings')->getContent();
         $names = array_merge(['landing'], array_keys(Features::PARTS));
         $this->check('every switch once, with its line of help', $names === array_values(array_filter($names, function ($key) use ($settings) {
@@ -369,8 +384,11 @@ final class BaseTest
         auth()->setUser(User::findOrFail(4));
         $this->check('folder without tickets is named', str_contains($this->visit('/master-inbox?status=spam')->getContent(), 'There are no tickets in Spam.'));
 
-        $css = file_get_contents(dirname(__DIR__).'/Public/css/inbox.css');
-        $this->check('style sheet on both pages', str_contains($html, 'modules/masterinbox/css/inbox.css?v=') && str_contains($settings, 'modules/masterinbox/css/inbox.css?v='));
+        $css = file_get_contents(dirname(__DIR__).'/Public/css/screen.css');
+        $version = json_decode(file_get_contents(dirname(__DIR__).'/module.json'), true)['version'];
+        $this->check('style sheet on both pages, with the version', str_contains($html, 'modules/masterinbox/css/screen.css?v='.$version.'-') && str_contains($settings, 'modules/masterinbox/css/screen.css?v='.$version.'-'));
+        preg_match_all('/<script src="[^"]*js\/(\w+)\.js\?v=([^"-]+)-\d+"/', $html, $scripts);
+        $this->check('only the scripts this page needs, each with the version', $scripts[1] === ['screen', 'list', 'actions'] && array_unique($scripts[2]) === [$version]);
         list($defaults, $rules) = explode("\n}\n", substr($css, strpos($css, ':where(:root)')), 2);
         preg_match_all('/^\s*(--mi-[a-z0-9-]+):/m', $defaults, $defined);
         preg_match_all('/var\((--mi-[a-z0-9-]+)/', $css, $used);
@@ -382,6 +400,23 @@ final class BaseTest
         }));
         // The extension checks that follow expect the person the access checks ended with.
         auth()->setUser(User::findOrFail(3));
+    }
+
+    /** Every button and link that shows only an icon has a name for a screen reader and a hover text. */
+    public function unnamed($html)
+    {
+        preg_match_all('/<(?:button|a) [^>]*class="mi-ib[^>]*>(?:<svg.*?<\/svg>)?(?:<span>[^<]*<\/span>)?/s', $html, $icons);
+        $bad = array_filter($icons[0], function ($icon) {
+            return !str_contains($icon, 'title="') || (!str_contains($icon, 'aria-label="') && !str_contains($icon, '<span>'));
+        });
+        $this->check('every icon button is named ('.count($icons[0]).')', $icons[0] && !$bad);
+    }
+
+    /** The names of all icons a page points to. */
+    public function icons($html)
+    {
+        preg_match_all('/href="#mi-i-([a-z-]+)"/', $html, $used);
+        return array_unique($used[1]);
     }
 
     /** Fill every extension point with three more items, as when several feature modules are on together. */
@@ -419,11 +454,12 @@ final class BaseTest
             sort($sorted);
             $this->check('three more '.$kind.' in order', !in_array(false, $at, true) && $at === $sorted && substr_count($html, ucfirst($kind).' three') >= $least);
         }
-        $this->check('added filters stand in the filter panel', strpos($html, 'id="mi-filters"') < strpos($html, 'name="filters[more_one]"')
-            && str_contains($html, 'data-target="#mi-filters"'));
-        $this->check('one checkbox a ticket and one for all', substr_count($html, 'form="mi-bulk" name="ids[]"') === 6
-            && substr_count($html, '<input type="checkbox" data-mi-all') === 1);
-        $this->check('extra column carries its label for phones', str_contains($html, 'data-label="Columns three"'));
+        $this->check('added filters stand in the filter menu', strpos($html, 'id="mi-filters"') < strpos($html, 'name="filters[more_one]"')
+            && str_contains($html, 'popovertarget="mi-filters"'));
+        $this->check('one checkbox a ticket and one for all in each bar', substr_count($html, 'form="mi-bulk" name="ids[]"') === 6
+            && substr_count($html, 'data-mi-all title=') === 2);
+        $this->check('an added column carries its label on the card', substr_count($html, 'mi-cell-more_three mi-chip" title="Columns three: Cell"') === 6);
+        $this->places();
         $this->check('display-only column is not a sort link', !str_contains($html, 'sort=more_one') && str_contains($html, 'sort=fixture_number'));
         $settings = $this->visit('/master-inbox/settings')->getContent();
         $this->check('three more settings sections', substr_count($settings, '<section>') === 3 && str_contains($settings, 'mi-more'));
@@ -431,6 +467,23 @@ final class BaseTest
         $html = $this->visit('/master-inbox?view_as=2')->getContent();
         $this->check('View As shows no checkbox or action', !str_contains($html, 'type="checkbox"') && !str_contains($html, 'Row one') && !str_contains($html, 'Bulk one'));
         $this->visit('/master-inbox?view_as=0');
+    }
+
+    /** Fill every named place and find it once where the README says it stands. */
+    private function places()
+    {
+        $say = function ($name, $context, $ticket) {
+            echo '<i data-in="'.$name.'-'.($ticket ? $ticket->id : 'page').'"></i>';
+        };
+        \Eventy::addAction('masterinbox.place', $say, 20, 3);
+        $html = $this->visit('/master-inbox?q=Alpha')->getContent();
+        $readme = file_get_contents(dirname(__DIR__).'/README.md');
+        $names = \Modules\MasterInbox\Screen\Places::NAMES;
+        foreach (['page_command' => 'page', 'page_notice' => 'page', 'list_top' => 'page', 'card_mark' => 2, 'card_actions' => 2] as $name => $of) {
+            $this->check('place '.$name, substr_count($html, 'mi-place-'.$name.'"><i data-in="'.$name.'-'.$of.'"') === 1);
+        }
+        $this->check('every place in the README', !array_filter($names, function ($name) use ($readme) { return !str_contains($readme, '`'.$name.'`'); }));
+        \Eventy::removeAction('masterinbox.place', $say, 20);
     }
 
     /** Register disposable hooks and try predicates that also match forbidden tickets. */

@@ -39,6 +39,8 @@ class EntryTest extends FeatureTest
         auth()->setUser($this->admin);
         $this->large();
         $data = $base->listing(['status' => 'inbox', 'mailbox' => $mailbox->id]);
+        // A new request, so nothing is counted already.
+        $base->visit('/master-inbox/settings');
         DB::flushQueryLog();
         DB::enableQueryLog();
         $entry = $mailbox->getMainFolders()->first();
