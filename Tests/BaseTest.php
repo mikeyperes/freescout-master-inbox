@@ -72,6 +72,7 @@ final class BaseTest
             \Illuminate\Hashing\HashServiceProvider::class,
             \Illuminate\View\ViewServiceProvider::class,
             \TorMorten\Eventy\EventServiceProvider::class,
+            \TorMorten\Eventy\EventBladeServiceProvider::class,
         ] as $provider) {
             $app->register($provider);
         }
@@ -359,6 +360,9 @@ final class BaseTest
         }));
         $this->check('one state chip, with the flag in its place where one shows', substr_count($html, 'mi-chip mi-state-attention" title="Active, quiet') + substr_count($html, 'mi-chip mi-state-attention" title="Pending, quiet') === 3
             && str_contains($html, 'mi-state-closed" title="Status: Closed"') && !str_contains($html, 'Awaiting Reply'));
+        $this->check('Responded on open tickets we answered last, and the address beside the name', substr_count($html, 'mi-says"') === 1 && substr_count($html, 'class="mi-address" title="sender@example.invalid"') === 6);
+        $this->check('the flag is hidden from an icon on the card', substr_count($html, 'class="mi-ib mi-hide-flag-btn"') === 3);
+        $this->check('the page and its menu entry are called Inbox', str_contains($html, 'glyphicon-th-list"></i> Inbox</a>') && !str_contains($html, 'Master Inbox') && !str_contains($this->visit('/master-inbox/settings')->getContent(), 'Master Inbox'));
         $this->check('waiting on us is one mark, on open tickets the customer wrote on', substr_count($html, '<span class="sr-only">Waiting on us</span>') === substr_count($html, 'mi-card mi-waiting"')
             && substr_count($html, 'mi-card mi-waiting"') === 2);
         $this->check('the assigned person is initials with the full name', str_contains($html, 'title="Assigned to Ada Staff" aria-label="Assigned to Ada Staff">AS</span>'));
@@ -384,9 +388,13 @@ final class BaseTest
         auth()->setUser(User::findOrFail(4));
         $this->check('folder without tickets is named', str_contains($this->visit('/master-inbox?status=spam')->getContent(), 'There are no tickets in Spam.'));
 
-        $css = file_get_contents(dirname(__DIR__).'/Public/css/screen.css');
+        // The names of colors and sizes stand in the sheet that the list and the ticket in its pane share.
+        list($parts, $screen, $pane) = array_map(function ($name) { return file_get_contents(dirname(__DIR__).'/Public/css/'.$name.'.css'); }, ['parts', 'screen', 'pane']);
+        $css = $parts.$screen.$pane;
         $version = json_decode(file_get_contents(dirname(__DIR__).'/module.json'), true)['version'];
-        $this->check('style sheet on both pages, with the version', str_contains($html, 'modules/masterinbox/css/screen.css?v='.$version.'-') && str_contains($settings, 'modules/masterinbox/css/screen.css?v='.$version.'-'));
+        $this->check('both style sheets on both pages, with the version', !array_filter(['parts', 'screen'], function ($name) use ($html, $settings, $version) {
+            return !str_contains($html, 'modules/masterinbox/css/'.$name.'.css?v='.$version.'-') || !str_contains($settings, 'modules/masterinbox/css/'.$name.'.css?v='.$version.'-');
+        }));
         preg_match_all('/<script src="[^"]*js\/(\w+)\.js\?v=([^"-]+)-\d+"/', $html, $scripts);
         $this->check('only the scripts this page needs, each with the version', $scripts[1] === ['screen', 'list', 'actions'] && array_unique($scripts[2]) === [$version]);
         list($defaults, $rules) = explode("\n}\n", substr($css, strpos($css, ':where(:root)')), 2);
@@ -486,6 +494,29 @@ final class BaseTest
         \Eventy::removeAction('masterinbox.place', $say, 20);
     }
 
+    /** The entries declared for Hexa Core's menu, and nothing printed twice once that shows them. */
+    private function menu()
+    {
+        auth()->setUser(User::findOrFail(1));
+        $print = function ($hook) { ob_start(); \Eventy::action($hook); return ob_get_clean(); };
+        $this->visit('/master-inbox');
+        $entries = \Eventy::filter('hexacore.menu', ['other' => []]);
+        $this->check('three entries declared beside others', array_keys($entries) === ['other', 'masterinbox', 'masterinbox_mailboxes', 'masterinbox_settings']
+            && array_column($entries, 'label') === ['Inbox', 'All mailboxes', 'Inbox settings'] && array_column($entries, 'group') === ['work', 'mailboxes', 'manage.desk']
+            && $entries['masterinbox']['class'] === 'mi-strip-inbox' && route($entries['masterinbox_mailboxes']['route'], $entries['masterinbox_mailboxes']['params']) === 'https://inbox.invalid?legacy=1');
+        $this->check('printed as before while no menu shows them', str_contains($print('menu.append'), 'mi-strip-inbox') && str_contains($print('menu.manage.append'), 'Inbox settings'));
+        \Eventy::addFilter('hexacore.menu.ready', $ready = function () { return true; });
+        $this->check('only New ticket is printed once a menu does', str_contains($print('menu.append'), 'mi-strip-new') && !str_contains($print('menu.append'), 'mi-strip-inbox') && $print('menu.manage.append') === '');
+        \Eventy::removeFilter('hexacore.menu.ready', $ready);
+        $manages = $entries['masterinbox_settings']['can'];
+        $this->check('settings for administrators', $manages());
+        $this->visit('/master-inbox?view_as=2');
+        $this->check('and not in View As', !$manages());
+        $this->visit('/master-inbox?view_as=0');
+        auth()->setUser(User::findOrFail(3));
+        $this->check('nor for staff', !$manages());
+    }
+
     /** Register disposable hooks and try predicates that also match forbidden tickets. */
     private function extensions()
     {
@@ -569,6 +600,7 @@ final class BaseTest
             $this->lists();
             $this->access();
             $this->design();
+            $this->menu();
             $this->extensions();
             $this->large();
             $this->filled();

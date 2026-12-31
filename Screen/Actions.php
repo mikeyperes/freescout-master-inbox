@@ -41,7 +41,6 @@ class Actions
             foreach (['close' => Conversation::STATUS_CLOSED, 'reopen' => Conversation::STATUS_ACTIVE, 'spam' => Conversation::STATUS_SPAM] as $name => $status) {
                 $actions[$name] = ['url' => $change, 'data' => ['operation' => 'status', 'status' => $status]];
             }
-            $actions['status'] = ['url' => $change, 'data' => ['operation' => 'status'], 'field' => 'status'];
             $actions['assign'] = ['url' => $change, 'data' => ['operation' => 'assign'], 'field' => 'assignee'];
         }
         if (isset($actions['assign'])) {

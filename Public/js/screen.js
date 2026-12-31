@@ -1,4 +1,4 @@
-/* What every script of the Master Inbox shares: the page's data, one way to ask the server, the menus, and the folder column. */
+/* What every script of the inbox shares: the page's data, one way to ask the server, the menus, and the folder column. */
 window.MasterInbox = (function ($) {
     'use strict';
     var root = $('#master-inbox');

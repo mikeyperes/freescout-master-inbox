@@ -1,8 +1,8 @@
 {
     "name": "MasterInbox",
     "alias": "masterinbox",
-    "description": "Permission-aware inbox across FreeScout mailboxes.",
-    "version": "2.0.0",
+    "description": "Inbox: the tickets of all mailboxes a person may see, with FreeScout's own ticket page beside the list.",
+    "version": "2.1.0",
     "active": 0,
     "detached": true,
     "providers": [

@@ -74,7 +74,7 @@ class ScreenTest extends FeatureTest
         $this->switches(['preview' => '1', 'snooze' => '1']);
         $actions = $this->actions();
         $base->check('the pane route is preferred, move stays with bulk', str_contains($actions['close']['url'], '/preview/TICKET') && str_contains($actions['snooze']['url'], '/snooze/TICKET')
-            && str_contains($actions['move']['url'], '/bulk') && $actions['status']['field'] === 'status' && !isset($actions['reply']));
+            && str_contains($actions['move']['url'], '/bulk') && !isset($actions['status'], $actions['reply']));
         $html = $base->visit('/master-inbox?view_as='.$this->restricted->id)->getContent();
         $base->check('no icon, menu or new ticket in View As', str_contains($html, 'data-actions="{}"') && !preg_match('/mi-acts|mi-pick-|mi-strip-new|id="mi-new"|data-mi-density/', $html));
         $base->visit('/master-inbox?view_as=0');

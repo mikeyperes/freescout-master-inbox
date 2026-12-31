@@ -5,7 +5,7 @@ namespace Modules\MasterInbox\Http\Controllers;
 use Illuminate\Http\Request;
 use Modules\MasterInbox\Services\Features;
 
-/** Let administrators configure Master Inbox without a deployment. */
+/** Let administrators configure the inbox without a deployment. */
 class SettingsController
 {
     /** Show or replace the enabled feature list. */

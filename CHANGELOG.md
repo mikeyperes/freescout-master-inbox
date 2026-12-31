@@ -1,3 +1,20 @@
+## 2.1.0 - 2026-12-31
+
+- Changed: a ticket in the reading pane is FreeScout's own ticket page, dressed as the pane. Back with it are the editor with files and pasted or dropped pictures, From, To, Cc and Bcc, status and assignee with the send, the send menu, drafts, the signature, forward inside the screen, Undo, formatted mail with quoted history and inline pictures, the menu of each message, voice notes, delivery notes with Retry, the lines for status and assignment, the customer with earlier tickets, tags, watchers, follow, merge, delete, print, a new subject, and who else is there. AI Assist, the signature toolbar, voice notes and later modules appear without a line written for them.
+- Changed: the screen is called Inbox in the menu, its title, its settings and the README. The address, route names, option keys and hooks are the same.
+- Changed: "Send and next" goes to the next active ticket of the list on the screen.
+- Changed: a card shows the customer's address beside the name, "Responded" when we wrote last, and the flag's own icon to hide it.
+- Changed: `pane_actions` and `compose_actions` stand in the ticket's own page. Scripts for them listen there.
+- Added: a ticket is left only after FreeScout has saved what was written in it, the last word included. One that cannot save stays open and says so.
+- Added: a ticket in the pane may be shown inside a page of this help desk only, also where FreeScout's own setting allows every site. A link in a message opens a new tab, and a sign-in page takes the whole window.
+- Added: the keys of the inbox work with the cursor in the open ticket, and never while something is written.
+- Added: the entries "Inbox", "All mailboxes" and "Inbox settings" for the menu of Hexa Core, through `hexacore.menu`. Until that shows them the module prints its links as before.
+- Added: `Tests/freescout.php` names every part of FreeScout the pane leans on that an update has taken away.
+- Added: line icons for Mailboxes, Reports and Manage in the strip.
+- Fixed: a poll of the list no longer uses up a message FreeScout has for the next page.
+- Fixed: the preview for tests compiles its pages apart from the live ones, and tells nobody about a test change.
+- Removed: the pane's own plain text box and message list, the POST operations `note` and `reply` of `/master-inbox/preview/{id}`, and the classes `.mi-message-*` and `.mi-write`.
+
 ## 2.0.0 - 2026-12-29
 
 - Changed: the whole screen, in the structure and flow of the company's mail portal. Folders, a list of cards and a reading pane stand side by side, each scrolling on its own. With less room the folders become a drawer, and on a phone the list and the ticket take turns.

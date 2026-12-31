@@ -11,7 +11,7 @@
     $added = $readonly ? [] : \Eventy::filter('masterinbox.row_actions', [], $ticket, $context);
     $address = $readonly ? null : \App\Conversation::conversationUrl($ticket->id, $ticket->folder_id);
 @endphp
-<li data-ticket="{{ $ticket->id }}" data-number="{{ $ticket->number }}" class="mi-card {{ $waiting ? 'mi-waiting' : '' }}" data-stamp="{{ Card::stamp($ticket) }}" @if (\Modules\MasterInbox\Services\Features::enabled('preview')) data-mi-preview="{{ route('master_inbox.preview', ['id' => $ticket->id, 'status' => $status, 'view_as' => $context['view_as_id']]) }}" @endif>
+<li data-ticket="{{ $ticket->id }}" data-number="{{ $ticket->number }}" data-status="{{ $ticket->status }}" class="mi-card {{ $waiting ? 'mi-waiting' : '' }}" data-stamp="{{ Card::stamp($ticket) }}" @if (\Modules\MasterInbox\Services\Features::enabled('preview')) data-mi-preview="{{ \Modules\MasterInbox\Preview\Address::of($ticket->id, $ticket->folder_id, $status, $context) }}" @endif>
     @if ($waiting)
         <span class="mi-unread" title="{{ __('Waiting on us') }}"><span class="sr-only">{{ __('Waiting on us') }}</span></span>
     @endif
@@ -27,7 +27,10 @@
     </label>
     <div class="mi-card-body">
         <div class="mi-card-top">
-            <span class="mi-name" title="{{ $customer['name'] }}{{ $ticket->customer_email && $ticket->customer_email !== $customer['name'] ? ', '.$ticket->customer_email : '' }}">{{ $customer['name'] }}</span>
+            <span class="mi-name" title="{{ $customer['name'] }}">{{ $customer['name'] }}</span>
+            @if ($ticket->customer_email && $ticket->customer_email !== $customer['name'])
+                <span class="mi-address" title="{{ $ticket->customer_email }}">{{ $ticket->customer_email }}</span>
+            @endif
             @if ($ticket->threads_count > 1)
                 <span class="mi-count" title="{{ __('Messages in this ticket') }}">{{ $ticket->threads_count }}</span>
             @endif
@@ -64,6 +67,9 @@
                     <span class="mi-chip mi-box" title="{{ __('Mailbox') }}: {{ $ticket->mailbox->name }}"><span class="mi-dot {{ $tone($ticket->mailbox_id) }}"></span><span class="mi-clip">{{ $ticket->mailbox->name }}</span></span>
                 @endif
                 <span class="mi-chip mi-state-{{ $state['key'] }}" title="{{ $state['title'] }}">{{ $state['label'] }}</span>
+                @if (Card::responded($ticket))
+                    <span class="mi-chip mi-says" title="{{ __('Responded, waiting on the customer') }}">{!! Icons::svg('reply', 'mi-i-s') !!}{{ __('Responded') }}</span>
+                @endif
                 @include('masterinbox::screen.chips')
             </div>
             <span class="mi-chip mi-plus" hidden></span>
@@ -84,6 +90,9 @@
             @elseif (isset($actions['snooze']))
                 <button type="button" class="mi-ib" data-mi-pick="snooze" title="{{ __('Snooze') }}" aria-label="{{ __('Snooze') }}: {{ $number }}">{!! Icons::svg('clock') !!}</button>
             @endif
+            @if ($ticket->mi_needs_attention)
+                <button type="button" class="mi-ib mi-hide-flag-btn" data-url="{{ route('master_inbox.hide_needs_attention', ['conversation_id' => $ticket->id]) }}" title="{{ __('Hide the attention flag for 5 days') }}" aria-label="{{ __('Hide the attention flag for 5 days') }}: {{ $number }}">{!! Icons::svg('flag') !!}</button>
+            @endif
             @if ($open && isset($actions['close']))
                 <button type="button" class="mi-ib" data-mi-do="close" title="{{ __('Close') }}" aria-label="{{ __('Close') }}: {{ $number }}">{!! Icons::svg('circle-check') !!}</button>
             @elseif (!$open && isset($actions['reopen']))
@@ -100,9 +109,6 @@
                 @endif
                 @if (isset($actions['spam']) && $state['key'] !== 'spam')
                     <button type="button" data-mi-do="spam">{!! Icons::svg('shield-alert') !!}{{ __('Mark as spam') }}</button>
-                @endif
-                @if ($ticket->mi_needs_attention)
-                    <button type="button" class="mi-hide-flag-btn" data-url="{{ route('master_inbox.hide_needs_attention', ['conversation_id' => $ticket->id]) }}">{!! Icons::svg('flag') !!}{{ __('Hide the attention flag for 5 days') }}</button>
                 @endif
                 @foreach ($added as $action)
                     <form method="post" action="{{ $action['url'] }}">

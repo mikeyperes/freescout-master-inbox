@@ -24,6 +24,10 @@ class Controller
         $page = $request->query('release');
         abort_if($page === null && $request->headers->has('X-MI-Since'), 422);
         abort_if($page !== null && $page !== Assets::version(), 409);
+        // Summary: leaves FreeScout's own message, such as "Email sent" with Undo, for the page that shows it.
+        // Issue: FreeScout keeps it for one request only, and a poll of the list between an answer and the next page would use it up.
+        // Solution: a poll hands it on. Test: Refresh/RefreshTest, "a poll keeps the message".
+        $request->session()->reflash();
         $known = $snapshot->since($request->header('X-MI-Since', '{}'));
         $data = $inbox->index($request, $access, $listing)->getData();
         $changes = $snapshot->changes($data['snapshot'], $known);

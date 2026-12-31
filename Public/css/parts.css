@@ -1,0 +1,117 @@
+/* What the inbox, its settings page and the ticket in its pane share: the names of all colors and sizes, and the small parts.
+   Every color and size a theme may change is a property below, listed in the README. Surfaces, text and accent follow the
+   Themes module's color names when a theme is on, and the mail portal's own look when none is.
+   A name that opens with --_ is this sheet's own and may change. :where() keeps the defaults weaker than any rule a theme writes. */
+:where(:root) {
+    /* Surfaces and lines */
+    --mi-surface: var(--ht-surface, #fff);
+    --mi-surface-alt: var(--ht-surface-2, #f8fafc);
+    --mi-side: var(--ht-bg, #f8fafc);
+    --mi-hover: var(--ht-surface-2, #f1f5f9);
+    --mi-selected: var(--ht-accent-soft, #dbe6fc);
+    --mi-line: var(--ht-border, #e4e9f0);
+    --mi-row-waiting: var(--ht-surface-2, #f3f8ff);
+    /* What lies over the page needs a solid ground, also where a theme leaves the list's own see-through. */
+    --mi-sheet: var(--ht-surface, #fff);
+
+    /* Text and accent */
+    --mi-text: var(--ht-text, #0f172a);
+    --mi-muted: var(--ht-text-muted, #566376);
+    --mi-link: var(--ht-link, #1d5bd8);
+    --mi-accent: var(--ht-link, #1d5bd8);
+    --mi-accent-fill: var(--ht-accent, #1d5bd8);
+    --mi-on-accent: var(--ht-on-accent, #fff);
+
+    /* What a ticket's state is marked with. The words beside a mark are mixed with the text color, so they stay readable. */
+    --mi-waiting: #c77a12;
+    --mi-responded: #2f6fde;
+    --mi-attention: #d02c25;
+    --mi-active: #1f9d63;
+    --mi-pending: #c08a1e;
+    --mi-closed: #64748b;
+    --mi-spam: #cf3a2c;
+    --mi-note: #e0a92e;
+
+    /* Mailbox dots, tags, and the ground of initials */
+    --mi-tone-1: #3f83c9;
+    --mi-tone-2: #cf8427;
+    --mi-tone-3: #3f9d6b;
+    --mi-tone-4: #8f63c4;
+    --mi-tone-5: #d1546b;
+    --mi-tone-6: #2a9aa6;
+    --mi-tone-7: #a47a3d;
+    --mi-tone-8: #5b6fd0;
+    --mi-tone-9: #7d9a34;
+    --mi-tone-10: #c457a4;
+    --mi-tone-11: #6b8296;
+    --mi-tone-12: #c4583a;
+    --mi-face-shade: #101828;
+    --mi-face-text: #fff;
+
+    /* Shape */
+    --mi-tint: 13%;
+    --mi-radius: 8px;
+    --mi-pill-radius: 999px;
+    --mi-row-pad: 9px;
+    --mi-gap: 20px;
+    --mi-pane-pad: 22px;
+    --mi-size: 14px;
+    --mi-title-size: 21px;
+    --mi-strong: 700;
+    --mi-shadow: 0 10px 30px rgba(15, 23, 42, .18);
+    --mi-bar-height: 60px;
+    --mi-side-width: 244px;
+    --mi-list-width: 396px;
+}
+
+/* ---- Parts used all over ---- */
+.mi-icons { position: absolute; width: 0; height: 0; }
+.mi-i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mi-i-s { width: 15px; height: 15px; }
+.mi-gap { flex: 1 1 auto; }
+.mi-soft { color: var(--mi-muted); }
+.mi-clip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-place { display: inline-flex; align-items: center; }
+.mi-bar { flex: none; display: flex; align-items: center; gap: 6px; height: var(--mi-bar-height); padding: 0 8px 0 14px; border-bottom: 1px solid var(--mi-line); }
+/* An icon that acts. Its name is in its title and for screen readers, or stands beside it. */
+.mi-ib { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative; min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: var(--mi-radius); background: transparent; color: var(--mi-text); font-size: 13px; line-height: 1.2; cursor: pointer; }
+.mi-ib:hover, .mi-ib:focus, .mi-ib[aria-expanded="true"] { background: var(--mi-hover); color: var(--mi-text); text-decoration: none; }
+.mi-ib-spam, .mi-ib-spam:hover, .mi-ib-spam:focus { color: color-mix(in srgb, var(--mi-spam) 68%, var(--mi-text)); }
+:is(.mi-screen, .mi-inner) :is(.mi-ib, .mi-chip, .mi-me, .mi-folder, .mi-menu, .mi-card, summary):focus-visible { outline: 2px solid var(--mi-accent); outline-offset: -2px; }
+.mi-side-bar .mi-ib, .mi-find-bar .mi-ib { color: var(--mi-muted); }
+/* A person or company by picture or initials. The name always stands beside it. */
+.mi-face { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: color-mix(in srgb, var(--_tone, var(--mi-tone-11)) 74%, var(--mi-face-shade)); color: var(--mi-face-text); font-size: 14px; font-weight: 700; }
+.mi-face-m { width: 34px; height: 34px; font-size: 12px; }
+.mi-owner { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: color-mix(in srgb, var(--mi-muted) 22%, var(--mi-sheet)); color: var(--mi-text); font-size: 10px; font-weight: 700; line-height: 1; }
+.mi-nobody { border: 1.5px dashed color-mix(in srgb, var(--mi-muted) 60%, transparent); background: transparent; }
+.mi-dot { flex: none; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--_tone, var(--mi-muted)); }
+.mi-tone-1 { --_tone: var(--mi-tone-1); }
+.mi-tone-2 { --_tone: var(--mi-tone-2); }
+.mi-tone-3 { --_tone: var(--mi-tone-3); }
+.mi-tone-4 { --_tone: var(--mi-tone-4); }
+.mi-tone-5 { --_tone: var(--mi-tone-5); }
+.mi-tone-6 { --_tone: var(--mi-tone-6); }
+.mi-tone-7 { --_tone: var(--mi-tone-7); }
+.mi-tone-8 { --_tone: var(--mi-tone-8); }
+.mi-tone-9 { --_tone: var(--mi-tone-9); }
+.mi-tone-10 { --_tone: var(--mi-tone-10); }
+.mi-tone-11 { --_tone: var(--mi-tone-11); }
+.mi-tone-12 { --_tone: var(--mi-tone-12); }
+/* A chip: a mailbox, the state, a tag. The color tints it, and the word stays readable on any look. */
+.mi-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; height: 20px; padding: 0 8px; border: 1px solid var(--mi-line); border-radius: var(--mi-pill-radius); background: var(--mi-surface); color: var(--mi-text); font-size: 12px; line-height: 18px; white-space: nowrap; }
+.mi-chip .mi-dot { width: 8px; height: 8px; }
+.mi-pill { --_mark: var(--_tone, var(--mi-muted)); }
+.mi-state-active { --_mark: var(--mi-active); }
+.mi-state-pending { --_mark: var(--mi-pending); }
+.mi-state-closed { --_mark: var(--mi-closed); }
+.mi-state-spam { --_mark: var(--mi-spam); }
+.mi-state-attention { --_mark: var(--mi-attention); }
+.mi-pill, .mi-chip[class*="mi-state-"] { border-color: color-mix(in srgb, var(--_mark) 42%, var(--mi-sheet)); background: color-mix(in srgb, var(--_mark) var(--mi-tint), var(--mi-surface)); color: color-mix(in srgb, var(--_mark) 45%, var(--mi-text)); }
+.mi-chip.mi-state-closed { border-color: var(--mi-line); background: var(--mi-surface); color: var(--mi-muted); }
+.mi-screen kbd, .mi-dialog kbd { flex: none; padding: 0 6px; border: 1px solid var(--mi-line); border-radius: 4px; background: transparent; box-shadow: none; color: var(--mi-muted); font-family: inherit; font-size: 12px; line-height: 18px; }
+#master-inbox .btn-primary, .mi-dialog .btn-primary { border-color: var(--mi-accent-fill); background: var(--mi-accent-fill); color: var(--mi-on-accent); }
+#master-inbox .btn-primary:hover, .mi-dialog .btn-primary:hover, #master-inbox .btn-primary:focus, .mi-dialog .btn-primary:focus { background: color-mix(in srgb, var(--mi-accent-fill) 88%, var(--mi-face-shade)); }
+/* Two or three choices side by side, one of them pressed. */
+.mi-choice { display: inline-flex; padding: 2px; border-radius: var(--mi-radius); background: var(--mi-hover); }
+.mi-choice button { padding: 3px 11px; border: 0; border-radius: max(0px, calc(var(--mi-radius) - 2px)); background: transparent; color: var(--mi-text); font-size: 13px; }
+.mi-choice button[aria-pressed="true"] { background: var(--mi-sheet); box-shadow: 0 0 0 1px var(--mi-line); font-weight: var(--mi-strong); }

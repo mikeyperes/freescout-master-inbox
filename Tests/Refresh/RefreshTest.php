@@ -45,6 +45,9 @@ class RefreshTest extends FeatureTest
         $base->check('View As scoped', !isset($parts['r'.$this->outside->id]) && trim($parts['bulk']) === '');
         $base->denied('cannot switch identity by polling', 403, fn() => $base->visit($path.'?view_as=0'));
         $base->visit('/master-inbox?view_as=0');
+        session()->flash('flash_success_floating', 'Email Sent');
+        $read($known);
+        $base->check('a poll keeps the message FreeScout has for the next page', session('flash_success_floating') === 'Email Sent');
         $this->large();
         $delta = $read($known)->getData(true);
         $base->check('large list bounded with updated order and counts', count($delta['parts']['order']) === 50

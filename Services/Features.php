@@ -4,14 +4,14 @@ namespace Modules\MasterInbox\Services;
 
 use App\Option;
 
-/** Own Master Inbox switches, with each new feature initially off. */
+/** Own the inbox's switches, with each new feature initially off. */
 class Features
 {
     const LANDING = 'masterinbox_landing';
     const PARTS = [
         'entry' => 'Inbox in mailbox sidebars and dashboard cards',
         'shortcuts' => 'Keyboard shortcuts',
-        'preview' => 'Ticket preview',
+        'preview' => 'Tickets beside the list',
         'refresh' => 'Automatic refresh and viewers',
         'snooze' => 'Personal snooze',
         'bulk' => 'Bulk actions',

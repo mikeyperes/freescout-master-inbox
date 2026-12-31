@@ -111,8 +111,8 @@ class InboxController extends Controller
         }
     }
 
-    /** Preserve the personal five-day attention rule and last-reply labels. */
-    protected function decorateConversation($conversation)
+    /** Preserve the personal five-day attention rule and last-reply labels. The reading pane marks its ticket in the same way. */
+    public function decorateConversation($conversation)
     {
         $hiddenUntil = null;
         if (!empty($conversation->mi_hidden_until)) {

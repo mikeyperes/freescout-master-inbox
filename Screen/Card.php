@@ -86,6 +86,12 @@ class Card
         return !empty($ticket->mi_waiting_on_team) && in_array(Presenter::state($ticket), ['active', 'pending'], true);
     }
 
+    /** Whether we wrote last on an open ticket, so the next word is the customer's. */
+    public static function responded($ticket)
+    {
+        return !empty($ticket->mi_last_replied_by_team) && in_array(Presenter::state($ticket), ['active', 'pending'], true);
+    }
+
     /** What the columns of other modules hold for this ticket, sorted into chips and lines. Empty ones are left out. */
     public static function details(array $columns, $ticket, array $context)
     {

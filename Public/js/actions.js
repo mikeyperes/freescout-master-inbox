@@ -37,7 +37,7 @@
         inbox.closeMenus();
         var list = $('#mi-pick-' + name);
         if (name === 'assign') {
-            // The reading pane knows who may take its ticket. The list alone offers everyone, and the server refuses the others.
+            // The open ticket's page knows who may take it. The list alone offers everyone, and the server refuses the others.
             var open = root.find('[data-mi-open]').filter(function () { return this.getAttribute('data-mi-open') === ticket; }).attr('data-assignable');
             var allowed = open ? JSON.parse(open).map(String) : null;
             list.find('[data-mi-give]').each(function () { this.hidden = !!allowed && allowed.indexOf(this.value) < 0; });

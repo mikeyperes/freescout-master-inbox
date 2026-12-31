@@ -1,6 +1,6 @@
-{{-- Master Inbox settings: every switch with what it does, in groups, followed by the sections other modules add. --}}
+{{-- Inbox settings: every switch with what it does, in groups, followed by the sections other modules add. --}}
 @extends('layouts.app')
-@section('title', 'Master Inbox settings')
+@section('title', __('Inbox settings'))
 
 @section('stylesheets')
 @include('masterinbox::screen.styles')
@@ -15,14 +15,14 @@
     $groups = [
         __('Where it opens') => [
             'landing' => __('Turn this off to restore the dashboard. Direct ticket links always open the ticket.'),
-            'entry' => __('Adds an Inbox link with a count to every mailbox. It opens the Master Inbox for that mailbox.'),
+            'entry' => __('Adds an Inbox link with a count to every mailbox. It opens this inbox for that mailbox.'),
         ],
         __('Finding tickets') => [
             'filters' => __('Narrow the list by who has a ticket, how old it is and when it was created.'),
             'views' => __('Adds Waiting on us and Waiting on customer, and lets each person save a search as a folder of their own.'),
         ],
         __('Working on tickets') => [
-            'preview' => __('Read a ticket, reply, add a note, assign it or change its status beside the list.'),
+            'preview' => __('Open a ticket beside the list, with everything its full page has: editor, files, drafts, and what other modules add.'),
             'bulk' => __('Assign, close, reopen, move or mark as spam several ticked tickets at once.'),
             'snooze' => __('A person can put a ticket away until a date. It returns earlier when the customer writes.'),
             'shortcuts' => __('Move through the list and act on a ticket from the keyboard. Each person can turn them off.'),
@@ -37,7 +37,7 @@
         $groups[__('More')] = array_fill_keys(array_keys($rest), '');
     }
 @endphp
-<div class="section-heading">{{ __('Master Inbox settings') }}</div>
+<div class="section-heading">{{ __('Inbox settings') }}</div>
 @include('partials/flash_messages')
 <div id="mi-settings">
     <form class="mi-switches" method="post" action="{{ route('master_inbox.settings') }}">
@@ -70,7 +70,7 @@
         @endforeach
         <div class="mi-switches-save">
             <button class="btn btn-primary">{{ __('Save') }}</button>
-            <a class="btn btn-link" href="{{ route('master_inbox.index') }}">{{ __('Go to the Master Inbox') }}</a>
+            <a class="btn btn-link" href="{{ route('master_inbox.index') }}">{{ __('Go to the inbox') }}</a>
         </div>
     </form>
     @if ($more !== '')

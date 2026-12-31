@@ -8,7 +8,7 @@ use Modules\MasterInbox\Services\Features;
 use Modules\MasterInbox\Services\FolderQuery;
 use Modules\MasterInbox\Services\Listing;
 
-/** Handle only guarded Master Inbox bulk requests. */
+/** Handle only guarded inbox bulk requests. */
 class Controller
 {
     /** Send back the submitted IDs by outcome, without exposing inaccessible data. */

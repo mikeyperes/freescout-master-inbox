@@ -1,0 +1,279 @@
+/* A ticket in the reading pane: FreeScout's own page (resources/views/conversations/view.blade.php) in the look of the inbox around it.
+   parts.css comes before it and holds the names of all colors and sizes. Only looks are set here, by FreeScout's own class names. Where an update
+   of FreeScout changes one, that part shows in FreeScout's look and keeps working; Tests/freescout.php names it.
+   The #_ exists nowhere. It gives every rule in here more weight than FreeScout's and a theme's rules for the full ticket page. */
+body.mi-inner:is(#_, .mi-inner) {
+    --_font: var(--f-text, "Helvetica Neue", Helvetica, Arial, sans-serif);
+    /* What stays in place while the messages move under it needs a ground of its own, also where a theme leaves the list's see-through. */
+    --_ground: linear-gradient(var(--mi-surface), var(--mi-surface)), var(--ht-bg, var(--mi-sheet));
+    min-height: 100vh;
+    margin: 0;
+    padding: 0 0 64px;
+    background: var(--mi-surface);
+    color: var(--mi-text);
+    font-size: var(--mi-size);
+    scrollbar-width: thin;
+
+    /* STOPGAP, to be taken out when Hexa Core gives its shared panels colors of their own in the standard look. Without a theme they fall back to the
+       browser's plain blue and black, which makes one notice of AI Assist unreadable. Here they take the colors of the inbox. */
+    &, & .hc-ui { --hc-surface: var(--mi-sheet); --hc-surface-alt: var(--mi-surface-alt); --hc-hover: var(--mi-hover); --hc-border: var(--mi-line); --hc-text: var(--mi-text); --hc-muted: var(--mi-muted); --hc-link: var(--mi-link); --hc-accent: var(--mi-accent-fill); --hc-on-accent: var(--mi-on-accent); --hc-tone-highlight: color-mix(in srgb, var(--mi-pending) 45%, var(--mi-text)); }
+
+    /* ---- What the inbox around the page has already ---- */
+    & .sidebar-2col, & .ht-night, & .footer, & .customer-photo-container, & .conv-customer-header, & .conv-info .conv-info-icon, & .conv-info > li.conv-next-prev, & .sidebar-block-header2 { display: none; }
+
+    /* ---- One column with one scroll. FreeScout's boxes give way to the order of the inbox; the parts themselves stay in place in the page. ---- */
+    & #app, & .layout-2col, & .content-2col, & .content { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    & #conv-layout { display: grid; grid-template: none; grid-template-columns: auto minmax(0, 1fr); align-content: start; min-height: 0 !important; margin: 0; padding: 0; }
+    & #conv-layout-header, & #conv-toolbar, & #conv-subject, & .conv-subj-block, & .conv-subjwrap, & #conv-layout-main { display: contents; background: transparent !important; }
+    & :where(#conv-toolbar, .conv-subj-block, .conv-subjwrap, #conv-subject, #conv-layout, #conv-layout-main) > * { grid-column: 1 / -1; min-width: 0; }
+    /* Whatever a module prints beside the subject stands between the chips and the customer. */
+    & :where(#conv-toolbar, .conv-subj-block, .conv-subjwrap, #conv-subject) > * { order: 5; }
+    & .conv-subjwrap > div:where(:not(.conv-subjtext, .conv-numnav, #conv-viewers)), & :where(#conv-subject) > :where(:not(.conv-subj-block, .conv-action-wrapper, .mi-news, .mi-answer-line, .mi-foot-bar, .mi-icons)) { padding: 0 var(--mi-pane-pad) 9px; color: var(--mi-muted); }
+    /* A theme may have colored it for a dark band that is not here. */
+    & .conv-subjwrap > div:where(:not(.conv-subjtext, .conv-numnav, #conv-viewers)), & .conv-subjwrap > div:where(:not(.conv-subjtext, .conv-numnav, #conv-viewers)) span { color: var(--mi-muted) !important; }
+    & .clearfix { display: none; }
+
+    /* ---- The bar ---- */
+    & .conv-actions { order: 1; position: sticky; z-index: 30; top: 0; float: none; display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; height: var(--mi-bar-height); margin: 0; padding: 0 12px; border-bottom: 1px solid var(--mi-line); background: var(--_ground); }
+    & .conv-actions > * { flex: none; order: 6; }
+    & .conv-actions .conv-action { display: inline-flex !important; align-items: center; gap: 6px; position: relative; top: 0; height: 36px; margin: 0; padding: 0 8px !important; border-radius: var(--mi-radius); background: transparent; color: var(--mi-text); font-size: 13px; line-height: 1.2; text-decoration: none; transform: none; cursor: pointer; }
+    & .conv-actions .conv-action::before { content: ""; display: block; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--_icon) center / 20px no-repeat; mask: var(--_icon) center / 20px no-repeat; transform: none; }
+    & .conv-actions .conv-action::after { display: none; }
+    & .conv-actions :is(.conv-reply, .conv-add-note, .conv-forward)::after { content: attr(aria-label); display: inline; font: 400 13px/1.2 var(--_font); }
+    & .conv-actions .conv-action:hover, & .conv-actions .open > .conv-action { background: var(--mi-hover); color: var(--mi-text); }
+    & .conv-actions .conv-action > .glyphicon { display: none; }
+    & .conv-actions > .dropdown { display: flex !important; align-items: stretch; height: auto; padding: 0 !important; background: transparent; }
+    & .conv-actions > .dropdown::before { content: none; }
+    & .conv-actions :is(.conv-reply, .conv-add-note, .conv-forward).inactive { opacity: .45; }
+    & .conv-reply { --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 18v-2a4 4 0 0 0-4-4H4'/%3E%3Cpath d='m9 17-5-5 5-5'/%3E%3C/svg%3E"); }
+    & .conv-add-note { --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z'/%3E%3Cpath d='M15 3v4a2 2 0 0 0 2 2h4'/%3E%3C/svg%3E"); }
+    & .conv-forward { --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 17 5-5-5-5'/%3E%3Cpath d='M4 18v-2a4 4 0 0 1 4-4h12'/%3E%3C/svg%3E"); }
+    & a.conv-action { --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1'/%3E%3Cpath d='M2 13h10'/%3E%3Cpath d='m9 16 3-3-3-3'/%3E%3C/svg%3E"); }
+    & .conv-delete, & .conv-delete-forever { --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E"); }
+    & .dropdown-toggle.conv-action { --_icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='12' cy='5' r='1'/%3E%3Ccircle cx='12' cy='19' r='1'/%3E%3C/svg%3E"); }
+    & .conv-actions > .mi-back { order: 1; display: none; }
+    & .conv-actions > .mi-bar-subject { display: none; color: var(--mi-text); }
+    & .conv-actions > .conv-reply { order: 2; }
+    & .conv-actions > .conv-add-note { order: 3; }
+    & .conv-actions > .conv-forward { order: 4; }
+    /* What acts on the ticket stands at the right. */
+    & .conv-actions::after { content: ""; order: 5; flex: 1 1 0; }
+    & .conv-actions > .mi-bar-close { order: 6; }
+    & .conv-actions > .mi-bar-snooze { order: 7; }
+    & .conv-actions > a.conv-action { order: 8; }
+    & .conv-actions > .mi-bar-spam { order: 9; }
+    & .conv-actions > :is(.conv-delete, .conv-delete-forever) { order: 10; }
+    /* A button another module put here. */
+    & .conv-actions > :not([class*="mi-"], .conv-action, .dropdown) { order: 11; }
+    & .conv-actions > .mi-bar-full { order: 12; }
+    & .conv-actions > .mi-place { order: 13; }
+    & .conv-actions > .dropdown.conv-action { order: 14; }
+    & .conv-actions > .mi-ib > span { display: none; }
+    & .conv-actions .dropdown-menu { right: 0; left: auto; max-height: calc(100vh - 80px); overflow-y: auto; }
+    & .dropdown-menu { border: 1px solid var(--mi-line); border-radius: var(--mi-radius); background: var(--mi-sheet); box-shadow: var(--mi-shadow); color: var(--mi-text); }
+    & .dropdown-menu > li > a { color: var(--mi-text); }
+    & .dropdown-menu > li > a:is(:hover, :focus) { background: var(--mi-hover); color: var(--mi-text); }
+    & .dropdown-menu > li.active > a { background: var(--mi-selected); color: var(--mi-text); font-weight: var(--mi-strong); }
+    & .dropdown-menu > .dropdown-header, & .dropdown-menu > .dropdown-header strong { color: var(--mi-text); }
+    & .dropdown-menu form { margin: 0; }
+    & .conv-actions .dropdown-menu form > button { display: block; width: 100%; padding: 8px 20px; border: 0; background: transparent; color: var(--mi-text); text-align: left; }
+    & .conv-actions .dropdown-menu form > button:is(:hover, :focus) { background: var(--mi-hover); }
+
+    /* ---- The subject, the chips, the customer ---- */
+    & .conv-subjtext { order: 2; float: none; display: block; width: auto; max-width: none; margin: 0; padding: 15px var(--mi-pane-pad) 0; color: var(--mi-text); font-size: var(--mi-title-size); font-weight: var(--mi-strong); line-height: 1.3; letter-spacing: normal; overflow-wrap: anywhere; }
+    & .conv-numnav, & .conv-info { float: none; margin: 0; }
+    & .conv-numnav { order: 3; grid-column: 1; align-self: start; position: static; padding: 12px 0 0 var(--mi-pane-pad); color: var(--mi-muted); font-size: 12px; line-height: 20px; }
+    & .conv-numnav strong { padding: 0; color: inherit; font-size: 12px; font-weight: 400; }
+    & .conv-numnav .conv-star { position: relative; top: 2px; color: var(--mi-muted); font-size: 14px; }
+    & .conv-numnav .conv-star.glyphicon-star { color: var(--mi-pending); }
+    & .conv-info { order: 4; grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px; padding: 9px var(--mi-pane-pad) 12px 10px; text-align: left; white-space: normal; }
+    & .conv-info::before, & .conv-info::after { display: none; }
+    & .conv-info > li:where(:not(.conv-next-prev)) { flex: none; order: 3; display: block; max-width: 100%; margin: 0; }
+    & .conv-info > li.mi-in-box { order: 1; }
+    & .conv-info > li:has(#conv-status) { order: 2; }
+    & .conv-info > li.mi-in-details { display: flex; flex-wrap: wrap; gap: 6px; order: 5; }
+    & .conv-info .mi-chip { height: 23px; padding: 0 10px; }
+    & .conv-info .btn-group { display: flex; }
+    & .conv-info .btn-group > .btn.conv-info-val { display: inline-flex; align-items: center; float: none; height: 23px; min-height: 0; max-width: 220px; margin: 0; padding: 0 23px 0 10px; border: 1px solid var(--mi-line); border-radius: var(--mi-pill-radius); background: var(--mi-surface); color: var(--mi-text); font-size: 12px; font-weight: 400; line-height: 20px; box-shadow: none; }
+    & .conv-info .btn-group > .btn.conv-info-val:hover, & .conv-info .btn-group.open > .btn.conv-info-val { background: var(--mi-hover); box-shadow: inset 0 0 0 1px var(--mi-accent); }
+    & .conv-info .btn-group > .btn.conv-info-val > span:first-child { display: inline !important; overflow: hidden; text-overflow: ellipsis; }
+    & .conv-info .btn-group > .btn > .caret { position: absolute; top: 9px; right: 9px; margin: 0; }
+    & .conv-info #conv-status { --_mark: var(--mi-pending); }
+    & .conv-info #conv-status:has(.glyphicon-ok, .btn-success) { --_mark: var(--mi-active); }
+    & .conv-info #conv-status:has(.active > [data-status="1"]) { --_mark: var(--mi-active); }
+    & .conv-info #conv-status:has(.active > [data-status="2"]) { --_mark: var(--mi-pending); }
+    & .conv-info #conv-status:has(.active > [data-status="3"], .conv-restore-trigger) { --_mark: var(--mi-closed); }
+    & .conv-info #conv-status:has([data-status="not_spam"]) { --_mark: var(--mi-spam); }
+    & .conv-info #conv-status > .btn.conv-info-val { border-color: color-mix(in srgb, var(--_mark) 42%, var(--mi-sheet)); background: color-mix(in srgb, var(--_mark) var(--mi-tint), var(--mi-surface)); color: color-mix(in srgb, var(--_mark) 45%, var(--mi-text)); }
+    & .conv-info .dropdown-menu { right: auto !important; left: 0 !important; margin-top: 4px; }
+    & #conv-viewers { position: static; float: none; margin: 0; padding: 0 var(--mi-pane-pad) 9px; }
+    & #conv-viewers:not(:has(span)) { display: none; }
+    & #conv-layout-customer { order: 6; position: relative; z-index: 1; float: none; display: flex; flex-wrap: wrap; align-items: center; width: auto; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--mi-line); border-bottom: 1px solid var(--mi-line); border-radius: 0; background: var(--mi-surface-alt) !important; box-shadow: none; }
+    & :where(#conv-layout-customer) > * { flex: 1 1 100%; min-width: 0; padding: 0 var(--mi-pane-pad); }
+    & .conv-customer-block { flex: 1 1 0; margin: 0; padding: 9px 0 9px var(--mi-pane-pad) !important; background: transparent; }
+    & .customer-snippet { min-height: 0; margin: 0; padding: 0; }
+    & .customer-data { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px; margin: 0 !important; padding: 0 40px 0 0; font-size: 13px; }
+    & .customer-name { float: none; margin: 0; color: var(--mi-text); font-size: 14px; font-weight: var(--mi-strong); line-height: 20px; }
+    & .customer-contacts { margin: 0; padding: 0; border: 0; color: var(--mi-muted); }
+    & .customer-contacts li { display: inline-block; margin: 0 8px 0 0; }
+    & .customer-contacts li a { display: inline; color: var(--mi-link); }
+    & .customer-extra { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--mi-muted); }
+    & .customer-section { margin: 0; padding: 0; border: 0; }
+    & .customer-trigger { top: 9px; right: 12px; }
+    & .customer-trigger > a { color: var(--mi-muted); }
+    /* FreeScout's own list of earlier tickets, folded until its name is pressed. */
+    & #conv-layout-customer > .conv-sidebar-block:not(.conv-customer-block) { display: contents; }
+    & #conv-layout-customer :is(.panel-group, .panel) { display: contents; }
+    & #conv-layout-customer .panel-heading { display: block; flex: none; order: 1; padding: 9px var(--mi-pane-pad) 9px 4px; border: 0; background: transparent; }
+    & #conv-layout-customer .panel-title { margin: 0; font-size: 13px; font-weight: 400; line-height: 20px; }
+    & #conv-layout-customer :is(.panel-heading, .panel-title, .panel-title > a) { background: transparent !important; }
+    & #conv-layout-customer .panel-title > a { padding: 0; color: var(--mi-link); font-weight: 400; }
+    & .mi-many { padding: 0 3px; font-weight: var(--mi-strong); }
+    & .collapse-conv-prev { flex: 1 1 100%; order: 2; padding: 0; }
+    &:not(.mi-ready) .collapse-conv-prev, & .collapse-conv-prev:not(.in, .collapsing) { display: none !important; }
+    & .collapse-conv-prev .panel-body { padding: 0 var(--mi-pane-pad) 11px; border: 0; background: transparent; }
+    & .collapse-conv-prev .sidebar-block-list { margin: 0; padding: 0; }
+    & .collapse-conv-prev .sidebar-block-list li { margin: 0; padding: 3px 0; }
+    & .collapse-conv-prev .sidebar-block-list a { color: var(--mi-link); }
+
+    /* ---- The messages. An answer opens under the newest one. ---- */
+    & :where(#conv-layout-main) > * { order: 7; }
+    & :where(#conv-layout-main) > .thread:not(.thread-type-lineitem, .thread-type-draft, .thread-type-new) ~ * { order: 9; }
+    & .conv-action-wrapper { order: 8; }
+    & .thread { display: block; position: relative; float: none; width: auto; max-width: none; margin: 0; padding: 0; border-radius: 0; border: 0; border-bottom: 1px solid var(--mi-line); background: transparent; box-shadow: none; }
+    & .thread-type-note { background: color-mix(in srgb, var(--mi-note) 11%, var(--mi-sheet)); }
+    & .thread-type-draft { background: color-mix(in srgb, var(--mi-tone-4) 8%, var(--mi-sheet)); }
+    & .thread-type-new { background: var(--mi-selected); }
+    & .thread-type-new .view-new-trigger { color: var(--mi-text); }
+    & .thread-photo { display: block; right: auto; left: 0; padding: 15px 0 0 var(--mi-pane-pad); }
+    & .thread-photo .person-photo { width: 40px; height: 40px; padding: 0; border: 0; background-color: transparent; box-shadow: none; line-height: 40px; }
+    & .thread .thread-message { display: block; width: auto; min-width: 0; max-width: none; margin: 0 !important; border-radius: 0 !important; background: transparent !important; padding: 15px 46px 16px var(--mi-pane-pad); }
+    & .thread-header { min-height: 40px; padding: 0 0 0 52px; }
+    & .thread-type-draft .thread-header { min-height: 0; padding: 0; }
+    & .thread-title { max-width: 70%; text-align: left; }
+    & .thread-person { margin: 0; color: var(--mi-text); font-size: 14px; line-height: 20px; }
+    & .thread-person strong, & .thread-person strong a { color: var(--mi-text); font-family: inherit; font-size: 14px; font-weight: var(--mi-strong); }
+    & .thread-person strong::after { content: none; }
+    & .thread-recipients { margin: 1px 0 0; color: var(--mi-muted); font-size: 13px; line-height: 18px; overflow-wrap: anywhere; }
+    & .thread-recipients strong { color: inherit; }
+    & .thread-attachments a, & .btn-link { color: var(--mi-link); }
+    & .thread-attachments .text-help, & .text-help { color: var(--mi-muted); }
+    & .thread-info { max-width: 30%; text-align: right; }
+    & .thread-info, & .thread-info a, & .thread-date, & .thread-meta { color: var(--mi-muted); font-size: 12.5px; }
+    & .thread-body { margin: 0; padding: 12px 0 0; overflow-x: auto; color: var(--mi-text); font-size: 15px; line-height: 1.6; }
+    /* At night a theme lays a draft on paper. */
+    & .thread-type-draft .thread-body { color: var(--ht-paper-text, var(--mi-text)); }
+    & .thread-content { overflow-wrap: anywhere; }
+    & .thread-content img { max-width: 100%; height: auto; }
+    & .thread-options { top: 13px; right: 12px; color: var(--mi-muted); }
+    & .thread-type-lineitem { background: transparent; }
+    & .thread-type-lineitem .thread-message { padding: 8px 46px 8px var(--mi-pane-pad); color: var(--mi-muted); font-size: 12.5px; }
+    & .thread-type-lineitem .thread-header { min-height: 0; padding: 0; }
+    & .thread-type-lineitem .thread-options { top: 6px; }
+    & .draft-actions .btn { height: 24px; min-height: 0; padding: 2px 10px; border: 1px solid var(--mi-line); background: var(--mi-sheet); color: var(--mi-text); font-size: 12px; line-height: 18px; }
+    &.mi-read .thread-options, &.mi-read .btn-thread-retry { display: none; }
+
+    /* ---- Writing ---- */
+    & .conv-action-wrapper { position: relative; z-index: 2; border-bottom: 1px solid var(--mi-line); background: var(--mi-surface); }
+    & .conv-action-wrapper:not(:has(.conv-reply-block:not(.hidden))) { display: none; }
+    & .conv-block.conv-reply-block { margin: 0; padding: 14px 0 18px; border: 0; background: transparent; }
+    & .conv-reply-block.conv-note-block { background: color-mix(in srgb, var(--mi-note) 6%, var(--mi-surface)); }
+    & .conv-reply-block > .col-xs-12 { float: none; width: auto; padding: 0 var(--mi-pane-pad); }
+    & .conv-reply-block .form-reply > .form-group { display: flex; align-items: center; margin: 0 0 6px; }
+    & .conv-reply-block .form-reply > .form-group::before, & .conv-reply-block .form-reply > .form-group::after { display: none; }
+    & .conv-reply-block .form-reply > .form-group.hidden { display: none !important; }
+    & .conv-reply-block.conv-forward-block .form-reply > .conv-recipient-to.hidden { display: flex !important; }
+    & .conv-reply-block .form-group > .control-label { flex: none; float: none; display: block; width: 44px; margin: 0; padding: 0; color: var(--mi-muted); font-size: 13px; font-weight: 400; text-align: left; }
+    & .conv-reply-block .conv-reply-field { flex: 1 1 0; float: none; width: auto; min-width: 0; padding: 0; }
+    & .conv-reply-field > .form-control { width: 100%; max-width: none; height: 30px; min-height: 0; padding: 3px 10px; border: 1px solid var(--mi-line); border-radius: 6px; background-color: var(--mi-sheet); box-shadow: none; color: var(--mi-text); font-size: 13.5px; }
+    & .conv-reply-field .select2-container { width: 100% !important; }
+    & .conv-reply-field .select2-selection { min-height: 30px; border: 1px solid var(--mi-line); border-radius: 6px; background: var(--mi-sheet); }
+    & .cc-toggler .help-link, & .draft-saved { color: var(--mi-muted) !important; }
+    & .conv-reply-block .form-reply > :is(.thread-attachments, .conv-reply-body) { display: block; margin: 8px 0 0; }
+    & .conv-reply-block .form-reply > .thread-attachments:not(:has(li)) { display: none; }
+    & .conv-reply-block.conv-note-block .form-reply > :is(.conv-recipient, .conv-from-alias, .cc-toggler, .alert-switch-to-note) { display: none !important; }
+    & .conv-reply-body .help-block:not(:has(li, strong)) { margin: 0; }
+    & .note-editor.note-frame { margin: 0; overflow: visible; border: 1px solid var(--mi-line) !important; border-radius: var(--mi-radius); background: var(--mi-sheet); color: var(--mi-text); }
+    & .note-editor.note-frame:focus-within { border-color: var(--mi-accent) !important; }
+    & .note-editor .note-toolbar { position: relative; z-index: 5; margin: 0; padding: 3px 6px 6px; border: 0; border-bottom: 1px solid var(--mi-line); border-radius: var(--mi-radius) var(--mi-radius) 0 0; background: var(--mi-surface-alt); }
+    & .note-editor .note-toolbar .note-btn { border-color: transparent; background: transparent; color: var(--mi-text); }
+    & .note-editor .note-toolbar .note-btn:is(:hover, .active) { background: var(--mi-hover); }
+    & .note-editor .note-toolbar .note-btn.text-success { color: var(--mi-active); }
+    & .note-editor .note-editable { padding: 12px 14px; font-size: 15px; line-height: 1.55; }
+    /* The row with Send stays in view while a long answer is written. */
+    & .note-editor .note-statusbar.note-statusbar-toolbar { position: sticky; z-index: 4; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 7px; padding: 8px 8px 8px 14px; border: 0; border-top: 1px solid var(--mi-line); border-radius: 0 0 var(--mi-radius) var(--mi-radius); background: var(--mi-surface-alt); color: var(--mi-muted); font-size: 13px; text-align: left; }
+    /* The send menu opens upwards, over the editor's own buttons. */
+    & .note-editor .note-statusbar.note-statusbar-toolbar:has(.open) { z-index: 6; }
+    & .note-statusbar #editor_signature { flex: 1 1 100%; max-height: 58px; margin: 0; padding: 0; overflow: auto; border: 0; background: transparent; font-size: 12.5px; }
+    & .note-statusbar #editor_signature:not(:has(*)) { display: none; }
+    & .note-statusbar #editor_signature > :first-child > br:first-child { display: none; }
+    & .note-statusbar #editor_signature > * { margin: 0; }
+    & .note-statusbar .note-bottom-div { margin: 0; }
+    & .note-statusbar select.form-control { width: auto; height: 30px; min-height: 0; margin: 0; padding: 3px 6px; border: 1px solid var(--mi-line); border-radius: 6px; background-color: var(--mi-sheet); box-shadow: none; color: var(--mi-text); font-size: 13.5px; line-height: 1.3; }
+    & .btn-group-send { display: flex; flex: none; margin: 0 0 0 auto; }
+    & .btn-group-send > .btn { height: 36px; min-height: 0; margin: 0; padding: 0 15px; border: 1px solid var(--mi-accent-fill); background: var(--mi-accent-fill); color: var(--mi-on-accent); font-size: 14px; line-height: 1.2; }
+    & .btn-group-send > .btn:is(:hover, :focus) { background: color-mix(in srgb, var(--mi-accent-fill) 88%, var(--mi-face-shade)); }
+    & .btn-group-send > .btn-reply-submit { border-radius: min(8px, var(--mi-radius)) 0 0 min(8px, var(--mi-radius)); }
+    & .btn-group-send > .btn-send-menu { padding: 0 9px; border-radius: 0 min(8px, var(--mi-radius)) min(8px, var(--mi-radius)) 0; }
+    & .btn-group-send > .dropdown-menu { top: auto; bottom: calc(100% + 4px); }
+    & .conv-reply-block.conv-note-block .note-editor.note-frame :is(.note-editable, .note-statusbar, .note-toolbar) { background: color-mix(in srgb, var(--mi-note) 9%, var(--mi-sheet)); color: var(--mi-text); }
+    /* What modules add under the form, AI Assist's panel among them, keeps its place there. No customer column stands beside it here. */
+    & #conv-layout .conv-reply-block > :not(.col-xs-12, .clearfix, #editor_bottom_toolbar, script, style, link, .modal) { margin: 12px var(--mi-pane-pad) 0 !important; padding-right: 0; }
+
+    /* ---- What this module prints ---- */
+    & .mi-news { order: 5; display: block; width: 100%; padding: 8px var(--mi-pane-pad); border: 0; border-top: 1px solid var(--mi-line); background: var(--mi-selected); color: var(--mi-text); text-align: left; text-decoration: underline; }
+    & .mi-news[hidden], & #mi-ticket { display: none; }
+    & .mi-answer-line { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 12px; padding: 12px var(--mi-pane-pad); border-top: 1px solid var(--mi-line); background: var(--_ground); }
+    & .mi-answer-line > button { flex: 1 1 0; height: 40px; min-width: 0; padding: 0 14px; overflow: hidden; border: 1px solid var(--mi-line); border-radius: var(--mi-radius); background: var(--mi-sheet); color: var(--mi-muted); text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: text; }
+    & .mi-answer-line > button:is(:hover, :focus) { border-color: var(--mi-accent); }
+    & .mi-foot-bar { display: none; }
+    &.mi-writing { padding-bottom: 0; }
+    &.mi-writing .mi-answer-line { display: none; }
+    & .alert-floating { z-index: 1000; top: calc(var(--mi-bar-height) + 10px); }
+}
+/* What is brought into view, as by the Tab key, stops short of the bars that stay in place. */
+html:has(> body.mi-inner) { scroll-padding: 70px 0 72px; }
+/* A narrow pane keeps the icons and leaves out the words beside them. */
+@media (max-width: 560px) {
+    body.mi-inner:is(#_, .mi-inner) .conv-actions :is(.conv-reply, .conv-add-note, .conv-forward)::after { content: none; }
+}
+/* A phone: the answers stand under the thumb with their words, and the bar on top holds what acts on the ticket. */
+@media (max-width: 500px) {
+    body.mi-inner:is(#_, .mi-inner) {
+        --mi-pane-pad: 16px;
+        --mi-title-size: 19px;
+        --mi-bar-height: 54px;
+        & .conv-actions { gap: 0; padding: 0 2px; }
+        /* A menu of a chip begins at the edge of the row, wherever its chip stands. */
+        & .conv-info { position: relative; }
+        & .conv-info > li, & .conv-info .btn-group { position: static; }
+        & .conv-info .dropdown-menu { max-width: calc(100vw - 90px); }
+        & .conv-actions::after { display: none; }
+        & .conv-actions > .mi-ib, & .conv-actions > a.conv-action, & .conv-actions > .dropdown.conv-action { flex: 1 1 0; }
+        & .conv-actions > .mi-ib, & .conv-actions .conv-action:not(.dropdown) { display: inline-flex !important; flex-direction: column; justify-content: center; gap: 3px; width: 100%; height: 52px; min-width: 40px; padding: 0 2px !important; font-size: 11px; }
+        & .conv-actions > .mi-ib > span { display: block; }
+        & .conv-actions > :is(.conv-reply, .conv-add-note, .conv-forward, .conv-delete, .conv-delete-forever, .mi-bar-full):not(#_) { display: none !important; }
+        & .conv-actions .conv-action:not(.dropdown)::after { content: attr(data-word); display: block; width: auto; height: auto; margin: 0; border: 0; font: 400 11px/1.2 var(--_font); }
+        & .conv-reply-block .conv-reply-field > .form-control, & .note-editor .note-editable { font-size: 16px; }
+        & #conv-layout-customer .conv-customer-block { flex: 1 1 100%; }
+        & #conv-layout-customer .panel-heading { padding: 0 16px 9px; }
+        & .thread-photo .person-photo { width: 36px; height: 36px; line-height: 36px; }
+        & .thread-header { padding-left: 47px; }
+        & .thread .thread-message { padding-right: 38px; }
+        & .thread-options { right: 6px; }
+        & .mi-answer-line { display: none; }
+        & .mi-foot-bar { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: flex; border-top: 1px solid var(--mi-line); background: var(--_ground); }
+        & .mi-foot-bar > .mi-ib { flex: 1 1 0; flex-direction: column; gap: 3px; min-width: 44px; height: 52px; padding: 0 2px; font-size: 11px; }
+        &.mi-writing .mi-foot-bar { display: none; }
+        /* While writing, the bar says whose answer it is, and only the way back is left in it. */
+        &.mi-writing .conv-actions > :not(.mi-back, .mi-bar-subject, #_) { display: none !important; }
+        &.mi-writing .conv-actions > .mi-back { flex: none; width: 46px; }
+        &.mi-writing .conv-actions > .mi-back > span { display: none; }
+        &.mi-writing .conv-actions > .mi-bar-subject { order: 2; display: block; flex: 1 1 0; min-width: 0; overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+        & .note-statusbar :is(.editor-btm-text, .note-bottom-div) { display: none; }
+        & .note-statusbar select.form-control { flex: 1 1 40%; min-width: 0; font-size: 14px; }
+        & .btn-group-send { flex: 1 1 auto; margin: 0; }
+        & .btn-group-send > .btn-reply-submit:not(.btn-send-menu) { flex: 1 1 auto; }
+    }
+}
+@media print { body.mi-inner:is(#_, .mi-inner) :is(.conv-actions, .mi-answer-line, .mi-foot-bar) { display: none !important; } }

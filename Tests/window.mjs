@@ -2,12 +2,18 @@
 // Tests/browser.mjs uses it for the checks. Pictures, style sheets and scripts come from the help desk's own public folder.
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 
-/** One line in, one line out, for as long as the browser runs: each request still gets a PHP process of its own. */
-function worker(run, folder) {
-  const php = '/opt/alt/php82/usr/bin/php';
-  const loop = `while IFS= read -r line; do printf '%s' "$line" | unshare -r -n ${php} ${folder}/Modules/MasterInbox/Tests/preview.php ${folder} 2>/dev/null | tr -d '\\n'; echo; done`;
-  const words = [...run, 'bash', '-c', loop];
+/**
+ * One line in, one line out, for as long as the browser runs: each request still gets a PHP process of its own.
+ * The process sees the help desk's files its own way, and nobody else sees that: a file "<name>.next" of this module stands in the place of "<name>",
+ * so a new version is used here while everyone still has the old one, and the pages it compiles never reach the live ones.
+ */
+function worker(run, folder, store) {
+  const php = '/opt/alt/php82/usr/bin/php', module = `${folder}/Modules/MasterInbox`;
+  const own = `mkdir -p ${store}/views && mount --bind ${store}/views ${folder}/storage/framework/views && find ${module} -name '*.next' -not -path '*/.git/*' | while IFS= read -r file; do mount --bind "$file" "\${file%.next}"; done`;
+  const loop = `${own}; while IFS= read -r line; do printf '%s' "$line" | ${php} ${module}/Tests/preview.php ${folder} 2>/dev/null | tr -d '\\n'; echo; done`;
+  const words = [...run, 'unshare', '-r', '-m', '-n', 'bash', '-c', loop];
   const child = spawn(words[0], words.slice(1), { stdio: ['pipe', 'pipe', 'ignore'] });
   let text = '', wanted = null, last = Promise.resolve();
   child.stdout.on('data', (part) => {
@@ -34,19 +40,22 @@ function worker(run, folder) {
 
 /** The windows a set of checks needs: open(options) gives one, close() ends the browser and the workers. */
 export function desk({ folder, site, store, staff, tickets, run, launch }) {
-  const workers = Array.from({ length: 4 }, () => worker(run, folder));
+  const workers = Array.from({ length: 4 }, () => worker(run, folder, store));
   let browser = null;
 
   /** Answers one request of the browser through the preview, following redirects here so none leaves for the live site. */
   async function answer(route, state) {
     const request = route.request(), url = new URL(request.url());
+    const own = /^\/modules\/masterinbox\/((?:css|js)\/[\w.]+)$/.exec(url.pathname), next = own && `${folder}/Modules/MasterInbox/Public/${own[1]}.next`;
+    if (next && existsSync(next)) return route.fulfill({ status: 200, contentType: own[1].endsWith('css') ? 'text/css' : 'text/javascript', body: readFileSync(next) });
     if (['stylesheet', 'script', 'image', 'font', 'manifest'].includes(request.resourceType()) || url.pathname.startsWith('/storage/')) return route.continue();
     if (/^\/(polycast|broadcasting)/.test(url.pathname)) return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
     state.asked.push(`${request.method()} ${url.pathname}${url.search} ${request.postData() || ''}`);
     const cookies = Object.fromEntries((await state.context.cookies(site)).map((c) => [c.name, decodeURIComponent(c.value)]));
     const sent = request.headers(), headers = {};
-    for (const name of ['x-requested-with', 'x-csrf-token', 'x-mi-since', 'accept']) if (sent[name]) headers[name] = sent[name];
-    let ask = { method: request.method(), url: request.url(), body: request.postData() || '', headers };
+    for (const name of ['x-requested-with', 'x-csrf-token', 'x-mi-since', 'accept', 'content-type']) if (sent[name]) headers[name] = sent[name];
+    const parts = /^multipart/.test(headers['content-type'] || '') ? request.postDataBuffer().toString('base64') : '';
+    let ask = { method: request.method(), url: request.url(), body: parts ? '' : request.postData() || '', parts, headers };
     const kept = [];
     for (;;) {
       const free = workers.reduce((a, b) => (b.busy < a.busy ? b : a));
@@ -57,11 +66,17 @@ export function desk({ folder, site, store, staff, tickets, run, launch }) {
         kept.push({ name, value, url: site });
         cookies[name] = decodeURIComponent(value);
       }
+      if (made.status >= 300 && made.status < 400 && made.headers.Location && request.resourceType() === 'document') {
+        // The browser goes there itself, so the page has the address it has on the help desk.
+        if (kept.length) await state.context.addCookies(kept).catch(() => {});
+        return route.fulfill({ status: 200, contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(made.headers.Location)} + location.hash)</script>` }).catch(() => {});
+      }
       if (made.status >= 300 && made.status < 400 && made.headers.Location) {
         ask = { method: 'GET', url: made.headers.Location, body: '', headers: {} };
         continue;
       }
       if (made.status >= 400) state.refused.push(`${made.status} ${ask.method} ${ask.url}`);
+      if (made.headers['X-Rehearsal']) state.rehearsed.push(JSON.parse(Buffer.from(made.headers['X-Rehearsal'], 'base64').toString()));
       const { 'Set-Cookie': skip, ...rest } = made.headers;
       if (kept.length) await state.context.addCookies(kept).catch(() => {});
       return route.fulfill({ status: made.status, headers: rest, body: Buffer.from(made.body, 'base64') }).catch(() => {});
@@ -72,7 +87,7 @@ export function desk({ folder, site, store, staff, tickets, run, launch }) {
   async function open({ look = 'standard', dark = false, width = 1440, height = 900, options = {}, touch = false, staff: who = null } = {}) {
     browser = browser || await launch();
     const context = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', hasTouch: touch, isMobile: touch });
-    const state = { context, asked: [], refused: [], faults: [], staff: who, options: { themes_theme: look, themes_mode: 'auto', ...options } };
+    const state = { context, asked: [], refused: [], rehearsed: [], faults: [], staff: who, options: { themes_theme: look, themes_mode: 'auto', ...options } };
     await context.route(`${site}/**`, (route) => answer(route, state));
     const page = await context.newPage();
     page.on('pageerror', (error) => state.faults.push(error.message));

@@ -1,6 +1,6 @@
-{{-- The Master Inbox screen: folders, the list of tickets, and the ticket being read, in the order of the mail portal. --}}
+{{-- The inbox: folders, the list of tickets, and the ticket being read, in the order of the mail portal. --}}
 @extends('layouts.app')
-@section('title', 'Master Inbox')
+@section('title', __('Inbox'))
 @section('body_class', 'mi-screen')
 @section('no_footer', 'none')
 
@@ -25,12 +25,14 @@
 
 @section('content')
 <div id="master-inbox" class="mi-density-{{ $density }} {{ $reads || $panel !== '' ? 'mi-has-pane' : '' }}" data-readonly="{{ (int)$readonly }}"
+    @if ($reads) data-ticket-url="{{ \Modules\MasterInbox\Preview\Address::of(\Modules\MasterInbox\Screen\Actions::ID, null, $status, $context) }}" data-notices="{{ route('master_inbox.notices') }}" data-active="{{ \App\Conversation::STATUS_ACTIVE }}" @endif
     data-actions="{{ json_encode((object)$actions) }}" data-words="{{ json_encode([
         'failed' => __('Could not confirm the action. Check the ticket before trying again.'),
         'date' => __('Choose a future time and check access.'),
         'hidden' => __('The flag stays hidden for 5 days'),
         'hide' => __('Unable to hide the flag. Reload the inbox and check your access.'),
         'density' => __('Could not save the density.'),
+        'unsaved' => __('The draft on this ticket could not be saved. It is still open, so go back to it:'),
         'done' => __('Done'), 'refused' => __('Refused'), 'undone' => __('Failed'),
     ]) }}"
     @if (isset($snapshot))

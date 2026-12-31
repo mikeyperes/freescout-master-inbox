@@ -4,59 +4,87 @@ namespace Modules\MasterInbox\Tests\Preview;
 
 use App\Conversation;
 use App\Thread;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Modules\MasterInbox\Preview\Message;
 use Modules\MasterInbox\Tests\ActionSchema;
 use Modules\MasterInbox\Tests\BaseTest;
 use Modules\MasterInbox\Tests\FeatureTest;
 
-/** Run a real private note, assignment and status change, never submit an outbound reply. */
+/** Check what this module adds to Core's ticket page in the pane, who may open it, and that nothing here can send. */
 class PreviewTest extends FeatureTest
 {
-    /** Prepare the isolated Core note action and a long mixed history. */
+    /** Core's columns that the page and the actions touch, and one ticket with a draft. */
     private function prepare()
     {
         ActionSchema::install();
-        class_alias(\Illuminate\Support\Facades\Validator::class, 'Validator');
-        class_alias(\Illuminate\Support\Facades\Response::class, 'Response');
-        \Route::get('/fixture-undo/{thread_id}/{token}', function () { abort(404); })->name('conversations.undo');
-        \Route::getRoutes()->refreshNameLookups();
-        DB::table('conversations')->where('id', $this->own->id)->update(['type' => Conversation::TYPE_EMAIL]);
-        for ($i = 0; $i < 25; $i++) {
-            DB::table('threads')->insert(['conversation_id' => $this->own->id, 'type' => Thread::TYPE_CUSTOMER,
-                'state' => Thread::STATE_PUBLISHED, 'body' => '<b>Message</b><img src="x" onerror="bad()">', 'customer_id' => $this->own->customer_id,
-                'created_at' => now()]);
+        // Core's list of messages names these addresses. Nothing here opens one.
+        foreach (['customers.update' => 'customers/{id}/edit', 'users.profile' => 'users/profile/{id}', 'conversations.create' => 'mailbox/{mailbox_id}/new-ticket',
+            'conversations.clone_conversation' => 'mailbox/{mailbox_id}/clone-ticket/{from_thread_id}', 'conversations.ajax_html' => 'conversation/ajax-html/{action}'] as $name => $path) {
+            \Route::get($path, function () { abort(404); })->name($name);
         }
-        $last = DB::table('threads')->max('id');
-        DB::table('threads')->where('id', $last)->update(['has_attachments' => 1, 'from' => 'writer@example.invalid']);
-        DB::table('attachments')->insert([['thread_id' => $last, 'file_name' => '<b>plan</b>.pdf', 'file_dir' => '1/2/3/', 'size' => 2048, 'embedded' => 0, 'public' => 0],
-            ['thread_id' => $last, 'file_name' => 'logo.png', 'file_dir' => '1/2/4/', 'size' => 10, 'embedded' => 1, 'public' => 0]]);
-        DB::table('threads')->insert(['conversation_id' => $this->own->id, 'type' => Thread::TYPE_NOTE,
-            'state' => Thread::STATE_DRAFT, 'body' => 'Private draft']);
+        \Route::getRoutes()->refreshNameLookups();
+        // Core cleans every message with this library, by Core's own rules. Only its cache on disk is left out.
+        config(['purifier' => array_replace_recursive(require base_path('config/purifier.php'), ['cachePath' => null, 'settings' => ['default' => ['Cache.DefinitionImpl' => null]]])]);
+        app()->register(\Mews\Purifier\PurifierServiceProvider::class);
+        class_alias(\Mews\Purifier\Facades\Purifier::class, 'Purifier');
+        class_alias(\Illuminate\Support\Facades\Request::class, 'Request');
+        DB::table('conversations')->where('id', $this->own->id)->update(['type' => Conversation::TYPE_EMAIL]);
+        DB::table('mailbox_user')->insert(['user_id' => $this->admin->id, 'mailbox_id' => $this->mailbox->id, 'after_send' => 1]);
+        foreach ([Thread::STATE_PUBLISHED => '<b>Message</b><img src="x" onerror="bad()"><script>bad()</script>', Thread::STATE_DRAFT => 'Private draft'] as $state => $body) {
+            DB::table('threads')->insert(['conversation_id' => $this->own->id, 'type' => Thread::TYPE_CUSTOMER, 'state' => $state, 'body' => $body,
+                'customer_id' => $this->own->customer_id, 'created_at' => now()]);
+        }
+    }
+
+    /** Core's page of the ticket, asked for as the list does it. */
+    private function page($list = 'all')
+    {
+        $page = $this->base->visit('/conversation/'.$this->own->id.'?x_embed=1&x_inbox=1&x_list='.$list.'&folder_id='.$this->own->fresh()->folder_id);
+        return $page;
+    }
+
+    /** What stands on Core's page in the pane, and that a ticket outside it stays Core's own. */
+    private function additions()
+    {
+        $base = $this->base;
+        $page = $this->page();
+        $html = $page->getContent();
+        $wrong = array_filter(['mi-inner', 'css/pane.css', 'js/ticket.js', 'data-mi-leave', 'mi-in-box', 'id="mi-ticket"', 'class="mi-answer-line"', 'class="mi-foot-bar"', 'data-mi-pick="snooze"', 'data-mi-do="spam"'],
+            fn($part) => substr_count($html, $part) !== 1);
+        $base->check('each part once, through Core\'s own hooks '.implode(', ', $wrong), !$wrong);
+        $base->check('Forward and Move stand in the bar', (bool)preg_match('/\[reply\]\[note\].*\[delete\].*\[forward\]/', $html) && !str_contains($html, '[delete_mobile]'));
+        $base->check('only this help desk may show it inside a page', $page->headers->get('Content-Security-Policy') === "frame-ancestors 'self'");
+        $base->check('every icon of the pane is drawn in it', !array_diff($base->icons($html), array_keys(\Modules\MasterInbox\Screen\Icons::SHAPES)) && substr_count($html, 'class="mi-icons"') === 1);
+        $base->unnamed(preg_replace('/<nav class="mi-foot-bar.*?<\/nav>/s', '', $html));
+        $list = $base->visit('/master-inbox')->getContent();
+        preg_match('/id="mi-ticket"[^>]*data-stamp="(\w+)"/', $html, $stamp);
+        $base->check('card and pane carry the same stamp', str_contains($list, 'data-stamp="'.$stamp[1].'"'));
+        $full = $base->visit('/conversation/'.$this->own->id.'?folder_id='.$this->own->fresh()->folder_id);
+        $base->check('the full ticket page stays Core\'s own', !str_contains($full->getContent(), 'mi-') && !$full->headers->has('Content-Security-Policy'));
+        $base->check('Core keeps the marks when it leads to another folder', str_contains($base->visit('/conversation/'.$this->own->id.'?x_embed=1&x_inbox=1&x_list=all')->getTargetUrl(), 'x_embed=1&x_inbox=1&x_list=all'));
     }
 
     /** What other modules say about and offer on a ticket stands in the pane too, by the folder the person came from. */
-    private function others($path)
+    private function others()
     {
+        $base = $this->base;
         \Eventy::addFilter('masterinbox.columns', $column = function ($items) {
             return $items + ['label' => ['label' => 'Label', 'value' => fn() => [['label' => 'Tagged', 'tone' => 'mi-tone-3']]]];
         });
         \Eventy::addFilter('masterinbox.row_actions', $action = function ($items) {
             return request('status') === 'closed' ? $items + ['decide' => ['label' => 'Decide', 'url' => '/fixture']] : $items;
         });
-        $here = $this->base->visit($path.'?status=closed')->getContent();
-        $this->base->check('tags and offers of other modules in the pane', str_contains($here, 'mi-pill mi-tone-3" title="Tagged"') && str_contains($here, 'action="/fixture"'));
-        $this->base->check('an offer made for one folder only stays there', !str_contains($this->base->visit($path)->getContent(), 'Decide'));
         \Eventy::addAction('masterinbox.place', $place = function ($name, $context, $ticket) { echo '<i>'.$name.$ticket->id.'</i>'; }, 20, 3);
-        $here = $this->base->visit($path)->getContent();
-        $this->base->check('named places of the pane', str_contains($here, '<i>pane_actions'.$this->own->id.'</i>') && str_contains($here, '<i>compose_actions'.$this->own->id.'</i>'));
+        $html = $this->page('closed')->getContent();
+        $base->check('tags and offers of other modules in the pane', str_contains($html, 'mi-pill mi-tone-3" title="Tagged"') && str_contains($html, 'action="/fixture"'));
+        $base->check('the folder is gone from the request afterwards', !request()->query->has('status'));
+        $base->check('named places of the pane', str_contains($html, '<i>pane_actions'.$this->own->id.'</i>') && str_contains($html, '<i>compose_actions'.$this->own->id.'</i>'));
+        $base->check('an offer made for one folder only stays there', !str_contains($this->page()->getContent(), 'Decide'));
         \Eventy::removeFilter('masterinbox.columns', $column);
         \Eventy::removeFilter('masterinbox.row_actions', $action);
         \Eventy::removeAction('masterinbox.place', $place, 20);
     }
 
-    /** Validate the guarded page and read limits before exercising actions. */
+    /** Check the switch, access and View As, then the two changes this route still makes. */
     public function run(BaseTest $base)
     {
         $this->start($base);
@@ -65,56 +93,38 @@ class PreviewTest extends FeatureTest
         $post = fn($data) => $base->visit($path, 'POST', $data);
         $base->denied('off read', 404, fn() => $base->visit($path));
         $base->denied('off write', 404, fn() => $post([]));
-        $this->switches(['preview' => '1', 'refresh' => '1']);
+        $base->denied('off notices', 404, fn() => $base->visit('/master-inbox/notices'));
+        $this->switches(['preview' => '1', 'refresh' => '1', 'snooze' => '1', 'shortcuts' => '1']);
         $html = $base->visit('/master-inbox?status=inbox')->getContent();
-        $base->check('one reading pane, always there, and an address on every card that keeps the folder', substr_count($html, 'id="mi-preview"') === 1 && str_contains($html, 'mi-has-pane')
-            && substr_count($html, 'data-mi-preview="') === substr_count($html, 'data-ticket=') && str_contains($html, '/preview/'.$this->own->id.'?status=inbox&amp;view_as=0"'));
-        $base->visit('/master-inbox?view_as='.$this->restricted->id);
-        $base->check('read only preview', !str_contains($base->visit($path)->getContent(), '<form'));
-        $base->denied('no writes', 403, fn() => $post(['operation' => 'note']));
+        $base->check('one reading pane, and on every card the address of Core\'s own page with the folder', substr_count($html, 'id="mi-preview"') === 1 && str_contains($html, 'mi-has-pane')
+            && substr_count($html, 'data-mi-preview="') === substr_count($html, 'data-ticket=') && (bool)preg_match('/data-mi-preview="[^"]*\/conversation\/'.$this->own->id.'\?x_embed=1&amp;x_inbox=1&amp;x_list=inbox&amp;folder_id=/', $html));
+        $base->check('no editor loads with the list', !str_contains($html, 'summernote') && !str_contains($html, 'js/ticket.js') && !str_contains($html, 'css/pane.css'));
+        $base->check('an address for a ticket that is not on the list', str_contains($html, '/conversation/TICKET?x_embed=1'));
+        $base->check('the older address leads to the same page', str_contains($base->visit($path)->getTargetUrl(), '/conversation/'.$this->own->id.'?x_embed=1&x_inbox=1'));
+        $base->denied('an inbox from before the update gets no page into its pane', 409, fn() => $base->visit($path, 'GET', [], ['X-Requested-With' => 'XMLHttpRequest']));
+        $this->additions();
+        $this->others();
+        $as = $base->visit('/master-inbox?view_as='.$this->restricted->id)->getContent();
+        $base->check('in View As the cards lead to the page that only reads', str_contains($as, 'data-mi-preview="https://inbox.invalid/master-inbox/preview/'.$this->own->id.'?view_as='.$this->restricted->id) && !preg_match('/data-mi-preview="[^"]*\/conversation\//', $as));
+        $read = $base->visit($path.'?x_embed=1&x_inbox=1&view_as='.$this->restricted->id)->getContent();
+        $base->check('Core\'s own messages, cleaned by Core, and no draft', str_contains($read, 'id="thread-') && str_contains($read, '<b>Message</b>') && !str_contains($read, 'Private draft') && !str_contains($read, 'bad()'));
+        $base->check('nothing to write with in View As', !preg_match('/<form|<textarea|data-mi-(do|pick|write|step)|conv-reply/', $read) && str_contains($read, 'data-mi-leave'));
+        $base->denied('no writes', 403, fn() => $post(['operation' => 'status']));
         $base->visit('/master-inbox?view_as=0');
         auth()->setUser($this->restricted);
         $base->denied('outside visibility', 404, fn() => $base->visit('/master-inbox/preview/'.$this->outside->id));
-        $base->denied('bad cursor', 422, fn() => $base->visit($path.'?before=bad'));
-        $html = $base->visit($path)->getContent();
-        $base->check('bounded escaped history', substr_count($html, '<details class="mi-message ') === 20 && substr_count($html, '" open>') === 1 && !str_contains($html, '<img')
-            && !str_contains($html, 'Private draft') && str_contains($html, 'data-mi-older'));
-        preg_match('/before=(\d+)/', $html, $cursor);
-        $base->check('messages name their writer and kind', substr_count($html, 'mi-message-customer') === 20 && !str_contains($html, 'mi-message-staff')
-            && str_contains($html, 'class="mi-kind">Customer<'));
-        $base->check('the answer box stands under the messages, in the one form', strpos($html, 'class="mi-messages"') < strpos($html, 'class="mi-write"')
-            && strpos($html, 'class="mi-write"') < strpos($html, 'id="mi-message"') && substr_count($html, '<form') === 1);
-        $base->check('attachments by name and size, not the pictures inside a message', substr_count($html, 'title="&lt;b&gt;plan&lt;/b&gt;.pdf"') === 1 && str_contains($html, '1 attachment <small>2 KB') && !str_contains($html, 'logo.png'));
-        $base->check('forward leads to the ticket\'s own box, never to a sender here', str_contains($html, '/conversation/'.$this->own->id.'?folder_id='.$this->own->folder_id.'#mi-forward"'));
-        $base->check('says who wrote to whom', str_contains($html, 'writer@example.invalid to '.$this->mailbox->name));
-        // The bar at the foot of a phone always shows its words.
-        $base->unnamed(preg_replace('/<nav class="mi-pane-foot.*?<\/nav>/s', '', $html));
-        $page = $base->visit('/master-inbox')->getContent();
-        $base->check('every icon of the pane is drawn on the page', !array_diff($base->icons($html.$page), array_keys(\Modules\MasterInbox\Screen\Icons::SHAPES)));
-        preg_match('/data-mi-open="'.$this->own->id.'" data-stamp="(\w+)"/', $html, $stamp);
-        $base->check('card and pane carry the same stamp', str_contains($page, 'data-ticket="'.$this->own->id.'"') && str_contains($page, 'data-stamp="'.$stamp[1].'"'));
-        $this->others($path);
-        $base->check('no fixed color in the preview', !preg_match('/(?<!&)#(?!\d+ )[0-9a-f]{3,8}\b|rgba?\(|style\s*=/i', $html));
-        $base->check('older messages', substr_count($older = $base->visit($path.'?before='.$cursor[1])->getContent(), '<details class="mi-message ') === 5 && !str_contains($older, '" open>'));
-        preg_match('/name="revision" value="([^"]+)"/', $html, $revision);
-        $data = ['revision' => $revision[1], 'body' => '<b>Internal text</b>', 'to' => 'ignored', 'subtype' => Thread::SUBTYPE_FORWARD];
-        $base->denied('explicit send required', 422, fn() => $post(['operation' => 'reply'] + $data));
-        $base->denied('unknown action', 422, fn() => $post(['operation' => 'forward'] + $data));
-        $base->denied('stale composer', 409, fn() => $post(['operation' => 'note', 'revision' => 'stale'] + $data));
-        $base->denied('blank note', 422, fn() => $post(['operation' => 'note', 'body' => ''] + $data));
-        // Only construct the sanitized payload. Do not call the sender.
-        $payload = (new Message())->payload(Request::create('/', 'POST', ['send' => 'yes'] + $data), $this->own->fresh(), false);
-        $base->check('reply payload only, no delivery', $payload['action'] === 'send_reply' && !$payload['is_note']
-            && $payload['to'] === $this->own->customer_email && !isset($payload['subtype']) && !str_contains($payload['body'], '<b>'));
-        $post(['operation' => 'note'] + $data);
-        $base->check('a note is marked as one', substr_count($base->visit($path)->getContent(), 'mi-message mi-message-note') === 1);
-        $base->check('Core note only', Thread::orderBy('id', 'desc')->first()->type == Thread::TYPE_NOTE
-            && Thread::where('type', Thread::TYPE_MESSAGE)->count() === 0);
+        auth()->setUser($this->admin);
+        foreach (['reply', 'note', 'forward', ''] as $operation) {
+            $base->denied('no "'.$operation.'" here, answers are Core\'s work', 422, fn() => $post(['operation' => $operation, 'body' => 'x', 'send' => 'yes']));
+        }
+        $base->check('nothing was written', Thread::where('type', Thread::TYPE_MESSAGE)->count() === 0 && Thread::where('type', Thread::TYPE_NOTE)->count() === 0);
         $post(['operation' => 'status', 'status' => Conversation::STATUS_CLOSED]);
         $base->check('Core status', $this->own->fresh()->status == Conversation::STATUS_CLOSED);
-        $base->check('a changed ticket carries another stamp', !str_contains($base->visit($path)->getContent(), 'data-stamp="'.$stamp[1].'"'));
         $post(['operation' => 'assign', 'assignee' => $this->admin->id]);
         $base->check('Core assignment', $this->own->fresh()->user_id == $this->admin->id);
+        session()->flash('flash_success_floating', 'Email Sent');
+        $base->check('Core\'s own message for the inbox', str_contains($base->visit('/master-inbox/notices')->getContent(), 'alert-floating') && str_contains($base->visit('/master-inbox/notices')->getContent(), 'Email Sent'));
+        auth()->setUser($this->restricted);
         $base->denied('assignment revoked preview access', 404, fn() => $base->visit($path));
         $this->large();
         auth()->setUser($this->admin);
