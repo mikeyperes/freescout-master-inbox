@@ -1,3 +1,7 @@
+## 2.1.1 - 2026-12-31
+
+- Fixed: the pictures `Tests/browser.mjs` saves of a ticket show what a person sees at that moment, such as the open answer. The checks had moved the page before the picture was taken. Nothing changes for the people who use the inbox.
+
 ## 2.1.0 - 2026-12-31
 
 - Changed: a ticket in the reading pane is FreeScout's own ticket page, dressed as the pane. Back with it are the editor with files and pasted or dropped pictures, From, To, Cc and Bcc, status and assignee with the send, the send menu, drafts, the signature, forward inside the screen, Undo, formatted mail with quoted history and inline pictures, the menu of each message, voice notes, delivery notes with Retry, the lines for status and assignment, the customer with earlier tickets, tags, watchers, follow, merge, delete, print, a new subject, and who else is there. AI Assist, the signature toolbar, voice notes and later modules appear without a line written for them.

@@ -73,14 +73,15 @@ function pale() {
 async function judge(w, name, wide = false) {
   await w.page.evaluate(() => document.fonts.ready);
   await w.page.waitForTimeout(220);
-  const wrong = [...await w.page.evaluate(faults, wide), ...(await w.page.evaluate(pale)).map((text) => `pale text ${text}`)], inner = await opened(w);
+  const inner = await opened(w), place = inner && await inner.evaluate(() => document.scrollingElement.scrollTop);
+  const wrong = [...await w.page.evaluate(faults, wide), ...(await w.page.evaluate(pale)).map((text) => `pale text ${text}`)];
   // The ticket's page is looked at in the same way. What a customer wrote is theirs, and so are the pictures in it.
   if (inner) wrong.push(...(await inner.evaluate(faults, false)).map((text) => `ticket: ${text}`), ...(await inner.evaluate(pale)).map((text) => `ticket: pale text ${text}`));
   wrong.push(...w.state.faults.splice(0).filter((text) => !/asks another server|unload is not allowed/.test(text)), ...w.state.refused.splice(0));
   check(!wrong.length, `${name}${wrong.length ? `: ${wrong.slice(0, 8).join('; ')}` : ''}`);
   // Looking at every control has moved the columns.
   await w.page.evaluate(() => document.querySelectorAll('.mi-cards, .mi-folders, .modal').forEach((column) => { column.scrollTop = 0; }));
-  if (inner && !await inner.evaluate(() => document.body.classList.contains('mi-writing'))) await inner.evaluate(() => { document.scrollingElement.scrollTop = 0; });
+  if (inner) await inner.evaluate((top) => { document.scrollingElement.scrollTop = top; }, place);
   await w.page.mouse.move(2, 2);
   await w.page.screenshot({ path: path.join(out, `${name}.png`) });
 }
