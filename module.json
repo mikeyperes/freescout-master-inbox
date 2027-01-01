@@ -2,7 +2,7 @@
     "name": "MasterInbox",
     "alias": "masterinbox",
     "description": "Inbox: the tickets of all mailboxes a person may see, with FreeScout's own ticket page beside the list.",
-    "version": "2.1.2",
+    "version": "2.1.3",
     "active": 0,
     "detached": true,
     "providers": [

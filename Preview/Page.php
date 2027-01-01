@@ -50,13 +50,12 @@ class Page
         }
     }
 
-    /** Forward and Move stand in the bar, not in the menu, and Delete is not repeated for a phone. */
+    /** Forward and Move stand in the bar, not in the menu. */
     public function buttons($actions, $conversation)
     {
         if (!Address::ticket()) {
             return $actions;
         }
-        unset($actions['delete_mobile']);
         foreach (['forward', 'move'] as $key) {
             if (isset($actions[$key])) {
                 $actions[$key]['location'] = ConversationActionButtons::LOCATION_TOOLBAR;

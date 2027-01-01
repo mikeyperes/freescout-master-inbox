@@ -4,13 +4,13 @@
 // Every page is answered by Tests/preview.php (read there what it refuses), so nobody else sees it and no customer or colleague hears of it.
 // Notes, drafts, files, status and assignment really change, on the test tickets only: their state is for the caller to keep and put back.
 // A reply and a forward are rehearsed up to the job that would hand them to the mail server.
-// MI_SEARCH: a search that lists the four test tickets first. MI_LOOKS: only these looks, "standard,rail". MI_PART: "looks", "work" or "pane" for one part of it.
+// MI_SEARCH: a search that lists the four test tickets first. MI_LOOKS: only these looks, "standard,rail". MI_PART: "looks", "work", "pane" or "controls" for one part of it.
 import path from 'node:path';
 import { start } from './window.mjs';
 
 const { desk, out, tickets } = await start();
 const LOOKS = (process.env.MI_LOOKS || 'standard,rail,letter,board,signal').split(',');
-const PART = process.env.MI_PART || 'looks,work,pane';
+const PART = process.env.MI_PART || 'looks,work,pane,controls';
 const SIZES = [[1440, 900], [1280, 800], [1024, 768], [390, 844]];
 const failed = [];
 
@@ -550,6 +550,83 @@ async function answers(look, dark, [width, height]) {
   await w.close();
 }
 
+/** Presses what FreeScout's ticket page offers besides an answer, on two ordinary tickets with a history. Each change is answered and then taken back. */
+async function controls([width, height]) {
+  // Two sample tags, held in memory for this window, so the controls of the Ticket tags module are there on a help desk without any.
+  const parts = { catalog: true, display: true, assignment: true, column: true, filter: true };
+  const tags = { enabled: true, parts, fields: [], catalog: { first: { label: 'First', tone: 'accent' }, second: { label: 'Second', tone: 'highlight' } } };
+  const w = await desk.open({ width, height, options: { hexacore_settings_tickettags: tags } }), { page, state } = w, name = `controls-${width}`;
+  const asked = (word) => state.asked.some((one) => one.includes(word));
+  try {
+    await w.visit('/master-inbox?status=all&sort=activity&direction=desc');
+    /** Opens tickets from the top of the list until one has what is needed. */
+    const withPart = async (part) => {
+      for (const id of await page.locator('.mi-card:has(.mi-count)').evaluateAll((all) => all.map((one) => one.dataset.ticket))) {
+        await page.evaluate((ticket) => MasterInbox.open(ticket), id);
+        const inner = await shown(w, id);
+        if (await inner.locator(part).count()) return inner;
+      }
+      throw new Error(`no ticket on the first page has ${part}`);
+    };
+    let inner = await withPart('.thread-type-message .thread-edit-trigger');
+    const more = async (text) => { await inner.locator('.conv-actions .dropdown > .dropdown-toggle').click(); await inner.locator('.conv-actions .dropdown-menu').getByText(text, { exact: true }).first().click(); };
+    /** A dialog of FreeScout stands whole inside the pane, and closes again. */
+    const dialog = async (what) => {
+      await inner.waitForSelector('.modal.in .modal-body', { timeout: 20000 });
+      await page.waitForTimeout(900);
+      check(await inner.evaluate(() => { const box = document.querySelector('.modal.in .modal-content').getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && box.top >= 0; }), `${name}: ${what} opens inside the pane`);
+      await inner.locator('.modal.in .close').first().click();
+      await page.waitForTimeout(600);
+    };
+    await more('Merge'); await dialog('Merge');
+    await inner.locator('.conv-actions > a.conv-action').click(); await dialog('Move');
+    await inner.locator('.customer-trigger > a').click();
+    await inner.locator('.customer-trigger').getByText('Change Customer').click(); await dialog('Change Customer');
+    await inner.locator('.thread:not(.thread-type-lineitem) .thread-options .dropdown-toggle').first().click();
+    await inner.locator('.thread-options.open').getByText('Outgoing Emails').click(); await dialog('Outgoing Emails');
+    await more('Follow');
+    await inner.locator('.conv-star').first().click();
+    await inner.locator('.conv-subjtext > span').click();
+    await inner.locator('#conv-subj-value').fill('A new subject');
+    await inner.locator('.conv-subj-editor button').click();
+    await page.waitForTimeout(3000);
+    check(asked('action=follow') && asked('action=star') && await inner.locator('.conv-subjtext > span').first().innerText() === 'A new subject' && !state.refused.length, `${name}: follow, star and a new subject are answered`);
+    await inner.locator('#conv-watchers .conv-info-val').click();
+    await inner.locator('#conv-watchers-list a').first().click();
+    await page.waitForTimeout(2000);
+    check(asked('/watchers') && !state.refused.length, `${name}: a watcher is answered`);
+    await inner.evaluate(() => MasterInboxTicket.closeMenus());
+    check(await inner.locator('.ticket-tags select').first().isVisible(), `${name}: the tag controls stand in the ticket`);
+    await inner.locator('.thread-type-message:has(.thread-edit-trigger) .thread-options .dropdown-toggle').first().click();
+    await inner.locator('.open .thread-edit-trigger').first().click();
+    await inner.waitForSelector('.thread-editor-container .note-editable', { timeout: 20000 });
+    check(await page.evaluate(() => MasterInbox.unsent()), `${name}: a sent message opens in the editor, and counts as unsaved`);
+    await inner.locator('.thread-editor-cancel').first().click();
+    check(!await page.evaluate(() => MasterInbox.unsent()), `${name}: and can be left again`);
+    await inner.locator('.conv-actions .dropdown > .dropdown-toggle').click();
+    const [print] = await Promise.all([w.context.waitForEvent('page'), inner.locator('.conv-actions .dropdown-menu').getByText('Print', { exact: true }).click()]);
+    check(/print=1/.test(print.url()) && !/x_/.test(print.url()), `${name}: Print opens the print view in a new tab`);
+    await print.close();
+    inner = await withPart('.collapse-conv-prev .sidebar-block-list a');
+    await inner.locator('.conv-sidebar-block .panel-title a').first().click();
+    await page.waitForTimeout(700);
+    check(await inner.locator('.collapse-conv-prev').evaluate((list) => list.offsetHeight > 20), `${name}: earlier tickets unfold`);
+    const [earlier] = await Promise.all([w.context.waitForEvent('page'), inner.locator('.collapse-conv-prev .sidebar-block-list a').first().click()]);
+    check(!/x_/.test(earlier.url()), `${name}: one of them opens as a full page in a new tab`);
+    await earlier.close();
+    // The bar has an icon for it, and on a phone the menu has a word.
+    if (width > 500) await inner.locator('.conv-actions > .conv-delete').click();
+    else await more('Delete');
+    await inner.locator('.delete-conversation-ok:visible').click();
+    await page.waitForSelector('#master-inbox:not(.mi-reading)', { timeout: 30000 });
+    check(asked('action=delete_conversation'), `${name}: Delete asks first, then leads back to the list`);
+  } catch (error) {
+    check(false, `${name}: ${error.message.split('\n').slice(0, 4).join(' ')}`);
+    await page.screenshot({ path: path.join(out, `${name}-stopped.png`) });
+  }
+  await w.close();
+}
+
 /** Works on the test tickets: every action, every key, what is kept for a person, and what a colleague's screen shows. */
 async function work(look, dark, [width, height]) {
   const name = `work-${look}-${width}`, w = await desk.open({ look, dark, width, height }), { page, state } = w, [a, b, c, d] = tickets, phone = width < 500;
@@ -775,6 +852,10 @@ try {
   if (PART.includes('pane')) {
     await answers('standard', false, SIZES[0]);
     await answers('standard', false, SIZES[3]);
+  }
+  if (PART.includes('controls')) {
+    await controls(SIZES[0]);
+    await controls(SIZES[3]);
   }
   if (PART.includes('looks')) {
     const list = LOOKS.flatMap((look) => (look === 'standard' ? [false] : [false, true]).flatMap((dark) => SIZES.map((size) => [look, dark, size])));

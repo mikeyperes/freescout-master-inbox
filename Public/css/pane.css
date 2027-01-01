@@ -75,6 +75,8 @@ body.mi-inner:is(#_, .mi-inner) {
     & .dropdown-menu > li > a:is(:hover, :focus) { background: var(--mi-hover); color: var(--mi-text); }
     & .dropdown-menu > li.active > a { background: var(--mi-selected); color: var(--mi-text); font-weight: var(--mi-strong); }
     & .dropdown-menu > .dropdown-header, & .dropdown-menu > .dropdown-header strong { color: var(--mi-text); }
+    /* FreeScout's entry for a phone, where the bar has no room for the icon. */
+    & .conv-actions .dropdown-menu > li:has(> .conv-delete, > .conv-delete-forever) { display: none !important; }
     & .dropdown-menu form { margin: 0; }
     & .conv-actions .dropdown-menu form > button { display: block; width: 100%; padding: 8px 20px; border: 0; background: transparent; color: var(--mi-text); text-align: left; }
     & .conv-actions .dropdown-menu form > button:is(:hover, :focus) { background: var(--mi-hover); }
@@ -131,6 +133,8 @@ body.mi-inner:is(#_, .mi-inner) {
     & .mi-many { padding: 0 3px; font-weight: var(--mi-strong); }
     & .collapse-conv-prev { flex: 1 1 100%; order: 2; padding: 0; }
     &:not(.mi-ready) .collapse-conv-prev, & .collapse-conv-prev:not(.in, .collapsing) { display: none !important; }
+    /* FreeScout hides an open list beside a narrow page. Here pressing its name opens it at every width. */
+    & .collapse-conv-prev.collapse.in { display: block !important; height: auto !important; }
     & .collapse-conv-prev .panel-body { padding: 0 var(--mi-pane-pad) 11px; border: 0; background: transparent; }
     & .collapse-conv-prev .sidebar-block-list { margin: 0; padding: 0; }
     & .collapse-conv-prev .sidebar-block-list li { margin: 0; padding: 3px 0; }
@@ -260,6 +264,7 @@ html:has(> body.mi-inner) { scroll-padding: 70px 0 72px; }
         & .conv-actions > .mi-ib > span { display: block; }
         & .conv-actions > :is(.conv-reply, .conv-add-note, .conv-forward, .conv-delete, .conv-delete-forever, .mi-bar-full):not(#_) { display: none !important; }
         & .conv-actions .conv-action:not(.dropdown)::after { content: attr(data-word); display: block; width: auto; height: auto; margin: 0; border: 0; font: 400 11px/1.2 var(--_font); }
+        & .conv-actions .dropdown-menu > li:has(> .conv-delete, > .conv-delete-forever) { display: block !important; }
         & .conv-reply-block .conv-reply-field > .form-control, & .note-editor .note-editable { font-size: 16px; }
         & #conv-layout-customer .conv-customer-block { flex: 1 1 100%; }
         & #conv-layout-customer .panel-heading { padding: 0 16px 9px; }

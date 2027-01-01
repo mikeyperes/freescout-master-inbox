@@ -3,7 +3,7 @@
 (function ($, inbox) {
     'use strict';
     var root = inbox.root, pane = $('#mi-preview'), idle = pane.find('.mi-idle'), peek = pane.find('[data-mi-peek]');
-    var frames = {}, shown = null, wish = {}, wait;
+    var frames = {}, shown = null, wish = {}, wait, leaving;
 
     /** The list card of the open ticket, marked so it can be found again. */
     function mark() {
@@ -129,6 +129,7 @@
 
     /** Empty the pane and go back to the ticket's card. */
     function close(focus) {
+        clearTimeout(leaving);
         if (!shown) return;
         var ticket = shown;
         shown = null;
@@ -142,9 +143,15 @@
     }
     inbox.leave = function () {
         // Going back one step closes it too (popstate below), and leaves no second copy of the list to go back through.
-        if (history.state && history.state.stepped) return history.back();
-        address(null, false);
-        close(true);
+        /** Go back without the browser's history. */
+        function directly() {
+            address(null, false);
+            close(true);
+        }
+        if (!history.state || !history.state.stepped) return directly();
+        history.back();
+        // A step that something in the ticket took on its own would be gone back first, and the ticket would stay.
+        leaving = setTimeout(directly, 400);
     };
     inbox.shown = function () { return shown; };
     /** Whether any answer is written and not saved. */

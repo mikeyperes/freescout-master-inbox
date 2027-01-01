@@ -1,3 +1,9 @@
+## 2.1.3 - 2026-12-31
+
+- Fixed: "Previous Conversations" under a ticket's subject opens the customer's earlier tickets. The click did nothing.
+- Fixed: on a phone "Delete" is in the ticket's menu again.
+- Added: the browser test presses merge, move, change customer, outgoing emails, follow, star, subject, watchers, tags, edit, print, earlier tickets and delete.
+
 ## 2.1.2 - 2026-12-31
 
 - Fixed: in a narrow pane the editor's buttons could slide under the bar just after a note or reply was opened, when a module added one more button to them.

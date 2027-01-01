@@ -1,8 +1,8 @@
-# Inbox 2.1.2 checks
+# Inbox 2.1.3 checks
 
-All 13 suites passed 415 checks on 2026-12-31, on simulated identities and tickets with the real inbox routes, views and Core actions. The checks of the pane's own text box were replaced by those of FreeScout's ticket page in the pane. `Tests/browser.mjs` was run beside them on the real help desk: 1468 checks passed, none failed (1309 in every look and size, 65 on the actions of the list, 94 in the pane). `Tests/freescout.php` found all parts of FreeScout 1.8.241 the pane leans on, and with `--prove` named each one when it was taken away. No mail was sent and nobody was notified: the test tickets had no new notice, and the send log had no new line.
+All 13 suites passed 415 checks on 2026-12-31, on simulated identities and tickets with the real inbox routes, views and Core actions. The checks of the pane's own text box were replaced by those of FreeScout's ticket page in the pane. `Tests/browser.mjs` was run beside them on the real help desk: 1494 checks passed, none failed (1309 in every look and size, 65 on the actions of the list, 94 in the pane, 26 on the ticket's other controls). `Tests/freescout.php` found all parts of FreeScout 1.8.241 the pane leans on, and with `--prove` named each one when it was taken away. No mail was sent and nobody was notified: the test tickets had no new notice, and the send log had no new line.
 
-### In the pane, in a browser (94 passed)
+### In the pane, in a browser (120 passed)
 
 ```text
 PASS  pane-standard-1440: the list loads no editor
@@ -99,6 +99,32 @@ PASS  pane-standard-390: Undo over the list opens the ticket it belongs to, with
 PASS  pane-standard-390: another site cannot show a ticket inside itself
 PASS  pane-standard-390: a sign-in page in the pane makes the whole window load again, which asks for the sign-in
 PASS  pane-standard-390: every reply was a rehearsal
+PASS  controls-1440: Merge opens inside the pane
+PASS  controls-1440: Move opens inside the pane
+PASS  controls-1440: Change Customer opens inside the pane
+PASS  controls-1440: Outgoing Emails opens inside the pane
+PASS  controls-1440: follow, star and a new subject are answered
+PASS  controls-1440: a watcher is answered
+PASS  controls-1440: the tag controls stand in the ticket
+PASS  controls-1440: a sent message opens in the editor, and counts as unsaved
+PASS  controls-1440: and can be left again
+PASS  controls-1440: Print opens the print view in a new tab
+PASS  controls-1440: earlier tickets unfold
+PASS  controls-1440: one of them opens as a full page in a new tab
+PASS  controls-1440: Delete asks first, then leads back to the list
+PASS  controls-390: Merge opens inside the pane
+PASS  controls-390: Move opens inside the pane
+PASS  controls-390: Change Customer opens inside the pane
+PASS  controls-390: Outgoing Emails opens inside the pane
+PASS  controls-390: follow, star and a new subject are answered
+PASS  controls-390: a watcher is answered
+PASS  controls-390: the tag controls stand in the ticket
+PASS  controls-390: a sent message opens in the editor, and counts as unsaved
+PASS  controls-390: and can be left again
+PASS  controls-390: Print opens the print view in a new tab
+PASS  controls-390: earlier tickets unfold
+PASS  controls-390: one of them opens as a full page in a new tab
+PASS  controls-390: Delete asks first, then leads back to the list
 ```
 
 ### Base (158 passed)

@@ -175,6 +175,13 @@
         link.href = url.href;
         if (link.target !== '_blank') link.target = '_top';
     }, true);
+    // Summary: keeps a link that only starts something from taking a step in the history.
+    // Issue: FreeScout lets its "Delete" go on to "#" after asking. On a phone the way back then led to that step, and the deleted ticket stayed on the screen.
+    // Solution: FreeScout's own work on the click is done by now, so the rest of it is stopped here for every such link.
+    // Test: Tests/browser.mjs, "Delete asks first, then leads back to the list".
+    document.addEventListener('click', function (event) {
+        if (event.target.closest && event.target.closest('a[href="#"]')) event.preventDefault();
+    });
     document.addEventListener('mousedown', function () { inbox.closeMenus(); }, true);
     // The keys of the inbox work in here too. It leaves alone whatever is typed into a field.
     document.addEventListener('keydown', function (event) {
