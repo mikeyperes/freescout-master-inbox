@@ -1,6 +1,6 @@
-# Inbox 2.1.1 checks
+# Inbox 2.1.2 checks
 
-All 13 suites passed 415 checks on 2026-12-31, on simulated identities and tickets with the real inbox routes, views and Core actions. The checks of the pane's own text box were replaced by those of FreeScout's ticket page in the pane. `Tests/browser.mjs` was run beside them on the real help desk: 1432 checks passed, none failed (1273 in every look and size, 65 on the actions of the list, 94 in the pane). `Tests/freescout.php` found all parts of FreeScout 1.8.241 the pane leans on, and with `--prove` named each one when it was taken away. No mail was sent and nobody was notified: the test tickets had no new notice, and the send log had no new line.
+All 13 suites passed 415 checks on 2026-12-31, on simulated identities and tickets with the real inbox routes, views and Core actions. The checks of the pane's own text box were replaced by those of FreeScout's ticket page in the pane. `Tests/browser.mjs` was run beside them on the real help desk: 1468 checks passed, none failed (1309 in every look and size, 65 on the actions of the list, 94 in the pane). `Tests/freescout.php` found all parts of FreeScout 1.8.241 the pane leans on, and with `--prove` named each one when it was taken away. No mail was sent and nobody was notified: the test tickets had no new notice, and the send log had no new line.
 
 ### In the pane, in a browser (94 passed)
 

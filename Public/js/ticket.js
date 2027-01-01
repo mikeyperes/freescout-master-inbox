@@ -213,7 +213,7 @@
             // FreeScout has just begun to scroll, for a page without a bar that stays on top.
             $('html, body').stop(true);
             // Not scrollTo: FreeScout has a function of its own by that name.
-            document.scrollingElement.scrollTop = Math.max(0, at.offset().top - $('.conv-actions').outerHeight() - (window.innerWidth > 600 ? Math.min(240, window.innerHeight * 0.26) : 0));
+            document.scrollingElement.scrollTop = Math.max(0, at.offset().top - $('.conv-actions').outerHeight() - (window.innerWidth > 500 ? Math.min(240, window.innerHeight * 0.26) : 0));
         });
     }
     $('.conv-reply-block').each(function () { new MutationObserver(show).observe(this, {attributes: true, attributeFilter: ['class']}); });

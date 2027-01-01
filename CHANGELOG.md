@@ -1,3 +1,8 @@
+## 2.1.2 - 2026-12-31
+
+- Fixed: in a narrow pane the editor's buttons could slide under the bar just after a note or reply was opened, when a module added one more button to them.
+- Changed: in a pane of medium width an opened answer leaves the end of the message above it in view, as in a wide one.
+
 ## 2.1.1 - 2026-12-31
 
 - Fixed: the pictures `Tests/browser.mjs` saves of a ticket show what a person sees at that moment, such as the open answer. The checks had moved the page before the picture was taken. Nothing changes for the people who use the inbox.

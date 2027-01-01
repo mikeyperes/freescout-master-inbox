@@ -176,6 +176,12 @@ body.mi-inner:is(#_, .mi-inner) {
     /* ---- Writing ---- */
     & .conv-action-wrapper { position: relative; z-index: 2; border-bottom: 1px solid var(--mi-line); background: var(--mi-surface); }
     & .conv-action-wrapper:not(:has(.conv-reply-block:not(.hidden))) { display: none; }
+    /* Summary: keeps an opened answer where it was put.
+       Issue: a button another module adds to the editor a moment later can give it a second row. The browser then held on to the text below it
+       and moved the page, so the row of buttons slid under the bar.
+       Solution: inside an answer the browser holds on to its top only. What grows above, such as a picture in the message, still moves nothing.
+       Test: Tests/browser.mjs, "the note stands in view". */
+    & .note-toolbar > *, & .note-editing-area, & .note-statusbar, & .conv-reply-block > :not(.col-xs-12) { overflow-anchor: none; }
     & .conv-block.conv-reply-block { margin: 0; padding: 14px 0 18px; border: 0; background: transparent; }
     & .conv-reply-block.conv-note-block { background: color-mix(in srgb, var(--mi-note) 6%, var(--mi-surface)); }
     & .conv-reply-block > .col-xs-12 { float: none; width: auto; padding: 0 var(--mi-pane-pad); }

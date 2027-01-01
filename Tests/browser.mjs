@@ -184,6 +184,7 @@ async function looks(look, dark, [width, height]) {
     await inner.locator(small ? '.mi-foot-bar [data-mi-write="note"]' : '.conv-actions > .conv-add-note').click();
     await inner.waitForSelector('.conv-note-block');
     await page.waitForTimeout(500);
+    check(await inner.evaluate(() => { const box = document.querySelector('.note-editor').getBoundingClientRect(); return box.top >= document.querySelector('.conv-actions').getBoundingClientRect().bottom - 1 && box.top < innerHeight * 0.75; }), `${name}: the note stands in view`);
     check(await inner.locator('.note-statusbar .btn-add-note-text').isVisible() && !await inner.locator('.note-statusbar .btn-send-text').isVisible(), `${name}: Note opens a note, without a send button`);
     await judge(w, `${name}-note`);
     await inner.evaluate(() => { $('#body').summernote('code', ''); rememberNote(); forgetNote(); });
