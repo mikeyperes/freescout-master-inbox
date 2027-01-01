@@ -1,3 +1,7 @@
+## 2.1.4 - 2026-12-31
+
+- Fixed: a date with its year, such as "Dec 30, 2026", no longer runs off the card beside a long name.
+
 ## 2.1.3 - 2026-12-31
 
 - Fixed: "Previous Conversations" under a ticket's subject opens the customer's earlier tickets. The click did nothing.

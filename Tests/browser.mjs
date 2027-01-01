@@ -41,6 +41,7 @@ function faults(wide) {
     for (const part of document.querySelectorAll('.mi-folder-name, .mi-me-name strong, .mi-card .mi-chip .mi-clip, .mi-card time, .mi-num')) {
       if (part.checkVisibility() && part.scrollWidth > part.clientWidth + 1 && part.clientWidth) wrong.push(`"${part.textContent.trim()}" is cut off`);
     }
+    for (const time of document.querySelectorAll('.mi-card time')) if (time.getBoundingClientRect().right > time.closest('.mi-card').getBoundingClientRect().right - 8) wrong.push(`the date of ${time.closest('.mi-card').querySelector('.mi-name').innerText} runs off its card`);
     for (const top of document.querySelectorAll('.mi-card-top')) if (top.scrollHeight > 21) wrong.push(`${top.innerText} wraps`);
   }
   return wrong;

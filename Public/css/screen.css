@@ -122,8 +122,9 @@ body.mi-screen.mi-side-hidden #app .sidebar-2col { display: none; }
 .mi-card-body { flex: 1 1 auto; min-width: 0; }
 .mi-card-top { display: flex; align-items: center; gap: 6px; height: 19px; }
 .mi-name, .mi-subject, .mi-text { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mi-card-top > .mi-name { flex: 0 0 auto; max-width: 64%; }
-.mi-address { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--mi-muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
+/* The address gives way completely before the name loses a letter, so the number and the date always show whole. */
+.mi-card-top > .mi-name { flex: 0 1 auto; }
+.mi-address { flex: 0 1000000 auto; min-width: 0; overflow: hidden; color: var(--mi-muted); font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .mi-count, .mi-num { flex: none; color: var(--mi-muted); font-size: 12px; }
 .mi-card-top time { flex: none; color: var(--mi-muted); font-size: 12.5px; }
 .mi-clipped { flex: none; display: inline-flex; color: var(--mi-muted); }
